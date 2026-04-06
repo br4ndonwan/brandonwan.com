@@ -511,7 +511,10 @@
       transform: scale(1) translateY(0);
     }
     #showreelVideo {
-      width: 100%; height: 100%;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       object-fit: cover;
       display: block;
     }
@@ -1275,12 +1278,12 @@
       clearTimeout(muteHideTimer);
       muteHideTimer = setTimeout(() => {
         showreelMute.style.opacity = '0';
-      }, 3000);
+      }, 1500);
     }
     showreelVideo.addEventListener('touchstart', showMuteTemporarily, { passive: true });
     showreelMute.addEventListener('touchstart', () => {
       clearTimeout(muteHideTimer);
-      muteHideTimer = setTimeout(() => { showreelMute.style.opacity = '0'; }, 3000);
+      muteHideTimer = setTimeout(() => { showreelMute.style.opacity = '0'; }, 1500);
     }, { passive: true });
 
     showreelBtn.addEventListener('click', openShowreel);
