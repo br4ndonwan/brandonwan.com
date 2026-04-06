@@ -281,9 +281,6 @@
     .card-wip .card-img {
       transition: filter 0.35s ease;
     }
-    .card-wip:hover .card-img {
-      filter: blur(8px);
-    }
     .card-wip-label {
       position: absolute;
       inset: 0;
@@ -297,7 +294,12 @@
       transition: opacity 0.3s ease;
       pointer-events: none;
     }
-    .card-wip:hover .card-wip-label { opacity: 1; }
+    /* Hover only on devices that support it (desktop) */
+    @media (hover: hover) {
+      .card-wip:hover .card-img { filter: blur(8px); }
+      .card-wip:hover .card-wip-label { opacity: 1; }
+    }
+    /* Tap toggle (mobile) */
     .card-wip.is-tapped .card-img { filter: blur(8px); }
     .card-wip.is-tapped .card-wip-label { opacity: 1; }
 
