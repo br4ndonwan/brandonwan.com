@@ -3,18 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="theme-color" content="#ffffff" id="themeColor">
-  <script>
-    // Hide loader immediately if internal nav — prevents blue flash before JS runs
-    (function() {
-      try {
-        var ref = document.referrer;
-        var refPath = ref ? new URL(ref).pathname : '';
-        if (ref && new URL(ref).hostname === location.hostname && refPath !== '/' && !refPath.endsWith('index.html')) {
-          document.documentElement.classList.add('no-loader');
-        }
-      } catch(e) {}
-    })();
-  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
@@ -38,48 +26,9 @@
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
-    /* ── Intro loader ── */
-    html.no-loader #loader { display: none !important; }
-    #loader {
-      position: fixed;
-      inset: 0;
-      background: #0000ff;
-      z-index: 99995;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-      transition: opacity 0.75s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    #loader.fade-out { opacity: 0; }
-    #loader-name {
-      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-      font-size: 20px;
-      font-weight: 700;
-      color: #fff;
-      letter-spacing: -0.4px;
-      opacity: 0;
-      transition: opacity 0.65s ease;
-    }
-    #loader-name.visible {
-      opacity: 1;
-    }
-    #loader-name.exit {
-      opacity: 0;
-      transform: translateY(-90px);
-      transition:
-        opacity 0.9s ease-in,
-        transform 0.9s ease-in;
-    }
-
-    /* ── Page content fade-in after loader ── */
-    .page-wrap {
-      opacity: 0;
-      transition: opacity 0.7s ease;
-    }
-    .page-wrap.visible {
-      opacity: 1;
-    }
+    /* ── Page content fade-in ── */
+    @keyframes pageFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .page-wrap { animation: pageFadeIn 0.45s ease both; }
 
     /* ── Footer ── */
     .site-footer {
@@ -560,7 +509,7 @@
     }
     #showreelVideo {
       width: 100%; height: 100%;
-      object-fit: contain;
+      object-fit: cover;
       display: block;
     }
     #showreelClose {
@@ -597,6 +546,10 @@
     }
     #showreelInner:hover #showreelMute { opacity: 1; }
     #showreelMute:hover { background: rgba(0,0,0,0.75); }
+    /* On touch devices, disable CSS hover so JS timer controls visibility */
+    @media (hover: none) {
+      #showreelInner:hover #showreelMute { opacity: 0; }
+    }
     #showreelMute svg { display: block; }
 
     .mobile-nav-pill { display: none; }
@@ -763,10 +716,6 @@
 </head>
 <body>
 
-  <!-- Intro loader -->
-  <div id="loader">
-    <span id="loader-name">Brandon Wan</span>
-  </div>
 
   <div id="page-overlay"></div>
 
@@ -979,41 +928,7 @@
     updateClock();
     setInterval(updateClock, 1000);
 
-    // ── Intro loader ──
-    const loader     = document.getElementById('loader');
-    const loaderName = document.getElementById('loader-name');
-    const pageWrap   = document.querySelector('.page-wrap');
-
-    // Skip animation if navigating from another page on the same site
-    const referrerPath = document.referrer !== '' ? new URL(document.referrer).pathname : '';
-    const isInternalNav = document.referrer !== '' &&
-      new URL(document.referrer).hostname === location.hostname &&
-      referrerPath !== '/' &&
-      !referrerPath.endsWith('index.html');
-
-    if (isInternalNav) {
-      loader.style.display = 'none';
-      pageWrap.classList.add('visible');
-    } else {
-      // Step 1: name fades in
-      setTimeout(() => loaderName.classList.add('visible'), 150);
-
-      // Step 2: name slides up + fades out
-      setTimeout(() => loaderName.classList.add('exit'), 1800);
-
-      // Step 3: blue fades out
-      setTimeout(() => {
-        loader.classList.add('fade-out');
-        setTimeout(() => { loader.style.display = 'none'; }, 900);
-      }, 1900);
-
-      // Step 4: page content fades in after blue is gone — more dramatic delay + slower
-      setTimeout(() => {
-        pageWrap.classList.add('visible');
-      }, 2400);
-    }
-
-    // Step 3: preload playground assets quietly in background
+    // Preload playground assets quietly in background
     setTimeout(() => {
       const preloadFrame = document.createElement('iframe');
       preloadFrame.src = 'playground.html';
@@ -1368,13 +1283,13 @@
       showreelMute.style.opacity = '1';
       clearTimeout(muteHideTimer);
       muteHideTimer = setTimeout(() => {
-        showreelMute.style.opacity = '';
+        showreelMute.style.opacity = '0';
       }, 3000);
     }
     showreelVideo.addEventListener('touchstart', showMuteTemporarily, { passive: true });
     showreelMute.addEventListener('touchstart', () => {
       clearTimeout(muteHideTimer);
-      muteHideTimer = setTimeout(() => { showreelMute.style.opacity = ''; }, 3000);
+      muteHideTimer = setTimeout(() => { showreelMute.style.opacity = '0'; }, 3000);
     }, { passive: true });
 
     showreelBtn.addEventListener('click', openShowreel);
