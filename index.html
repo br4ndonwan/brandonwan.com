@@ -706,6 +706,16 @@
       }
 
     }
+    /* Bottom fade */
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 120px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0), #ffffff);
+      pointer-events: none;
+      z-index: 999;
+    }
   </style>
 </head>
 <body>
