@@ -860,7 +860,7 @@
       const m = String(now.getMinutes()).padStart(2, '0');
       const s = String(now.getSeconds()).padStart(2, '0');
       const offset = -now.getTimezoneOffset() / 60;
-      const tz = 'GMT' + (offset >= 0 ? '+' : '') + offset;
+      const tz = 'PST';
       el.textContent = `${h}:${m}:${s} ${tz}`;
     }
     updateFooterTime();

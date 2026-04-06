@@ -289,6 +289,7 @@
       justify-content: center;
       font-size: 16px;
       font-weight: 500;
+      letter-spacing: -0.02em;
       color: #2a2a2a;
       opacity: 0;
       transition: opacity 0.3s ease;
@@ -957,7 +958,7 @@
       const m = String(now.getMinutes()).padStart(2, '0');
       const s = String(now.getSeconds()).padStart(2, '0');
       const offset = -now.getTimezoneOffset() / 60;
-      const tz = 'GMT' + (offset >= 0 ? '+' : '') + offset;
+      const tz = 'PST';
       el.textContent = `${h}:${m}:${s} ${tz}`;
     }
     updateFooterTime();
