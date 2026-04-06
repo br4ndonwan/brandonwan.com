@@ -27,6 +27,10 @@
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
 
+    /* ── Page fade-in ── */
+    @keyframes pageFade { from { opacity: 0; } to { opacity: 1; } }
+    body { animation: pageFade 0.5s ease both; }
+
     /* ── Footer ── */
     .site-footer {
       display: flex;
@@ -722,7 +726,7 @@
         </div>
       </div>
       <div class="header-links header-links-right" style="position:absolute; right:0; top:0;">
-        <a href="mailto:brandon_wan@sfu.ca">Email</a>
+        <a href="mailto:hello@brandonwan.ca">Email</a>
         <a href="BrandonWanResume.pdf" target="_blank">Resume</a>
       </div>
     </div>
@@ -778,7 +782,7 @@
     <div class="footer-col footer-col--left">
       <span class="footer-label">Designed by Brandon</span>
       <div class="footer-email-wrap">
-        <span class="footer-muted">brandon_wan@sfu.ca</span>
+        <span class="footer-muted">hello@brandonwan.ca</span>
         <button class="footer-copy-btn" onclick="copyEmail(this)" title="Copy email">
           <svg width="12" height="12" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect x="4.5" y="4.5" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.1"/>
@@ -945,7 +949,7 @@
     setInterval(updateFooterTime, 1000);
 
     function copyEmail(btn) {
-      navigator.clipboard.writeText('brandon_wan@sfu.ca').then(() => {
+      navigator.clipboard.writeText('hello@brandonwan.ca').then(() => {
         btn.classList.add('copied');
         const original = btn.innerHTML;
         btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 13 13" fill="none"><polyline points="2,7 5,10 11,3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
