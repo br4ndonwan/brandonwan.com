@@ -1086,11 +1086,11 @@
       });
     });
 
-    // ── Mobile col toggle — cycles 1 → 2 → 3 → 1 ──
+    // ── Mobile col toggle — cycles 1 → 2 → 1 ──
     const mobileColToggle = document.getElementById('mobileColToggle');
     if (mobileColToggle) {
       mobileColToggle.addEventListener('click', () => {
-        currentCols = currentCols === 3 ? 1 : currentCols + 1;
+        currentCols = currentCols === 2 ? 1 : 2;
         mobileColToggle.textContent = `View ${currentCols}`;
         buildGrid();
       });
