@@ -756,7 +756,7 @@
           <span>CS-001</span>
         </div>
         <div class="card-video-wrap">
-          <video class="card-video" autoplay loop muted playsinline>
+          <video class="card-video" autoplay loop muted playsinline preload="none">
             <source src="VIDEO%20ASSETS/Foodstash/Cover%204k.mp4" type="video/mp4" />
           </video>
         </div>
@@ -770,7 +770,7 @@
           <span>CS-002</span>
         </div>
         <div class="card-video-wrap">
-          <img class="card-img" src="VIDEO%20ASSETS/MEC/mec_cover.png" alt="MEC">
+          <img class="card-img" src="VIDEO%20ASSETS/MEC/mec_cover.png" alt="MEC" loading="lazy">
           <div class="card-wip-label">Coming Soon</div>
         </div>
         <div class="card-date">UI/UX Design, Prototype, UX Research</div>
@@ -783,7 +783,7 @@
           <span>CS-003</span>
         </div>
         <div class="card-video-wrap">
-          <img class="card-img" src="VIDEO%20ASSETS/Yeezy/yzy_cover.png" alt="Yeezy">
+          <img class="card-img" src="VIDEO%20ASSETS/Yeezy/yzy_cover.png" alt="Yeezy" loading="lazy">
           <div class="card-wip-label">Coming Soon</div>
         </div>
         <div class="card-date">Visual Design, UI/UX Design</div>
@@ -933,13 +933,6 @@
     updateClock();
     setInterval(updateClock, 1000);
 
-    // Preload playground assets quietly in background
-    setTimeout(() => {
-      const preloadFrame = document.createElement('iframe');
-      preloadFrame.src = 'playground.html';
-      preloadFrame.style.cssText = 'position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:none;';
-      document.body.appendChild(preloadFrame);
-    }, 800);
 
     // ── Page transitions ──
     const overlay = document.getElementById('page-overlay');
