@@ -10,19 +10,6 @@
   <link rel="icon" type="image/png" href="pfp.png">
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-    * { cursor: none !important; }
-
-    #cursor {
-      position: fixed; top: 0; left: 0;
-      width: 12px; height: 12px;
-      background: #0000ff; border-radius: 50%;
-      pointer-events: none; z-index: 99999;
-      transform: translate(-50%, -50%) scale(1);
-      transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1);
-      will-change: transform;
-    }
-    #cursor.is-hovering { transform: translate(-50%, -50%) scale(2.2); }
-
     #page-overlay {
       position: fixed; inset: 0;
       background: #ffffff;
@@ -143,8 +130,6 @@
        MOBILE RESPONSIVE
     ══════════════════════════════ */
     @media (max-width: 768px) {
-      #cursor { display: none; }
-      * { cursor: auto !important; }
 
       #landing {
         align-items: flex-start;
@@ -171,8 +156,6 @@
     .mobile-nav-close { display: none; }
 
     @media (max-width: 768px) {
-      #cursor { display: none; }
-      * { cursor: auto !important; }
       .nav-wrapper { display: none; }
 
       .mobile-nav-pill {
@@ -385,11 +368,15 @@
       .site-footer { flex-wrap: wrap; gap: 28px; }
       .footer-col--resume { align-items: flex-start; }
     }
+
+    /* ── Page entrance ── */
+    @keyframes pageFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes contentRise { from { transform: translateY(24px); } to { transform: translateY(0); } }
+    body { animation: pageFade 2.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
   </style>
 </head>
 <body>
 
-<div id="cursor"></div>
 <div id="page-overlay"></div>
 
 <div id="landing">
@@ -416,6 +403,11 @@
       </div>
       <p>I'd love to connect.</p>
     </div>
+  </div>
+
+  <!-- temp link -->
+  <div style="position:fixed; bottom:80px; right:24px; z-index:5000;">
+    <a href="devices.html" style="font-size:12px; color:#a0a0a0; text-decoration:none; background:#fff; border:1px solid #e8e8e8; border-radius:6px; padding:6px 10px;">Devices →</a>
   </div>
 
 </div>
@@ -542,18 +534,6 @@
     setTimeout(() => { window.location.href = url; }, 90);
   }
 
-
-  // ── Cursor ──
-  const cursor = document.getElementById('cursor');
-  cursor.style.opacity = '0';
-  document.addEventListener('mousemove', e => {
-    cursor.style.left = e.clientX + 'px';
-    cursor.style.top  = e.clientY + 'px';
-    cursor.style.opacity = '1';
-  });
-  const CLICKABLE = 'a, button, .nav-item, .dropdown-item, .landing-link';
-  document.addEventListener('mouseover', e => { if (e.target.closest(CLICKABLE)) cursor.classList.add('is-hovering'); });
-  document.addEventListener('mouseout',  e => { if (e.target.closest(CLICKABLE)) cursor.classList.remove('is-hovering'); });
 
   // ══ Floating Nav ══
   const MENUS = {
