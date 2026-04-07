@@ -23,16 +23,10 @@
     }
     #cursor.is-hovering { transform: translate(-50%, -50%) scale(2.2); }
 
-    @keyframes pageIn {
-      from { opacity: 0; transform: translateY(32px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    body { animation: pageIn 2.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
-
     #page-overlay {
       position: fixed; inset: 0;
       background: #ffffff;
-      z-index: 9990; opacity: 0;
+      z-index: 9990; opacity: 1;
       pointer-events: none; transition: opacity 0.09s ease;
     }
 
@@ -538,6 +532,8 @@
 
   // ── Page fade ──
   const overlay = document.getElementById('page-overlay');
+  overlay.style.transition = 'opacity 1.5s ease';
+  requestAnimationFrame(() => requestAnimationFrame(() => { overlay.style.opacity = '0'; }));
 
   function navigateTo(url) {
     overlay.style.transition = 'opacity 0.09s ease';

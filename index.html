@@ -28,11 +28,8 @@
 
 
     /* ── Page fade-in ── */
-    @keyframes pageIn {
-      from { opacity: 0; transform: translateY(32px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    body { animation: pageIn 2.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    @keyframes pageFade { from { opacity: 0; } to { opacity: 1; } }
+    body { animation: pageFade 0.8s ease-out both; }
 
     /* ── Footer ── */
     .site-footer {
