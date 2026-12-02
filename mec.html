@@ -1134,32 +1134,7 @@
   </main>
 
   <!-- ══ Footer ══ -->
-  <footer class="site-footer">
-    <div class="footer-col footer-col--left">
-      <span class="footer-label">Designed by Brandon</span>
-      <div class="footer-email-wrap">
-        <span class="footer-muted">hello@brandonwan.ca</span>
-        <button class="footer-copy-btn" onclick="copyEmail(this)" title="Copy email">
-          <svg width="12" height="12" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="4.5" y="4.5" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.1"/>
-            <path d="M3 8.5H2.2A1.2 1.2 0 0 1 1 7.3V2.2A1.2 1.2 0 0 1 2.2 1h5.1a1.2 1.2 0 0 1 1.2 1.2V3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
-          </svg>
-        </button>
-      </div>
-      <span class="footer-muted" id="footerTime"></span>
-      <span class="footer-muted">Last updated Apr 2025</span>
-    </div>
-    <div class="footer-right-group">
-      <div class="footer-col footer-col--social">
-        <a href="https://x.com/br4ndonwan" target="_blank" class="footer-link">Twitter ↗</a>
-        <a href="https://linkedin.com/in/brandontywan" target="_blank" class="footer-link">LinkedIn ↗</a>
-        <a href="https://instagram.com/br4ndonwan" target="_blank" class="footer-link">Instagram ↗</a>
-      </div>
-      <div class="footer-col footer-col--resume">
-        <a href="BrandonWanResume.pdf" target="_blank" class="footer-link">Resume ↗</a>
-      </div>
-    </div>
-  </footer>
+  <footer id="bw-footer"></footer>
 
   <!-- ── Floating Nav ── -->
   <div class="nav-wrapper">
@@ -1822,5 +1797,6 @@
     if (mobileNavClose) mobileNavClose.addEventListener('click', closeMobileNav);
   </script>
 
+<script src="bw-footer.js" defer></script>
 </body>
 </html>

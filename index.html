@@ -740,6 +740,28 @@
       pointer-events: none;
       z-index: 999;
     }
+
+    /* ══ Home: sticky bio + cards ══ */
+    .page-wrap { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 20px; padding: 120px clamp(20px, 3.333vw, 48px) 0; }
+    .page-wrap > .header { grid-column: 1 / span 4; position: sticky; top: 120px; align-self: start; }
+    .page-wrap > .grid { grid-column: 6 / -1; padding: 0; gap: 16px; }
+    .header .header-sub { margin-top: 2px; }
+    .home-bio { margin-top: 24px; max-width: 380px; font-size: 14px; line-height: 1.45; letter-spacing: .01em; color: rgba(0,0,0,.88); }
+    .home-bio p { margin: 0; }
+    .home-bio p + p { margin-top: 14px; }
+    .home-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 32px; max-width: 380px; }
+    .home-links a { display: flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 6px; background: #f2f2f2; color: #0a0a0a;
+      font-size: 13px; font-weight: 400; letter-spacing: .01em; text-decoration: none; white-space: nowrap; overflow: hidden;
+      transition: background-color .15s ease-out, scale .15s ease-out; -webkit-tap-highlight-color: transparent; }
+    @media (hover: hover) and (pointer: fine) { .home-links a:hover { background: #e8e8e8; } }
+    .home-links a:active { scale: .97; }
+    @media (max-width: 768px) {
+      .page-wrap { display: block; padding: 72px 16px 0; }
+      .page-wrap > .header { position: static; margin-bottom: 48px; }
+      .page-wrap > .grid { padding: 0; gap: 8px; }
+      .home-bio, .home-links { max-width: none; }
+      .home-bio { font-size: 15px; }
+    }
   </style>
 </head>
 <body>
@@ -750,24 +772,21 @@
   <div class="page-wrap">
 
     <div class="header">
-      <div class="header-left">
-        <div class="header-line">
-          <img class="header-pfp" src="pfp.png" alt="Brandon Wan">
-          <span class="header-name">Brandon Wan</span>
-        </div>
-        <div class="header-sub">A Product Designer based in YVR</div>
+      <div class="header-line">
+        <img class="header-pfp" src="pfp.png" alt="Brandon Wan">
+        <span class="header-name">Brandon Wan</span>
       </div>
-      <div class="header-right">
-        <div class="header-links">
-          <a href="#" id="showreelBtn">Showreel</a>
-          <a href="https://linkedin.com/in/brandontywan" target="_blank">LinkedIn</a>
-          <a href="https://x.com/br4ndonwan" target="_blank">Twitter</a>
-        </div>
+      <div class="header-sub">Product Designer, Vancouver</div>
+      <div class="home-bio">
+        <p>I design interfaces, experiences and identities that help others realise ideas beyond what they imagined possible. I am driven by curiosity, and design for how something feels as much as how it works.</p>
+        <p>I value collaboration as much as craft, and believe great work happens when different perspectives meet.</p>
       </div>
-      <div class="header-links header-links-right" style="position:absolute; right:0; top:0;">
-        <a href="mailto:hello@brandonwan.ca">Email</a>
-        <a href="BrandonWanResume.pdf" target="_blank">Resume</a>
-      </div>
+      <nav class="home-links" aria-label="Contact">
+        <a href="mailto:hello@brandonwan.ca" id="homeEmail">Email</a>
+        <a href="BrandonWanResume.pdf" target="_blank" rel="noopener">Resume</a>
+        <a href="https://linkedin.com/in/brandontywan" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://x.com/br4ndonwan" target="_blank" rel="noopener">Twitter</a>
+      </nav>
     </div>
 
     <div class="grid">
@@ -840,32 +859,7 @@
   </div>
 
   <!-- ══ Footer ══ -->
-  <footer class="site-footer">
-    <div class="footer-col footer-col--left">
-      <span class="footer-label">Designed by Brandon</span>
-      <div class="footer-email-wrap">
-        <span class="footer-muted">hello@brandonwan.ca</span>
-        <button class="footer-copy-btn" onclick="copyEmail(this)" title="Copy email">
-          <svg width="12" height="12" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="4.5" y="4.5" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.1"/>
-            <path d="M3 8.5H2.2A1.2 1.2 0 0 1 1 7.3V2.2A1.2 1.2 0 0 1 2.2 1h5.1a1.2 1.2 0 0 1 1.2 1.2V3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
-          </svg>
-        </button>
-      </div>
-      <span class="footer-muted" id="footerTime"></span>
-      <span class="footer-muted">Last updated Apr 2025</span>
-    </div>
-    <div class="footer-right-group">
-      <div class="footer-col footer-col--social">
-        <a href="https://x.com/br4ndonwan" target="_blank" class="footer-link">Twitter ↗</a>
-        <a href="https://linkedin.com/in/brandontywan" target="_blank" class="footer-link">LinkedIn ↗</a>
-        <a href="https://instagram.com/br4ndonwan" target="_blank" class="footer-link">Instagram ↗</a>
-      </div>
-      <div class="footer-col footer-col--resume">
-        <a href="BrandonWanResume.pdf" target="_blank" class="footer-link">Resume ↗</a>
-      </div>
-    </div>
-  </footer>
+  <footer id="bw-footer"></footer>
 
   <!-- ══ Floating Nav ══ -->
   <div class="nav-wrapper">
@@ -1344,11 +1338,25 @@
       muteHideTimer = setTimeout(() => { showreelMute.style.opacity = '0'; }, 1500);
     }, { passive: true });
 
-    showreelBtn.addEventListener('click', openShowreel);
+    if (showreelBtn) showreelBtn.addEventListener('click', openShowreel);
     showreelClose.addEventListener('click', closeShowreel);
     showreelBack.addEventListener('click', closeShowreel);
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeShowreel(); });
   </script>
 
+  <script src="bw-nav.js" defer></script>
+<script src="bw-footer.js" defer></script>
+<script>
+  (function () {
+    var a = document.getElementById('homeEmail'); if (!a) return; var t;
+    a.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || !navigator.clipboard) return;
+      e.preventDefault();
+      navigator.clipboard.writeText('hello@brandonwan.ca').then(function () {
+        a.textContent = 'Copied'; clearTimeout(t); t = setTimeout(function () { a.textContent = 'Email'; }, 1600);
+      }, function () { location.href = 'mailto:hello@brandonwan.ca'; });
+    });
+  })();
+</script>
 </body>
 </html>
