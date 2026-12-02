@@ -248,7 +248,7 @@
     }
 
     .project-card {
-      background: #F7F7F7;
+      background: rgba(242,242,242,.5);
       border-radius: 6px;
       padding: 10px var(--space-4);
       cursor: pointer;
@@ -749,12 +749,10 @@
     .home-bio { margin-top: 24px; max-width: 380px; font-size: 14px; line-height: 1.45; letter-spacing: .01em; color: rgba(0,0,0,.88); }
     .home-bio p { margin: 0; }
     .home-bio p + p { margin-top: 14px; }
-    .home-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 32px; max-width: 380px; }
-    .home-links a { display: flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 6px; background: #f2f2f2; color: #0a0a0a;
-      font-size: 13px; font-weight: 400; letter-spacing: .01em; text-decoration: none; white-space: nowrap; overflow: hidden;
-      transition: background-color .15s ease-out, scale .15s ease-out; -webkit-tap-highlight-color: transparent; }
-    @media (hover: hover) and (pointer: fine) { .home-links a:hover { background: #e8e8e8; } }
-    .home-links a:active { scale: .97; }
+    .home-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; max-width: 380px; }
+    .home-links a { font-size: 13px; line-height: 1.4; font-weight: 400; letter-spacing: .02em; text-decoration: none; white-space: nowrap;
+      transition: color .15s ease-out; -webkit-tap-highlight-color: transparent; }
+    @media (hover: hover) and (pointer: fine) { .home-links a:hover { color: #000; } }
     @media (max-width: 768px) {
       .page-wrap { display: block; padding: 96px 16px 0; }
       .page-wrap > .header { position: static; margin-bottom: 48px; }
@@ -791,8 +789,8 @@
       <nav class="home-links" aria-label="Contact">
         <a href="mailto:hello@brandonwan.ca" id="homeEmail">Email</a>
         <a href="BrandonWanResume.pdf" target="_blank" rel="noopener">Resume</a>
-        <a href="https://linkedin.com/in/brandontywan" target="_blank" rel="noopener">LinkedIn</a>
         <a href="https://x.com/br4ndonwan" target="_blank" rel="noopener">Twitter</a>
+        <a href="https://linkedin.com/in/brandontywan" target="_blank" rel="noopener">LinkedIn</a>
       </nav>
     </div>
 
@@ -831,8 +829,8 @@
           <span>CS-003</span>
         </div>
         <div class="card-video-wrap">
-          <video class="card-img" autoplay loop muted playsinline preload="auto" poster="VIDEO%20ASSETS/Refinery/cover-motion-poster.jpg" aria-label="Refinery" style="aspect-ratio:16/9; object-fit:cover; background:#000;">
-            <source src="VIDEO%20ASSETS/Refinery/cover-motion.mp4" type="video/mp4" />
+          <video class="card-img" autoplay loop muted playsinline preload="auto" poster="VIDEO%20ASSETS/Refinery/cover-motion-poster-v2.jpg" aria-label="Refinery" style="aspect-ratio:16/9; object-fit:cover; background:#000;">
+            <source src="VIDEO%20ASSETS/Refinery/cover-motion-v2.mp4" type="video/mp4" />
           </video>
         </div>
         <div class="card-date">Brand Identity, Website, Tooling</div>
