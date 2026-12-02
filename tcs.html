@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="gate.js"></script>
+
+  <meta charset="UTF-8" />
+  <meta name="theme-color" content="#fefefe">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+  <title>The Creative Solution — Brandon Wan</title>
+  <link rel="icon" type="image/png" href="pfp.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,600&display=swap">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* ══════════════════════════════════════════════
+       DESIGN TOKENS — shared across index, foodstash, playground
+    ══════════════════════════════════════════════ */
+    :root {
+      /* Spacing scale (4 / 8 grid) */
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 24px;
+      --space-6: 32px;
+      --space-7: 48px;
+      --space-8: 64px;
+      --space-9: 80px;
+      --space-10: 120px;
+
+      /* Easing */
+      --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.2, 0.64, 1);
+      --ease-soft:   cubic-bezier(0.4, 0, 0.2, 1);
+
+      /* Duration */
+      --dur-fast: 180ms;
+      --dur-base: 320ms;
+      --dur-mid:  480ms;
+      --dur-rise: 700ms;
+      --dur-slow: 1000ms;
+    }
+
+    /* ── Page transition overlay (shared pattern across all pages) ── */
+    @keyframes snapshot-out  { from { opacity: 1; } to { opacity: 0; } }
+    #page-overlay {
+      position: fixed; inset: 0;
+      background: #ffffff;
+      z-index: 9990;
+      opacity: 1;
+      pointer-events: none;
+      transition: opacity var(--dur-slow) var(--ease-out);
+    }
+
+    @font-face {
+      font-family: 'Geist';
+      src: url('fonts/Geist-Regular.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Geist';
+      src: url('fonts/Geist-Medium.woff2') format('woff2');
+      font-weight: 500;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Geist';
+      src: url('fonts/Geist-SemiBold.woff2') format('woff2');
+      font-weight: 600;
+      font-style: normal;
+    }
+
+    body {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      letter-spacing: -0.02em;
+      background: #FFFFFF;
+      color: #13171D;
+    }
+
+    /* ── Nav uses original Geist font ── */
+    .nav-card, .nav-bar, .nav-item, .nav-dropdown, .nav-dropdown-inner,
+    .dropdown-list, .dropdown-item, .page-nav-popup, .popup-item {
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      letter-spacing: 0;
+    }
+
+    /* ══════════════════════════════
+       LEFT PROGRESS NAV
+    ══════════════════════════════ */
+    .page-nav-wrap {
+      position: fixed;
+      left: var(--space-6);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-mid) var(--ease-out);
+    }
+    .page-nav-wrap.is-visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .page-nav-bars {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+    .page-nav-bar {
+      width: 22px;
+      height: 2px;
+      border-radius: 1px;
+      background: #e6e5e3;
+      cursor: pointer;
+      transition: background var(--dur-fast) var(--ease-out), width var(--dur-base) var(--ease-spring);
+    }
+    .page-nav-bar.is-active { background: #32302d; }
+    .page-nav-bar:hover { width: 30px; background: #32302d; }
+
+    .page-nav-popup {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-50%) translateX(-12px);
+      transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-mid) var(--ease-spring);
+      background: #fff;
+      border-radius: 6px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.09), 0 0 0 0.5px rgba(0,0,0,0.06);
+      padding: var(--space-3);
+      width: 220px;
+    }
+    .page-nav-popup.is-open {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateY(-50%) translateX(0);
+    }
+    .popup-item {
+      padding: var(--space-2) var(--space-3);
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+      color: #c8c7c5;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+    .popup-item.is-active,
+    .popup-item:hover { background: #e6e5e3; color: #2c2c2c; }
+
+    /* ══════════════════════════════
+       FLOATING NAV
+    ══════════════════════════════ */
+    .nav-wrapper {
+      position: fixed;
+      bottom: var(--space-6);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      width: fit-content;
+    }
+    .nav-card {
+      background: #fff;
+      border-radius: 6px;
+      box-shadow:
+        0 1px 2px rgba(0,0,0,0.06),
+        0 4px 20px rgba(0,0,0,0.10),
+        0 0 0 0.5px rgba(0,0,0,0.05);
+      overflow: hidden;
+      width: fit-content;
+    }
+    .nav-dropdown { height: 0; overflow: hidden; }
+    .nav-dropdown-inner {
+      width: 254px;
+      margin: 0 auto;
+      padding: 18px 0 28px;
+      position: relative;
+    }
+    .dropdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 84px;
+    }
+    .dropdown-item {
+      font-size: 14px;
+      font-weight: 400;
+      color: rgba(78,78,78,0.72);
+      cursor: pointer;
+      padding: 2px 0;
+      white-space: nowrap;
+      transform: translateX(0px);
+      transition:
+        transform var(--dur-base) var(--ease-spring),
+        opacity   var(--dur-fast) var(--ease-out),
+        color     var(--dur-fast) var(--ease-out);
+    }
+    .dropdown-item.item-hovered {
+      transform: translateX(3px);
+      color: rgba(78,78,78,1);
+      opacity: 1 !important;
+    }
+    .dropdown-list.has-hover .dropdown-item:not(.item-hovered) { opacity: 0.35; }
+    .preview-container {
+      position: absolute;
+      left: 182px; top: 18px;
+      width: 64px; height: 64px;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .preview-box {
+      position: absolute;
+      width: 64px; height: 64px;
+      left: 0; top: 0;
+      background: transparent;
+      opacity: 0;
+      transform: scale(1.06) translateY(4px);
+      transition:
+        opacity   var(--dur-base) var(--ease-soft),
+        transform var(--dur-mid)  var(--ease-spring);
+      will-change: opacity, transform;
+    }
+    .preview-box.is-active { opacity: 1; transform: scale(1) translateY(0px); }
+    .preview-box.is-active.no-anim { transition: none; }
+    .preview-box.is-leaving {
+      opacity: 0;
+      transform: scale(0.97) translateY(-2px);
+      transition:
+        opacity   var(--dur-base) var(--ease-out),
+        transform var(--dur-base) var(--ease-out);
+    }
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      padding: 2px 6px;
+      gap: var(--space-1);
+    }
+    .nav-item {
+      padding: 10px var(--space-4);
+      font-size: 14px;
+      font-weight: 400;
+      color: #4e4e4e;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      white-space: nowrap;
+      user-select: none;
+      transition: background var(--dur-base) var(--ease-out), color var(--dur-fast) var(--ease-out);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-item:hover { color: #1a1a1a; }
+    #btn-work       { border-radius: 24px; }
+    #btn-about      { border-radius: 30px; }
+    #btn-playground { border-radius: 36px; }
+    .nav-item.is-active { background: #e9e9e9; }
+    .chevron {
+      width: 10px; height: 10px;
+      flex-shrink: 0;
+      opacity: 0.6;
+      transition: transform var(--dur-base) var(--ease-spring);
+    }
+    .nav-item.is-active .chevron { transform: rotate(180deg); }
+
+    /* ══════════════════════════════
+       MOBILE NAV OVERLAY
+    ══════════════════════════════ */
+    .mobile-nav-pill { display: none; }
+    .mobile-nav-overlay { display: none; }
+    .mobile-nav-close { display: none; }
+
+    @media (max-width: 768px) {
+      .nav-wrapper { display: none; }
+      .site-footer { display: none; }
+
+      .mobile-nav-pill {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        position: fixed;
+        bottom: 28px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1001;
+        background: #fff;
+        border-radius: 10px;
+        padding: 12px 28px;
+        font-size: 14px;
+        color: #4e4e4e;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 4px 20px rgba(0,0,0,0.10), 0 0 0 0.5px rgba(0,0,0,0.05);
+        cursor: pointer;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        white-space: nowrap;
+      }
+
+      @keyframes navItemIn {
+        from { opacity: 0; transform: translateY(22px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      .mobile-nav-overlay {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        inset: 0;
+        background: #fff;
+        z-index: 2000;
+        padding: 0 28px 120px;
+        overflow-y: auto;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity var(--dur-base) var(--ease-out);
+      }
+      .mobile-nav-overlay.is-open {
+        opacity: 1;
+        pointer-events: all;
+      }
+      /* Stagger children bottom-up when overlay opens */
+      .mobile-nav-overlay.is-open > * {
+        animation: navItemIn 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+      .mobile-nav-overlay.is-open > *:nth-last-child(1)  { animation-delay: 0ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(2)  { animation-delay: 45ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(3)  { animation-delay: 85ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(4)  { animation-delay: 120ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(5)  { animation-delay: 150ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(6)  { animation-delay: 178ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(7)  { animation-delay: 203ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(8)  { animation-delay: 225ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(9)  { animation-delay: 244ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(10) { animation-delay: 260ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(11) { animation-delay: 274ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(12) { animation-delay: 286ms; }
+
+      .mobile-nav-section-label {
+        font-size: 11px;
+        color: #a4a7ae;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin: 32px 0 8px;
+      }
+      .mobile-nav-section-label:first-child { margin-top: 0; }
+
+      .mobile-nav-link {
+        font-size: 17px;
+        font-weight: 500;
+        color: #1a1a1a;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f0f0;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        text-decoration: none;
+        letter-spacing: -0.01em;
+      }
+      .mobile-nav-link.is-current { color: #b0b0b0; }
+
+      .mobile-nav-sub {
+        font-size: 17px;
+        font-weight: 400;
+        color: #1a1a1a;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f0f0;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        letter-spacing: -0.01em;
+      }
+      .mobile-nav-sub:last-child { border-bottom: none; }
+      .mobile-nav-sub.is-current { color: #b0b0b0; }
+
+      .mobile-nav-thumb {
+        width: 52px;
+        height: 52px;
+        border-radius: 10px;
+        object-fit: cover;
+        flex-shrink: 0;
+        background: #f0f0f0;
+
+      }
+
+      .mobile-nav-close {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        position: fixed;
+        bottom: 28px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 2001;
+        background: #fff;
+        border-radius: 10px;
+        padding: 12px 28px;
+        font-size: 14px;
+        color: #4e4e4e;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 4px 20px rgba(0,0,0,0.10), 0 0 0 0.5px rgba(0,0,0,0.05);
+        cursor: pointer;
+        user-select: none;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+      }
+      .mobile-nav-close.is-open {
+        opacity: 1;
+        pointer-events: all;
+      }
+
+    }
+
+    /* ── Footer ── */
+    .site-footer {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 28px 32px 48px;
+      margin-top: 20px;
+      border-top: 1px solid #ebebeb;
+      gap: 24px;
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+    }
+    .footer-right-group {
+      display: flex;
+      gap: 48px;
+      align-items: flex-start;
+      flex-shrink: 0;
+    }
+    .footer-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .footer-col--social { gap: 4px; }
+    .footer-col--resume { align-items: flex-end; }
+    .footer-label {
+      font-size: 14px;
+      font-weight: 400;
+      color: #1a1a1a;
+      margin-bottom: 2px;
+    }
+    .footer-muted {
+      font-size: 14px;
+      font-weight: 400;
+      color: #a0a0a0;
+    }
+    .footer-email-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .footer-copy-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      color: #c0c0c0;
+      display: flex;
+      align-items: center;
+      transition: color 0.15s ease;
+    }
+    .footer-copy-btn:hover { color: #13171D; }
+    .footer-link {
+      font-size: 14px;
+      font-weight: 400;
+      color: #a0a0a0;
+      text-decoration: none;
+      transition: color 0.15s ease;
+      white-space: nowrap;
+    }
+    .footer-link:hover { color: #13171D; }
+    .footer-link, .footer-label, .footer-muted { font-variant-emoji: text; }
+    @media (max-width: 500px) {
+      .footer-right-group { gap: 28px; }
+      .footer-label, .footer-muted, .footer-link { font-size: 13px; }
+    }
+    /* Bottom fade */
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 60px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.6));
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* ══════════════════════════════
+       REFINERY — page type & layout
+       Source: Figma "taiy00ng" → node 285:1599 (1440 frame).
+       Column = 666px, centred (387px gutters at 1440). Text measure = 544px.
+    ══════════════════════════════ */
+    @font-face {
+      font-family: 'Geist RF';
+      src: url('FONT/Geist-Regular.woff2') format('woff2');
+      font-weight: 400; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: 'Geist RF';
+      src: url('FONT/Geist-Medium.woff2') format('woff2');
+      font-weight: 500; font-style: normal; font-display: swap;
+    }
+
+    :root {
+      --rf-col: min(666px, calc(100vw - 48px));
+      --rf-measure: 544px;
+      --rf-gap-para: 15px;     /* between paragraphs */
+      --rf-gap-media: 53px;    /* body copy → first image */
+      --rf-gap-tile: 11.4px;   /* between stacked/side-by-side images */
+      --rf-gap-section: 100px; /* end of a section → next heading */
+      --rf-ink: #000000;
+      --rf-muted: rgba(0, 0, 0, 0.6);
+      --rf-surface: #e9e9e9;
+    }
+
+    html, body { overflow-x: hidden; }
+    @supports (overflow: clip) { html, body { overflow-x: clip; } }
+    body {
+      font-family: 'Geist RF', 'Geist', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      letter-spacing: -0.02em;
+      color: var(--rf-ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .rf-page {
+      width: var(--rf-col);
+      margin: 0 auto;
+      padding-top: 404px;      /* hero / intro still to be designed — space held as in Figma */
+      padding-bottom: 160px;
+    }
+
+    .rf-section + .rf-section { margin-top: var(--rf-gap-section); }
+
+    .rf-h {
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 23px;   /* Geist "normal" at 18px, as in Figma */
+      margin-bottom: 17px;
+    }
+    .rf-p {
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 23px;
+      max-width: var(--rf-measure);
+    }
+    .rf-p + .rf-p { margin-top: var(--rf-gap-para); }
+    .rf-p.is-muted { color: var(--rf-muted); }
+    .rf-quote { position: relative; padding-left: 16px; max-width: calc(var(--rf-measure) + 16px); }
+    .rf-quote::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #d9d9d9; }
+    #section-cells { margin-top: 86px; }
+    #section-together { margin-top: 86px; }
+    #section-peace { margin-top: 79px; }
+    #section-takeaways { margin-top: 80px; }
+    #section-together .rf-p + .rf-p, #section-peace .rf-p + .rf-p { margin-top: 17px; }
+    .rf-narrow { max-width: 490px; }
+    .rf-media.g36 { margin-top: 36px; }
+    .rf-media.g44 { margin-top: 44px; }
+    .rf-media img { border-radius: 0; }
+    .rf-row-b { display: grid; grid-template-columns: 357fr 297fr; gap: 12px; margin-top: 12px; }
+    .rf-row-b > * { background: var(--rf-surface); }
+    /* Takeaways: blue square bullets, as in Figma */
+    .rf-list { list-style: none; margin: 0; padding: 0; }
+    .rf-list li { position: relative; max-width: 544px; padding-left: 27px; font-size: 18px; line-height: 23px; }
+    .rf-list li + li { margin-top: 17px; }
+    .rf-list li::before { content: ''; position: absolute; left: 10px; top: 8px; width: 8px; height: 8px; background: #0000ff; }
+    .rf-list li.rf-narrow { max-width: 490px; }
+    #section-cells .rf-p + .rf-p { margin-top: 17px; }
+    .rf-carousel + .rf-quote { margin-top: 52px; }
+    .rf-carousel.is-cells { margin-top: 51px; }
+    .is-cells .rf-track { gap: 12px; }
+
+    .rf-media { margin-top: var(--rf-gap-media); }
+    .rf-media img { display: block; width: 100%; height: auto; }
+    .rf-cover { aspect-ratio: 668 / 376; background: #000; overflow: hidden; }
+    #section-trust .rf-media { margin-top: 12px; }
+    .rf-cover + .rf-row { margin-top: 14px; }
+    .rf-cover img { height: 100%; object-fit: cover; }
+    .rf-row {
+      display: grid;
+      grid-template-columns: 436.28fr 218.14fr;
+      gap: var(--rf-gap-tile);
+      margin-top: var(--rf-gap-tile);
+    }
+    .rf-row > * { background: var(--rf-surface); aspect-ratio: auto; }
+
+    /* Scroll reveal (same feel as the Food Stash placeholders) */
+    .rf-reveal {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity var(--dur-rise) var(--ease-out), transform var(--dur-rise) var(--ease-out);
+    }
+    .rf-reveal.is-visible { opacity: 1; transform: none; }
+
+    /* ── Carousel (World building) ──
+       Full-bleed track; first card lines up with the text column and the
+       next card bleeds off the right edge, as in the Figma frame. */
+    .rf-carousel { margin-top: 35px; }
+    /* Controls under the slides: dots pill + arrows, centred on the column.
+       (Slide titles are parked for now; .rf-caption is supported if added back.) */
+    .rf-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      margin-top: 34px;
+    }
+    .rf-nav { display: flex; align-items: center; gap: 24px; flex: none; }
+    .rf-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 41px;
+      padding: 0 14px;
+      border-radius: 41px;
+      background: var(--rf-surface);
+    }
+    .rf-arrows { display: flex; gap: 12px; }
+    .rf-arrow {
+      appearance: none;
+      border: 0;
+      padding: 0;
+      width: 41px;
+      height: 41px;
+      border-radius: 50%;
+      background: var(--rf-surface);
+      color: #566370;               /* same slate as the active dot */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+    }
+    .rf-arrow:hover { background: #dedede; }
+    .rf-arrow:focus-visible { outline: 2px solid #566370; outline-offset: 2px; }
+    .rf-arrow.is-off { opacity: 0.45; cursor: default; }
+    .rf-arrow.is-off:hover { background: var(--rf-surface); }
+    .rf-arrow svg { display: block; }
+    .rf-dot {
+      appearance: none;
+      border: 0;
+      padding: 0;
+      width: 13px;
+      height: 4px;
+      border-radius: 2px;
+      background: #bfc4c8;
+      cursor: pointer;
+      position: relative;
+      /* width + colour are set from scroll position in JS (see paint()) */
+    }
+    .rf-dot::after { content: ''; position: absolute; inset: -8px -3px; } /* larger hit area */
+    .rf-dot:hover { filter: brightness(0.88); }
+    .rf-dot:focus-visible { outline: 2px solid #566370; outline-offset: 3px; }
+
+    .rf-track {
+      --rf-inset: calc((100vw - var(--rf-col)) / 2);
+      width: 100vw;
+      margin-left: calc(var(--rf-col) / 2 - 50vw);
+      padding: 0 var(--rf-inset);
+      scroll-padding-inline: var(--rf-inset);
+      display: flex;
+      gap: 14.5px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      touch-action: pan-x pan-y;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      cursor: grab;
+      user-select: none;
+    }
+    .rf-track::-webkit-scrollbar { display: none; }
+    .rf-track.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+    .rf-track.is-animating { scroll-snap-type: none; }
+    .rf-slide {
+      flex: 0 0 var(--rf-col);
+      scroll-snap-align: start;
+      margin: 0;
+      position: relative;   /* keeps the hidden figcaption inside the track */
+    }
+    .rf-slide-card {
+      aspect-ratio: 666.16 / 449.33;
+      background: var(--rf-surface);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .rf-slide-card img, .rf-slide-card video {
+      display: block; width: 100%; height: 100%; object-fit: cover;
+      pointer-events: none;
+    }
+    .rf-slide figcaption {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); white-space: nowrap;
+    }
+    .rf-caption {
+      margin: 0;
+      text-align: left;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.2;
+      min-height: 1.2em;
+      color: var(--rf-muted);
+      transition: opacity 200ms ease;
+    }
+    .rf-caption.is-out { opacity: 0; }
+
+    /* Left progress nav: show from the start (no hero to scroll past yet) */
+    .page-nav-wrap { left: 22px; }
+    /* Centre with a whole-pixel top (set in JS) instead of translateY(-50%):
+       a transform stops the browser snapping each 2px bar to the pixel grid,
+       so on some screens/zoom levels the bars render at different thicknesses. */
+    .page-nav-wrap { transform: none; }
+
+    @media (max-width: 600px) {
+      #section-cells { margin-top: 72px; }
+      .rf-carousel + .rf-quote { margin-top: 40px; }
+    }
+    @media (max-width: 768px) {
+      .page-nav-wrap { display: none; }
+      .rf-page { padding-top: 160px; }
+      .rf-h, .rf-p { font-size: 16px; }
+      :root { --rf-gap-section: 72px; --rf-gap-media: 40px; }
+    }
+
+
+    /* ══════════════════════════════
+       TCS — layout (Figma frame 345:5836)
+       One centred 666px column for text and media, everything left-aligned.
+       Spacing: heading → body 20 · body → media 40 · media → caption 20 · section → section 100
+    ══════════════════════════════ */
+    .tcs-page { padding-top: 160px; }
+    .tcs-page .rf-h, .tcs-title { font-size: 20px; font-weight: 500; line-height: 26px; margin: 0 0 20px; }
+    .tcs-page .rf-p + .rf-p { margin-top: 23px; }
+    .tcs-page .rf-section + .rf-section { margin-top: 100px; }
+    .tcs-hero { margin-bottom: 120px; }
+    .tcs-cover { aspect-ratio: 666 / 368; background: #191919; overflow: hidden; margin-bottom: 46px; }
+    .tcs-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+    /* ══════════════════════════════
+       TCS — interactive lesson panels
+       Source: Figma "taiy00ng" → TCS lesson components (Taste / Wine / Care)
+       Each panel is a 666×385 stage scaled to the column; click to flip state.
+    ══════════════════════════════ */
+    .tcs-panel {
+      position: relative; width: 100%; aspect-ratio: 666 / 385;
+      background: var(--rf-surface); overflow: hidden; cursor: pointer;
+      margin-top: 40px; outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tcs-panel:focus-visible { box-shadow: 0 0 0 2px #566370; }
+    .tcs-inner { position: absolute; left: 0; top: 0; width: 666px; height: 385px; transform-origin: 0 0; }
+    .tcs-abs {
+      position: absolute;
+      transition: left 800ms var(--ease-out), top 800ms var(--ease-out),
+                  width 800ms var(--ease-out), height 800ms var(--ease-out),
+                  opacity 500ms var(--ease-soft);
+    }
+    .tcs-tile { background: #cfcfcf; overflow: hidden; }
+    .tcs-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .tcs-hint {
+      position: absolute; right: 16px; bottom: 14px; z-index: 20;
+      font-size: 13px; line-height: 16px; color: rgba(0,0,0,0.5); letter-spacing: 0;
+      opacity: 0; transform: translateY(4px);
+      transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+      pointer-events: none;
+    }
+    .tcs-panel:hover .tcs-hint, .tcs-panel:focus-visible .tcs-hint { opacity: 1; transform: none; }
+    @media (hover: none) { .tcs-hint { opacity: 1; transform: none; } }
+
+    .tcs-result {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-top: 20px; min-height: 65px; padding: 12px 32px;
+      background: #f0f0f0; border-radius: 5px; color: #000; text-decoration: none;
+      font-size: 16px; font-weight: 500; line-height: 1.1; letter-spacing: 0.01em;
+      transition: background var(--dur-fast) var(--ease-out);
+    }
+    .tcs-result:hover { background: #e8e8e8; }
+    .tcs-result small { display: block; margin-top: 5px; font-size: 16px; color: rgba(0,0,0,0.6); }
+    .tcs-result svg { flex: none; transition: transform var(--dur-base) var(--ease-spring); }
+    .tcs-result:hover svg { transform: translate(2px, -2px); }
+
+    /* Wine — Dynamic Island alert (Figma: TCS lesson / Wine)
+       The island keeps its top edge and camera fixed and grows down and out on a spring
+       (response 0.55s, damping 0.72, sampled into linear()); content sits below the camera. */
+    .tcs-panel { --tcs-spring: cubic-bezier(0.34, 1.25, 0.64, 1); }
+    @supports (transition-timing-function: linear(0, 1)) { .tcs-panel { --tcs-spring: linear(0, 0.0355, 0.1231, 0.2394, 0.367, 0.4936, 0.6112, 0.7149, 0.8026, 0.8739, 0.9295, 0.971, 1.0005, 1.02, 1.0315, 1.0371, 1.0384, 1.0366, 1.0331, 1.0285, 1.0236, 1.0187, 1.0143, 1.0104, 1.0071, 1.0045, 1.0024, 1.0009, 0.9998, 0.9991, 0.9987, 0.9986, 0.9985, 0.9986, 0.9988, 0.9989, 0.9991, 0.9993, 0.9995, 0.9996, 0.9997, 0.9998, 0.9999, 1, 1); } }
+    .tcs-isl {
+      left: 224px; top: 162px; width: 218.4px; height: 61px; border-radius: 30.5px; background: #030303; overflow: hidden;
+      font-family: 'DM Sans', 'Geist RF', sans-serif; font-size: 16px; line-height: 1.2; letter-spacing: 0;
+      transition: left 900ms var(--tcs-spring), width 900ms var(--tcs-spring), height 900ms var(--tcs-spring), border-radius 900ms var(--tcs-spring);
+    }
+    .tcs-row {
+      position: absolute; left: 24px; top: 63px; height: 38px; display: flex; align-items: center; gap: 12px; white-space: nowrap;
+      opacity: 0; filter: blur(6px); transform: scale(0.94); transform-origin: 0 50%;
+      transition: opacity 320ms var(--ease-soft), filter 420ms var(--ease-soft), transform 900ms var(--tcs-spring);
+    }
+    .tcs-row svg { flex: none; }
+    .tcs-row b { display: block; font-weight: 600; color: #fafafa; }
+    .tcs-row span { display: block; font-weight: 500; color: #7c7c7c; }
+    .tcs-cam { left: 224px; top: 162px; width: 219px; height: 61px; z-index: 2; pointer-events: none; }
+    .is-open .tcs-isl { left: 133px; width: 400px; height: 119px; border-radius: 37px; }
+    /* View button sits 16px in from the island's corner, so its radius is concentric: 37 - 16 = 21 */
+    .tcs-btn {
+      position: absolute; right: 16px; bottom: 16px; height: 42px; padding: 0 26px; border-radius: 21px;
+      display: flex; align-items: center; background: rgba(255,255,255,0.15); color: #fafafa; font-weight: 600; font-size: 16px;
+      opacity: 0; filter: blur(6px); transform: scale(0.94); transform-origin: 100% 50%;
+      transition: opacity 320ms var(--ease-soft), filter 420ms var(--ease-soft), transform 900ms var(--tcs-spring);
+    }
+    .is-open .tcs-btn { opacity: 1; filter: none; transform: none; transition-delay: 220ms; }
+    .is-open .tcs-row { opacity: 1; filter: none; transform: none; transition-delay: 160ms; }
+    .tcs-outline { left: 127px; top: 156px; width: 412px; height: 131px; border: 1px dashed #c2410c; border-radius: 43px; opacity: 0; }
+    .tcs-note { font-size: 11px; line-height: 14px; color: #c2410c; white-space: nowrap; letter-spacing: 0; opacity: 0; }
+    .tcs-note b { position: absolute; background: rgba(194,65,12,0.6); }
+    .is-on .tcs-outline, .is-on .tcs-note { opacity: 1; }
+    .is-on .tcs-note { transition-delay: 120ms; }
+
+    /* Care — highlight ring */
+    .tcs-ring { border: 1px solid #000; border-radius: 3px; opacity: 0; }
+    .is-on .tcs-ring { opacity: 1; transition-delay: 250ms; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tcs-abs, .tcs-hint { transition: none !important; }
+    }
+
+    /* ══════════════════════════════
+       TCS — grid layout A (Figma 380:746, Isle of Echo language)
+       12 columns · 120px margins (at 1440) · 24px gutters · one 14px size
+       Label in cols 1–2 · media in cols 6–11 (~590px) · text 421px from col 6, under the media (Figma 390:9509)
+    ══════════════════════════════ */
+    body.echo-body { background: #fefefe; }
+    .echo-body #page-overlay { background: #fefefe; }
+    .echo {
+      --ink: rgba(42,38,34,0.88); --faint: rgba(42,38,34,0.36); --link: #b9a9a8;
+      display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); column-gap: 24px;
+      --pad: clamp(20px, 3.333vw, 48px);
+      padding: 120px var(--pad) 220px; color: var(--ink);
+      font-family: 'Geist RF', 'Geist', -apple-system, sans-serif; font-size: 14px; line-height: 1.4; letter-spacing: 0.02em;
+    }
+    .echo .row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; }
+    .echo .row.is-section { margin-top: 220px; }
+    .echo h1, .echo h2 { font: inherit; letter-spacing: inherit; margin: 0; }
+    .echo p { margin: 0; }
+    .e-label { grid-column: 1 / span 2; grid-row: 1; color: var(--faint); }
+    .e-back { text-decoration: none; transition: color var(--dur-fast) var(--ease-out); }
+    .e-back:hover { color: var(--ink); }
+    .e-media { grid-column: 6 / span 6; grid-row: 1; }
+    .e-media > img { display: block; width: 100%; height: auto; }
+    .e-cover { aspect-ratio: 666 / 368; background: #191919; overflow: hidden; }
+    .e-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .e-body { grid-column: 6 / span 5; grid-row: 2; margin-top: 40px; max-width: 421px; }
+    .e-body p { margin-top: 20px; }
+    .e-facts { margin-top: 64px; }
+    .e-facts p + p { margin-top: 28px; }
+    .e-faint { color: var(--faint); display: block; }
+    .e-link { color: var(--link); text-decoration: none; transition: color var(--dur-fast) var(--ease-out); }
+    .e-link:hover { color: var(--ink); }
+    .echo .tcs-panel { margin-top: 0; }
+    .echo .tcs-hint { font-size: 12px; letter-spacing: 0.02em; }
+    @media (max-width: 900px) {
+      .echo { grid-template-columns: minmax(0,1fr); padding: 96px 20px 160px; }
+      .echo .row { grid-template-columns: minmax(0,1fr); }
+      .e-label, .e-media, .e-body { grid-column: 1; grid-row: auto; }
+      .e-label { margin-bottom: 12px; }
+      .echo .row.is-section { margin-top: 140px; }
+    }
+
+    /* ── Same system as refinery-grid.html ── */
+    .echo-body .page-nav-wrap { display: none !important; }
+    .nav-wrapper, .mobile-nav-pill { display: none !important; }
+    .e-nav { position: fixed; z-index: 20; top: 120px; left: clamp(20px, 3.333vw, 48px);
+      width: calc((100vw - 2 * clamp(20px, 3.333vw, 48px) - 264px) / 6 + 24px);
+      font-family: 'Geist RF', 'Geist', -apple-system, sans-serif; font-size: 14px; line-height: 1.4; letter-spacing: 0.02em; }
+    .e-nav a { display: block; color: rgba(42,38,34,0.36); text-decoration: none; transition: color var(--dur-fast) var(--ease-out); }
+    .e-nav a:hover, .e-nav a.is-on { color: rgba(42,38,34,0.88); }
+    .e-nav ol { list-style: none; margin: 40px 0 0; padding: 0 0 0 22px; position: relative; }
+    .e-nav li + li { margin-top: 8px; }
+    .e-nav-back { display: inline-flex !important; align-items: center; gap: 8px; }
+    .e-nav-back svg { display: block; }
+    .e-nav-ind { position: absolute; left: 10px; top: 0; width: 2px; height: 14px; border-radius: 1px; background: rgba(42,38,34,0.88);
+      transition: transform .45s cubic-bezier(.22,1,.36,1), opacity .2s; opacity: 0; }
+    @media (min-width: 901px) { .echo .e-label { display: none; } }
+    @media (max-width: 900px) { .e-nav { display: none; } .echo .row.is-section > .e-label { display: none; } }
+    .e-eyebrow { color: rgba(42,38,34,0.44); }
+    .e-body p.e-eyebrow { margin-top: 0; }
+    .e-body .e-eyebrow + h2 { margin-top: 10px; }
+    .tcs-panel { background: #f7f7f7; }
+
+    /* ── Phone: sticky top bar with Back + current section (tap for the list) ── */
+    .e-mbar { display: none; }
+    @media (max-width: 900px) {
+      .echo { font-size: 15px; }
+      .echo .e-back { display: none; }
+      .echo { padding-top: 88px !important; }
+      .e-mbar { display: flex; position: fixed; z-index: 50; top: 0; left: 0; right: 0; height: 52px; padding: 0 20px; align-items: center; justify-content: space-between;
+        background: rgba(254,254,254,0.86); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+        font-family: 'Geist RF', 'Geist', -apple-system, sans-serif; font-size: 15px; line-height: 1.4; letter-spacing: 0.02em; color: rgba(42,38,34,0.88);
+        transition: box-shadow .25s; }
+      .e-mbar.is-scrolled { box-shadow: 0 1px 0 rgba(42,38,34,0.08); }
+      .e-mbar a, .e-mbar button { appearance: none; border: 0; background: none; padding: 10px 0; font: inherit; letter-spacing: inherit; color: rgba(42,38,34,0.36);
+        text-decoration: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      .e-mbar button { color: rgba(42,38,34,0.88); }
+      .e-mbar button svg { transition: transform .35s cubic-bezier(.22,1,.36,1); color: rgba(42,38,34,0.36); }
+      .e-mbar.is-open button svg { transform: rotate(180deg); }
+      .e-msheet { position: fixed; z-index: 49; top: 52px; left: 0; right: 0; padding: 8px 20px 24px; background: rgba(254,254,254,0.96);
+        backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 12px 24px rgba(0,0,0,0.05);
+        font-family: 'Geist RF', 'Geist', -apple-system, sans-serif; font-size: 15px; line-height: 1.4; letter-spacing: 0.02em;
+        opacity: 0; transform: translateY(-8px); pointer-events: none; transition: opacity .2s, transform .35s cubic-bezier(.22,1,.36,1); }
+      .e-msheet.is-open { opacity: 1; transform: none; pointer-events: auto; }
+      .e-msheet a { display: flex; align-items: center; gap: 12px; padding: 10px 0; color: rgba(42,38,34,0.36); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+      .e-msheet a::before { content: ''; width: 2px; height: 14px; border-radius: 1px; background: transparent; }
+      .e-msheet a.is-on { color: rgba(42,38,34,0.88); }
+      .e-msheet a.is-on::before { background: rgba(42,38,34,0.88); }
+    }
+  </style>
+</head>
+<body class="echo-body">
+
+  <div id="page-overlay"></div>
+
+  <!-- ── Left progress nav (bars are built from the sections below) ── -->
+  <div class="page-nav-wrap" id="pageNavWrap">
+    <div class="page-nav-bars" id="pageNavBars"></div>
+    <div class="page-nav-popup" id="pageNavPopup"></div>
+  </div>
+
+  <!-- ── Page content ── -->
+  <nav class="e-nav" aria-label="Sections">
+    <a class="e-nav-back" href="index.html"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M12 7H2.5M6.5 2.5 2 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</a>
+    <ol id="eNavList"><span class="e-nav-ind" aria-hidden="true"></span></ol>
+  </nav>
+
+  <main class="echo">
+
+    <header class="row">
+      <a class="e-label e-back" href="index.html">Back</a>
+      <div class="e-media e-cover rf-reveal"><img src="VIDEO%20ASSETS/TCS/tcs-cover.jpg" width="1854" height="1024" alt="The Creative Solution logo on black"></div>
+      <div class="e-body">
+        <h1>Learnings from The Creative Solution</h1>
+        <p>The Creative Solution is a Vancouver-based creative agency that started as a group of students but has quickly turned into something legit by helping its partners’ visions turn into WOW moments.</p>
+        <p>I had the privilege of working on 7 projects, ranging from UX and product to branding and motion. TCS taught me values that changed the kind of designer I am, and these are the ones I want to share.</p>
+        <div class="e-facts">
+          <p><span class="e-faint">The Creative Solution</span>Vancouver, BC</p>
+          <p><span class="e-faint">7 projects</span>UX, product, branding, motion</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="row is-section rf-section" id="section-taste" data-nav="Leaning on my taste">
+      <p class="e-label">Lesson 01</p>
+      <div class="e-media">
+        <div class="tcs-panel" id="tcsTaste" role="button" tabindex="0" aria-pressed="false" aria-label="Inspiration pile. Click to see the board I brought to the call.">
+        <div class="tcs-inner"></div>
+        <span class="tcs-hint" data-a="See what I brought" data-b="Back to the pile">See what I brought</span>
+      </div>
+      </div>
+      <div class="e-body">
+        <p class="e-eyebrow">Lesson 01</p>
+        <h2>They taught me how to lean on my taste.</h2>
+        <p>Taste is hard to put into words. Moodboards became my language. A hundred references in, the direction gets obvious, and the partner can point at what they feel before I've designed a thing.</p>
+        <p><a class="e-link" href="https://x.com/conjectures_io/status/2098411910249009375" target="_blank" rel="noopener">The Result, Refinery Launch Video →</a></p>
+      </div>
+    </section>
+
+    <section class="row is-section rf-section" id="section-wine" data-nav="Serving the wine">
+      <p class="e-label">Lesson 02</p>
+      <div class="e-media">
+        <div class="tcs-panel" id="tcsWine" role="button" tabindex="0" aria-pressed="false" aria-label="The Dynamic Island opens into a claim confirmation. Click to see what I used to say about it.">
+        <div class="tcs-inner">
+          <div class="tcs-abs tcs-outline"></div>
+          <div class="tcs-abs tcs-isl"><div class="tcs-row"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M19.5967 1.7998C23.2415 1.79991 26.1971 4.75458 26.1973 8.39941C26.1973 10.762 24.9542 12.8328 23.0879 13.999C24.9544 15.1649 26.1971 17.2369 26.1973 19.5996C26.1971 23.2445 23.2416 26.2001 19.5967 26.2002C17.234 26.2001 15.162 24.9574 13.9961 23.0908C12.8299 24.9571 10.7591 26.2002 8.39648 26.2002C4.75167 26.2 1.79701 23.2444 1.79688 19.5996C1.79701 17.237 3.03905 15.1649 4.90527 13.999C3.03933 12.8328 1.79688 10.7619 1.79688 8.39941C1.79709 4.75464 4.75172 1.80002 8.39648 1.7998C10.759 1.7998 12.8299 3.04226 13.9961 4.9082C15.162 3.04197 17.2341 1.79994 19.5967 1.7998ZM8.39648 15C5.85628 15.0002 3.79709 17.0594 3.79688 19.5996C3.79701 22.1399 5.85624 24.2 8.39648 24.2002C10.9369 24.2002 12.9969 22.14 12.9971 19.5996C12.9969 17.0593 10.9369 15 8.39648 15ZM19.5967 15C17.0565 15.0002 14.9973 17.0594 14.9971 19.5996C14.9972 22.1399 17.0564 24.2 19.5967 24.2002C22.137 24.2001 24.1971 22.1399 24.1973 19.5996C24.1971 17.0593 22.137 15.0001 19.5967 15ZM13.9961 11.8916C13.4631 12.7444 12.7414 13.466 11.8887 13.999C12.7417 14.5319 13.463 15.2546 13.9961 16.1074C14.5291 15.2544 15.2515 14.5321 16.1045 13.999C15.2517 13.4659 14.529 12.7446 13.9961 11.8916ZM8.39648 3.7998C5.85628 3.80002 3.79709 5.85921 3.79688 8.39941C3.79688 10.9398 5.85615 12.9998 8.39648 13C10.937 13 12.9971 10.9399 12.9971 8.39941C12.9969 5.85908 10.9369 3.7998 8.39648 3.7998ZM19.5967 3.7998C17.0565 3.80002 14.9973 5.85921 14.9971 8.39941C14.9971 10.9398 17.0563 12.9998 19.5967 13C22.1371 12.9999 24.1973 10.9399 24.1973 8.39941C24.1971 5.85915 22.137 3.79991 19.5967 3.7998Z" fill="#FAFAFA"/></svg><div><b>Claim Successful</b><span>Added to Your Collection</span></div></div><span class="tcs-btn">View</span></div>
+          <svg class="tcs-abs tcs-cam" viewBox="0 0 219 61" fill="none" aria-hidden="true"><circle cx="184.219" cy="30.7367" r="18.9301" fill="#0E0B0F"/><circle cx="184.22" cy="30.736" r="10.5167" fill="#161424"/><circle cx="184.224" cy="30.7368" r="6.31003" fill="#0F0F2A"/><circle cx="184.228" cy="28.6331" r="2.10334" fill="#393752"/></svg>
+          <div class="tcs-abs tcs-note" style="left:0;top:0"><b style="left:133px;top:298px;width:24px;height:1px"></b><b style="left:133px;top:294px;width:1px;height:9px"></b><b style="left:156px;top:294px;width:1px;height:9px"></b></div>
+        </div>
+        <span class="tcs-hint" data-a="Show my notes" data-b="Hide my notes">Show my notes</span>
+      </div>
+      </div>
+      <div class="e-body">
+        <p class="e-eyebrow">Lesson 02</p>
+        <h2>They taught me how to serve the wine.</h2>
+        <p>A good sommelier shows you the bottle, tells you what's in it, pours, and steps back. They don't walk you through the harvest. Some design should be felt before it's explained. If I need too over explain the intricacies of a nav bar, I've already lost the moment.</p>
+      </div>
+    </section>
+
+    <section class="row is-section rf-section" id="section-care" data-nav="What it means to care">
+      <p class="e-label">Lesson 03</p>
+      <div class="e-media">
+        <div class="tcs-panel" id="tcsCare" role="button" tabindex="0" aria-pressed="false" aria-label="Twenty hero explorations. Click to see the one that shipped.">
+        <div class="tcs-inner"></div>
+        <span class="tcs-hint" data-a="Show what shipped" data-b="Show all 20">Show what shipped</span>
+      </div>
+      </div>
+      <div class="e-body">
+        <p class="e-eyebrow">Lesson 03</p>
+        <h2>They taught me what it means to care.</h2>
+        <p>Caring means going beyond the brief. It’s about overthinking the details. It’s about chasing feedback from teammates. It’s about not settling for the first idea because it’s “good enough”. It’s about pushing for excellence.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══ Footer ══ -->
+  <footer class="site-footer">
+    <div class="footer-col footer-col--left">
+      <span class="footer-label">Designed by Brandon</span>
+      <div class="footer-email-wrap">
+        <span class="footer-muted">hello@brandonwan.ca</span>
+        <button class="footer-copy-btn" onclick="copyEmail(this)" title="Copy email">
+          <svg width="12" height="12" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4.5" y="4.5" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.1"/>
+            <path d="M3 8.5H2.2A1.2 1.2 0 0 1 1 7.3V2.2A1.2 1.2 0 0 1 2.2 1h5.1a1.2 1.2 0 0 1 1.2 1.2V3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <span class="footer-muted" id="footerTime"></span>
+      <span class="footer-muted">Last updated Apr 2025</span>
+    </div>
+    <div class="footer-right-group">
+      <div class="footer-col footer-col--social">
+        <a href="https://x.com/br4ndonwan" target="_blank" class="footer-link">Twitter ↗</a>
+        <a href="https://linkedin.com/in/brandontywan" target="_blank" class="footer-link">LinkedIn ↗</a>
+        <a href="https://instagram.com/br4ndonwan" target="_blank" class="footer-link">Instagram ↗</a>
+      </div>
+      <div class="footer-col footer-col--resume">
+        <a href="BrandonWanResume.pdf" target="_blank" class="footer-link">Resume ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ── Floating Nav ── -->
+  <div class="nav-wrapper">
+    <div class="nav-card" id="navCard">
+      <div class="nav-dropdown" id="navDropdown">
+        <div class="nav-dropdown-inner">
+          <div class="dropdown-list"     id="dropdownList"></div>
+          <div class="preview-container" id="previewContainer"></div>
+        </div>
+      </div>
+      <div class="nav-bar">
+        <div class="nav-item" id="btn-work">
+          Work
+          <svg class="chevron" viewBox="0 0 10 10" fill="none">
+            <path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="nav-item" id="btn-about">About</div>
+        <div class="nav-item" id="btn-playground">
+          Playground
+          <svg class="chevron" viewBox="0 0 10 10" fill="none">
+            <path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile nav pill -->
+  <div class="mobile-nav-pill" id="mobileNavPill">
+    Work
+    <svg width="14" height="10" viewBox="0 0 14 10" fill="none">
+      <path d="M1 1h12M1 5h12M1 9h12" stroke="#4e4e4e" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- Mobile nav overlay -->
+  <div class="mobile-nav-overlay" id="mobileNavOverlay">
+    <span class="mobile-nav-link" onclick="mobileNavigate('index.html')" style="align-items:center; position:sticky; top:0; background:#fff; z-index:10; margin-left:-28px; margin-right:-28px; padding: 52px 28px 20px;">
+      <img class="mobile-nav-thumb" src="pfp.png" alt="" style="object-fit:cover;">
+      <span style="display:flex; flex-direction:column; gap:2px;">
+        <span style="font-size:17px; font-weight:500; color:#1a1a1a; line-height:1.2;">Brandon Wan</span>
+        <span style="font-size:13px; font-weight:400; color:#a0a0a0; line-height:1.2;">A Product Designer based in YVR</span>
+      </span>
+    </span>
+    <p class="mobile-nav-section-label">Work</p>
+    <span class="mobile-nav-link" onclick="mobileNavigate('refinery.html')">
+      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/Refinery/cover.jpg" alt="" style="object-fit:cover;">
+      Refinery
+    </span>
+    <span class="mobile-nav-link" onclick="mobileNavigate('foodstash.html')">
+      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/Foodstash/foodstash_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
+      Food Stash
+    </span>
+    <span class="mobile-nav-link" style="cursor:default;">
+      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/MEC/mec_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
+      <span style="flex:1; display:flex; justify-content:space-between; align-items:center;">MEC <span style="font-weight:400; color:#c0c0c0;">(Coming Soon)</span></span>
+    </span>
+    <span class="mobile-nav-link" style="cursor:default;">
+      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/Yeezy/yzy_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
+      <span style="flex:1; display:flex; justify-content:space-between; align-items:center;">Yeezy <span style="font-weight:400; color:#c0c0c0;">(Coming Soon)</span></span>
+    </span>
+
+    <p class="mobile-nav-section-label">About</p>
+    <span class="mobile-nav-link" onclick="mobileNavigate('about.html')">
+      <div class="mobile-nav-thumb" style="background:#0000FF; flex-shrink:0;"></div>
+      About
+    </span>
+
+    <p class="mobile-nav-section-label">Playground</p>
+    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=posters')">
+      <img class="mobile-nav-thumb" src="NAV/Poster.png" alt="">
+      Posters
+    </span>
+    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=ui')">
+      <img class="mobile-nav-thumb" src="NAV/UI Design.png" alt="">
+      UI Design
+    </span>
+    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=experimental')">
+      <img class="mobile-nav-thumb" src="NAV/Experimental.png" alt="">
+      Experimental
+    </span>
+    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=social')">
+      <img class="mobile-nav-thumb" src="NAV/Social Media.png" alt="">
+      Social Media
+    </span>
+  </div>
+
+  <!-- Mobile close pill -->
+  <div class="mobile-nav-close" id="mobileNavClose">
+    Work
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+      <path d="M1 1l10 10M11 1L1 11" stroke="#4e4e4e" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <script>
+    // Footer local time
+    function updateFooterTime() {
+      const el = document.getElementById('footerTime');
+      if (!el) return;
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      const offset = -now.getTimezoneOffset() / 60;
+      const tz = 'PST';
+      el.textContent = `${h}:${m}:${s} ${tz}`;
+    }
+    updateFooterTime();
+    setInterval(updateFooterTime, 1000);
+
+    function copyEmail(btn) {
+      navigator.clipboard.writeText('hello@brandonwan.ca').then(() => {
+        btn.classList.add('copied');
+        const original = btn.innerHTML;
+        btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 13 13" fill="none"><polyline points="2,7 5,10 11,3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        setTimeout(() => { btn.innerHTML = original; btn.classList.remove('copied'); }, 1800);
+      });
+    }
+
+
+    // ── Page entrance (overlay fade, shared pattern) ──
+    const overlay = document.getElementById('page-overlay');
+    requestAnimationFrame(() => requestAnimationFrame(() => { overlay.style.opacity = '0'; }));
+
+
+    // ── Scroll fade-in for case-study placeholders ──
+    const fadeObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          fadeObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.05, rootMargin: '0px 0px -32px 0px' });
+    document.querySelectorAll('.rf-reveal').forEach(el => fadeObserver.observe(el));
+
+    function navigateTo(url) {
+      // Unified exit: 320ms ease-out fade.
+      // Double rAF guarantees the new transition is committed before
+      // the opacity change, so the browser actually animates instead of snapping.
+      overlay.style.transition = 'opacity 320ms cubic-bezier(0.16, 1, 0.3, 1)';
+      overlay.style.pointerEvents = 'all';
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        overlay.style.opacity = '1';
+      }));
+      setTimeout(() => { window.location.href = url; }, 360);
+    }
+
+
+    // ── Left progress nav: one bar per <section data-nav> ──
+    const navWrap    = document.getElementById('pageNavWrap');
+    const navPopup   = document.getElementById('pageNavPopup');
+    const navBarsEl  = document.getElementById('pageNavBars');
+    const sectionEls = [...document.querySelectorAll('section[data-nav]')];
+
+    sectionEls.forEach((sec, i) => {
+      const bar = document.createElement('div');
+      bar.className = 'page-nav-bar';
+      bar.dataset.idx = i;
+      navBarsEl.appendChild(bar);
+      const item = document.createElement('div');
+      item.className = 'popup-item';
+      item.dataset.idx = i;
+      item.textContent = sec.dataset.nav;
+      navPopup.appendChild(item);
+    });
+    const navBars    = [...navBarsEl.children];
+    const popupItems = [...navPopup.children];
+
+    function setActive(idx) {
+      navBars.forEach((b, i)    => b.classList.toggle('is-active', i === idx));
+      popupItems.forEach((p, i) => p.classList.toggle('is-active', i === idx));
+    }
+    function updateSpy() {
+      let best = 0;
+      sectionEls.forEach((el, i) => {
+        if (el.getBoundingClientRect().top <= window.innerHeight * 0.45) best = i;
+      });
+      setActive(best);
+    }
+    function placeNav() {
+      navWrap.style.top = Math.round((window.innerHeight - navWrap.offsetHeight) / 2) + 'px';
+    }
+    placeNav();
+    window.addEventListener('resize', placeNav);
+    navWrap.classList.add('is-visible');
+    updateSpy();
+    window.addEventListener('scroll', updateSpy, { passive: true });
+
+    function scrollToSection(i) {
+      const el = sectionEls[i];
+      if (!el) return;
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' });
+    }
+    popupItems.forEach((item, i) => item.addEventListener('click', () => scrollToSection(i)));
+    navBars.forEach((bar, i) => bar.addEventListener('click', () => scrollToSection(i)));
+
+    let navTimer;
+    navWrap.addEventListener('mouseenter', () => { clearTimeout(navTimer); navPopup.classList.add('is-open'); });
+    navWrap.addEventListener('mouseleave', () => { navTimer = setTimeout(() => navPopup.classList.remove('is-open'), 120); });
+
+    // ── World building carousel: dots, drag, keyboard ──
+    function initCarousel(root) {
+      if (!root) return;
+      const track  = root.querySelector('.rf-track');
+      const dotsEl = root.querySelector('.rf-dots');
+      const slides = [...track.querySelectorAll('.rf-slide')];
+      const caps   = slides.map(sl => sl.querySelector('figcaption'));
+      const capEl  = root.querySelector('.rf-caption');
+      let capIdx = 0, capTimer;
+      if (capEl) capEl.textContent = caps[0] ? caps[0].textContent : '';
+
+      const dots = !dotsEl ? [] : slides.map((_, i) => {
+        const d = document.createElement('button');
+        d.type = 'button';
+        d.className = 'rf-dot';
+        d.setAttribute('role', 'tab');
+        d.setAttribute('aria-label', `Slide ${i + 1} of ${slides.length}`);
+        d.addEventListener('click', () => goTo(i));
+        dotsEl.appendChild(d);
+        return d;
+      });
+
+      const slideLeft = i => slides[i].offsetLeft - slides[0].offsetLeft;
+      // Scroll position as a slide index (fractional between slides).
+      // The last slide can't scroll all the way to the column edge, so the
+      // final stretch (second-last slide → end of scroll) maps onto it.
+      function progress() {
+        const n = slides.length, x = track.scrollLeft;
+        const max = track.scrollWidth - track.clientWidth;
+        const pen = slideLeft(n - 2);
+        if (slideLeft(n - 1) > max && x > pen) return Math.min(n - 1, (n - 2) + (x - pen) / Math.max(1, max - pen));
+        const step = slideLeft(1) || 1;
+        return Math.max(0, Math.min(n - 1, x / step));
+      }
+      const current = () => Math.round(progress());
+      // Dots morph continuously with scroll: halfway between two slides,
+      // the current dot has shrunk halfway and the next has grown halfway.
+      const DOT_MIN = 13, DOT_MAX = 23;
+      const C_OFF = [191, 196, 200], C_ON = [86, 99, 112]; // #bfc4c8 → #566370
+      function paint() {
+        const p = progress();
+        const c = Math.round(p);
+        dots.forEach((d, i) => {
+          const t = Math.max(0, 1 - Math.abs(p - i));
+          d.style.width = (DOT_MIN + (DOT_MAX - DOT_MIN) * t).toFixed(2) + 'px';
+          const rgb = C_OFF.map((v, k) => Math.round(v + (C_ON[k] - v) * t));
+          d.style.background = `rgb(${rgb.join(',')})`;
+          d.setAttribute('aria-selected', i === c);
+        });
+        arrows.forEach(b => {
+          const off = Number(b.dataset.dir) < 0 ? p < 0.02 : p > slides.length - 1.02;
+          b.classList.toggle('is-off', off);
+          b.setAttribute('aria-disabled', off);
+        });
+        // The title stays put under the lead slide: fade out, swap text, fade back in.
+        if (capEl && c !== capIdx) {
+          capIdx = c;
+          capEl.classList.add('is-out');
+          clearTimeout(capTimer);
+          capTimer = setTimeout(() => {
+            capEl.textContent = caps[capIdx] ? caps[capIdx].textContent : '';
+            capEl.classList.remove('is-out');
+          }, 200);
+        }
+      }
+      // Spring-driven scroll. Each press moves the *target* one slide further,
+      // and the track chases it with a critically damped spring, so velocity
+      // carries over between presses: tap once and it settles on the next
+      // slide; tap repeatedly and it ramps up and glides through to the end.
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const STIFF = 170, DAMP = 2 * Math.sqrt(STIFF);   // critically damped
+      let target = null, pos = 0, vel = 0, raf = null, lastT = 0;
+      const maxScroll = () => track.scrollWidth - track.clientWidth;
+      const goalFor = i => Math.min(maxScroll(), slideLeft(i));
+
+      function stopAnim() {
+        if (raf) cancelAnimationFrame(raf);
+        raf = null; target = null; vel = 0;
+        track.classList.remove('is-animating');
+      }
+      function step(t) {
+        const dt = Math.min(0.05, (t - lastT) / 1000 || 0.016);
+        lastT = t;
+        const goal = goalFor(target);
+        // two half-steps keep the spring stable on slow frames
+        for (let k = 0; k < 2; k++) {
+          const h = dt / 2;
+          vel += (STIFF * (goal - pos) - DAMP * vel) * h;
+          pos += vel * h;
+        }
+        if (Math.abs(goal - pos) < 0.5 && Math.abs(vel) < 8) {
+          track.scrollLeft = goal;
+          stopAnim();
+          paint();
+          return;
+        }
+        track.scrollLeft = pos;
+        raf = requestAnimationFrame(step);
+      }
+      function goTo(i) {
+        i = Math.max(0, Math.min(slides.length - 1, i));
+        if (reduceMotion) { track.scrollLeft = goalFor(i); return; }
+        if (!raf) {
+          pos = track.scrollLeft; vel = 0; lastT = performance.now();
+          track.classList.add('is-animating');
+          raf = requestAnimationFrame(step);
+        }
+        target = i;
+      }
+      // Where the next press should go from: the pending target if we're mid-glide.
+      const base = () => (target !== null ? target : current());
+
+      // Any direct scrolling by the visitor takes over from the animation
+      ['wheel', 'touchstart'].forEach(ev => track.addEventListener(ev, () => { if (raf) stopAnim(); }, { passive: true }));
+
+      // Prev / next arrows
+      const arrows = [...root.querySelectorAll('.rf-arrow')];
+      arrows.forEach(b => b.addEventListener('click', () => {
+        const dir = Number(b.dataset.dir);
+        const next = base() + dir;
+        if (next >= 0 && next <= slides.length - 1) goTo(next);
+      }));
+
+      track.addEventListener('scroll', () => requestAnimationFrame(paint), { passive: true });
+      track.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); goTo(base() + 1); }
+        if (e.key === 'ArrowLeft')  { e.preventDefault(); goTo(base() - 1); }
+      });
+
+      // Mouse drag (touch/trackpad use native scrolling)
+      let down = false, startX = 0, startScroll = 0, startIdx = 0;
+      track.addEventListener('pointerdown', e => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        if (raf) stopAnim();
+        down = true; startX = e.clientX; startScroll = track.scrollLeft; startIdx = current();
+        track.setPointerCapture(e.pointerId);
+      });
+      track.addEventListener('pointermove', e => {
+        if (!down) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 3) track.classList.add('is-dragging');
+        track.scrollLeft = startScroll - dx;
+      });
+      const end = e => {
+        if (!down) return;
+        down = false;
+        const dx = e.clientX - startX;
+        track.classList.remove('is-dragging');
+        // A drag past ~60px moves one slide; a shorter one settles back.
+        goTo(Math.abs(dx) > 60 ? startIdx + (dx < 0 ? 1 : -1) : startIdx);
+      };
+      track.addEventListener('pointerup', end);
+      track.addEventListener('pointercancel', end);
+
+      window.addEventListener('resize', paint);
+      paint();
+    }
+
+    // ── Text index navigator: highlight the section under the middle of the screen ──
+    (function () {
+      const list = document.getElementById('eNavList');
+      if (!list) return;
+      const secs = [{ el: document.querySelector('.echo > header'), name: 'Intro' },
+        ...[...document.querySelectorAll('.echo section[data-nav]')].map(el => ({ el, name: el.dataset.nav }))];
+      const links = secs.map(({ el, name }, i) => {
+        const li = document.createElement('li'), a = document.createElement('a');
+        a.href = '#' + (el.id || ''); a.textContent = name;
+        a.addEventListener('click', e => {
+          e.preventDefault();
+          const y = i ? el.getBoundingClientRect().top + scrollY - 120 : 0;
+          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        });
+        li.appendChild(a); list.appendChild(li);
+        return a;
+      });
+      function mark() {
+        const mid = innerHeight * 0.5;
+        let on = 0;
+        secs.forEach((s, i) => { if (s.el.getBoundingClientRect().top < mid) on = i; });
+        if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) on = secs.length - 1;
+        links.forEach((a, i) => a.classList.toggle('is-on', i === on));
+        const ind = list.querySelector('.e-nav-ind'), act = links[on];
+        if (ind && act) { ind.style.transform = `translateY(${act.parentElement.offsetTop + (act.offsetHeight - 14) / 2}px)`; ind.style.opacity = 1; }
+      }
+      addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true });
+      addEventListener('resize', mark);
+      mark();
+    })();
+    document.querySelectorAll('.rf-carousel').forEach(initCarousel);
+
+    // ── Phone top bar: Back + current section, tap to jump ──
+    (function () {
+      const grouped = !!document.querySelector('.echo section[data-group]');
+      const secs = [{ el: document.querySelector('.echo > header'), name: 'Intro' }];
+      document.querySelectorAll(grouped ? '.echo section[data-group]' : '.echo section[data-nav]').forEach(el => {
+        const name = grouped ? el.dataset.group : el.dataset.nav;
+        if (secs[secs.length - 1].name !== name) secs.push({ el, name });
+      });
+      const bar = document.createElement('div'); bar.className = 'e-mbar';
+      bar.innerHTML = '<a href="index.html"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M12 7H2.5M6.5 2.5 2 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</a><button type="button" aria-expanded="false"><span></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+      const sheet = document.createElement('nav'); sheet.className = 'e-msheet'; sheet.setAttribute('aria-label', 'Sections');
+      document.body.append(bar, sheet);
+      const label = bar.querySelector('button span'), btn = bar.querySelector('button');
+      const setOpen = o => { bar.classList.toggle('is-open', o); sheet.classList.toggle('is-open', o); btn.setAttribute('aria-expanded', o); };
+      btn.addEventListener('click', () => setOpen(!sheet.classList.contains('is-open')));
+      const links = secs.map(({ el, name }, i) => {
+        const a = document.createElement('a'); a.href = '#'; a.textContent = name;
+        a.addEventListener('click', e => { e.preventDefault(); setOpen(false); scrollTo({ top: i ? Math.max(0, el.getBoundingClientRect().top + scrollY - 72) : 0, behavior: 'smooth' }); });
+        sheet.appendChild(a); return a;
+      });
+      document.addEventListener('click', e => { if (!bar.contains(e.target) && !sheet.contains(e.target)) setOpen(false); });
+      function mark() {
+        let on = 0;
+        secs.forEach((s, i) => { if (s.el.getBoundingClientRect().top < innerHeight * 0.4) on = i; });
+        if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) on = secs.length - 1;
+        label.textContent = secs[on].name;
+        links.forEach((a, i) => a.classList.toggle('is-on', i === on));
+        bar.classList.toggle('is-scrolled', scrollY > 8);
+      }
+      addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true });
+      addEventListener('resize', mark);
+      mark();
+    })();
+
+
+    // ══════════════════════════════════════════════
+    //  FLOATING NAV
+    // ══════════════════════════════════════════════
+    const MENUS = {
+      work: [
+        { label: 'Refinery', url: 'refinery.html', img: 'VIDEO%20ASSETS/Refinery/cover.jpg' },
+        { label: 'Food Stash', url: 'foodstash.html', img: 'VIDEO%20ASSETS/Foodstash/foodstash_logo.png' },
+        { label: 'MEC', comingSoon: true, img: 'VIDEO%20ASSETS/MEC/mec_logo.png' },
+        { label: 'Yeezy', comingSoon: true, img: 'VIDEO%20ASSETS/Yeezy/yzy_logo.png' },
+      ],
+      playground: [
+        { label: 'Posters',      url: 'playground.html?filter=posters',      img: 'NAV/Poster.png'       },
+        { label: 'UI Design',    url: 'playground.html?filter=ui',            img: 'NAV/UI Design.png'    },
+        { label: 'Experimental', url: 'playground.html?filter=experimental',  img: 'NAV/Experimental.png' },
+        { label: 'Social Media', url: 'playground.html?filter=social',        img: 'NAV/Social Media.png' },
+      ],
+    };
+
+    let openKey    = null;
+    let activeBox  = null;
+    let closeTimer = null;
+
+    const dropdown = document.getElementById('navDropdown');
+    const list     = document.getElementById('dropdownList');
+    const previews = document.getElementById('previewContainer');
+    const navCard  = document.getElementById('navCard');
+
+    function build(key) {
+      list.innerHTML = ''; previews.innerHTML = ''; activeBox = null;
+      MENUS[key].forEach((item, i) => {
+        const el = document.createElement('div');
+        el.className = 'dropdown-item';
+        el.innerHTML = item.comingSoon
+          ? `${item.label} <span style="font-weight:400; color:#c0c0c0;">(Coming Soon)</span>`
+          : item.label;
+        el.dataset.idx = i;
+        el.addEventListener('mouseenter', () => {
+          list.classList.add('has-hover');
+          list.querySelectorAll('.dropdown-item').forEach(d => d.classList.remove('item-hovered'));
+          el.classList.add('item-hovered');
+          showBox(i);
+        });
+        el.addEventListener('mouseleave', () => el.classList.remove('item-hovered'));
+        if (item.url) el.addEventListener('click', () => navigateTo(item.url));
+        list.appendChild(el);
+
+        const box = document.createElement('div');
+        box.className = 'preview-box';
+        box.dataset.idx = i;
+        if (item.img) {
+          const img = document.createElement('img');
+          img.src = item.img;
+          img.style.cssText = 'width:100%;height:100%;object-fit:contain;display:block;border-radius:inherit;';
+          box.appendChild(img);
+        }
+        previews.appendChild(box);
+      });
+      list.addEventListener('mouseleave', () => {
+        list.classList.remove('has-hover');
+        list.querySelectorAll('.dropdown-item').forEach(d => d.classList.remove('item-hovered'));
+        hideBox();
+      });
+    }
+
+    function showBox(idx) {
+      const target = previews.querySelector(`[data-idx="${idx}"]`);
+      if (!target || activeBox === target) return;
+      const switching = !!activeBox;
+      if (activeBox) {
+        activeBox.classList.remove('is-active', 'no-anim');
+        activeBox.classList.add('is-leaving');
+        const prev = activeBox;
+        setTimeout(() => prev.classList.remove('is-leaving'), 250);
+      }
+      target.classList.remove('is-leaving');
+      if (switching) target.classList.add('no-anim');
+      target.classList.add('is-active');
+      activeBox = target;
+    }
+
+    function hideBox() {
+      if (!activeBox) return;
+      activeBox.classList.remove('is-active');
+      activeBox.classList.add('is-leaving');
+      const prev = activeBox;
+      setTimeout(() => prev.classList.remove('is-leaving'), 250);
+      activeBox = null;
+    }
+
+    function openDropdown(key, btn) {
+      if (openKey === key) return;
+      const currentH = dropdown.offsetHeight;
+      build(key);
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      dropdown.style.transition = 'none';
+      dropdown.style.height     = 'auto';
+      const targetH = dropdown.scrollHeight;
+      dropdown.style.height = (openKey !== null ? currentH : 0) + 'px';
+      dropdown.getBoundingClientRect();
+      const isSwitch = openKey !== null;
+      dropdown.style.transition = isSwitch
+        ? 'height 320ms cubic-bezier(0.34, 1.2, 0.64, 1)'
+        : 'height 480ms cubic-bezier(0.34, 1.2, 0.64, 1)';
+      dropdown.style.height = targetH + 'px';
+      openKey = key;
+    }
+
+    function closeDropdown() {
+      if (openKey === null) return;
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('is-active'));
+      hideBox();
+      dropdown.style.transition = 'height 280ms cubic-bezier(0.16, 1, 0.3, 1)';
+      dropdown.style.height     = '0px';
+      openKey = null;
+    }
+
+    navCard.addEventListener('mouseleave', () => { closeTimer = setTimeout(closeDropdown, 120); });
+    navCard.addEventListener('mouseenter', () => { clearTimeout(closeTimer); });
+
+    const btnWork       = document.getElementById('btn-work');
+    const btnPlayground = document.getElementById('btn-playground');
+    const btnAbout      = document.getElementById('btn-about');
+
+    btnWork.addEventListener('mouseenter', () => { clearTimeout(closeTimer); openDropdown('work', btnWork); });
+    btnWork.addEventListener('click', () => navigateTo('index.html'));
+
+    btnPlayground.addEventListener('mouseenter', () => { clearTimeout(closeTimer); openDropdown('playground', btnPlayground); });
+    btnPlayground.addEventListener('click', () => navigateTo('playground.html'));
+
+    btnAbout.addEventListener('mouseenter', () => { clearTimeout(closeTimer); closeDropdown(); });
+    btnAbout.addEventListener('click', () => navigateTo('about.html'));
+
+    // ── Mobile nav overlay ──
+    const mobileNavPill    = document.getElementById('mobileNavPill');
+    const mobileNavOverlay = document.getElementById('mobileNavOverlay');
+    const mobileNavClose   = document.getElementById('mobileNavClose');
+
+    function openMobileNav() {
+      mobileNavOverlay.classList.add('is-open');
+      mobileNavClose.classList.add('is-open');
+      mobileNavPill.style.opacity = '0';
+      mobileNavPill.style.pointerEvents = 'none';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMobileNav() {
+      mobileNavOverlay.classList.remove('is-open');
+      mobileNavClose.classList.remove('is-open');
+      mobileNavPill.style.opacity = '1';
+      mobileNavPill.style.pointerEvents = 'auto';
+      document.body.style.overflow = '';
+    }
+
+    function mobileNavigate(url) {
+      closeMobileNav();
+      setTimeout(() => navigateTo(url), 80);
+    }
+
+    if (mobileNavPill)  mobileNavPill.addEventListener('click', openMobileNav);
+    if (mobileNavClose) mobileNavClose.addEventListener('click', closeMobileNav);
+  </script>
+
+  <script>
+  /* ══ TCS lesson panels ══ */
+  {
+    const IMG = n => 'VIDEO%20ASSETS/TCS/' + n + '.jpg';
+    const tile = (cls, name) => `<div class="tcs-abs tcs-tile ${cls}"><img src="${IMG(name)}" alt="" loading="lazy" onerror="this.remove()"></div>`;
+
+    /* Taste: inspo pile → board brought to the call (coords from Figma, pile frame space) */
+    const PILE = [[161,136,37,38],[141,47,59,38],[184,23,102,64],[32,28,83,52],[190,130,79,50],[176,78,54,60],[230,120,59.58,51],[72,81,60,58],[100,117,61,63],[22,131,82,42],[12,80,75,47],[230,85,67,35],[106,24,64,35],[92,54,59,37],[108,75,69,60]];
+    const PICKED = { 14: [490.92,43.93,88.06,55.95], 15: [402.02,149.23,88.06,56.65], 2: [491.02,149.23,88.06,56.24] };
+    const taste = document.querySelector('#tcsTaste .tcs-inner');
+    taste.innerHTML = `<div class="tcs-abs" data-r="bg" style="background:#bababa"></div>` +
+      tile('', 'tcs-board').replace('tcs-tile', 'tcs-tile tcs-board') +
+      PILE.map((_, i) => tile('', 'tcs-pile-' + String(i + 1).padStart(2, '0')).replace('class="', `data-p="${i + 1}" class="`)).join('');
+    const place = (el, x, y, w, h, o) => { el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.opacity = o; };
+    function layoutTaste(on) {
+      const s = on ? 1 : 1.25, ox = on ? 34 : 140, oy = on ? 91 : 65.5;
+      place(taste.querySelector('[data-r=bg]'), ox, oy, 309 * s, 203 * s, 1);
+      place(taste.querySelector('.tcs-board'), on ? 393 : 433, 35, 196, 328, on ? 1 : 0);
+      taste.querySelectorAll('[data-p]').forEach(el => {
+        const i = +el.dataset.p, [x, y, w, h] = PILE[i - 1], slot = PICKED[i];
+        el.style.zIndex = on && slot ? 5 : '';
+        if (on && slot) place(el, ...slot, 1);
+        else place(el, ox + x * s, oy + y * s, w * s, h * s, on ? 0.35 : 1);
+      });
+    }
+
+    /* Wine: notes I used to say out loud */
+    const NOTES = [['24px padding',61,291,[0,0,0,0]],['Our Collection icon, not a checkmark, to build affordance',40,344,[131,-85,1,81]],['Copy shows the action, then where it goes',345,344,[5,-79,1,75]]];
+    document.querySelector('#tcsWine .tcs-inner').insertAdjacentHTML('beforeend', NOTES.map(([t, x, y, l]) =>
+      `<div class="tcs-abs tcs-note" style="left:${x}px;top:${y}px">${t}<b style="left:${l[0]}px;top:${l[1]}px;width:${l[2]}px;height:${l[3]}px"></b></div>`).join(''));
+
+    /* Care: 20 hero directions → the one that shipped (FINALLLLL = #14) */
+    const HERO_COLS = [95.4, 193.72, 292.05, 390.53, 488.86], HERO_ROWS = [44.49, 113.37, 182.24, 251.12], FINAL = 14;
+    const care = document.querySelector('#tcsCare .tcs-inner');
+    let heroes = '';
+    HERO_COLS.forEach((x, c) => HERO_ROWS.forEach((y, r) => {
+      const n = c * 4 + r + 1;
+      heroes += tile('', 'tcs-hero-' + String(n).padStart(2, '0')).replace('class="', `data-h="${n}" style="left:${x}px;top:${y}px;width:81.8px;height:52.3px" class="`);
+    }));
+    care.innerHTML = heroes + `<div class="tcs-abs tcs-ring" style="left:${HERO_COLS[3] - 4}px;top:${HERO_ROWS[1] - 4}px;width:89.8px;height:60.3px"></div>`;
+    function layoutCare(on) { care.querySelectorAll('[data-h]').forEach(el => { el.style.opacity = on && +el.dataset.h !== FINAL ? 0.15 : 1; }); }
+
+    /* Shared: scale stage to column, toggle on click / Enter / Space */
+    /* Wine: the island expands into the toast once the panel scrolls into view */
+    const wine = document.getElementById('tcsWine');
+    const openWine = () => wine.classList.add('is-open');
+    new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { setTimeout(openWine, 350); io.disconnect(); } }, { threshold: 0.5 }).observe(wine);
+
+    const RUN = { tcsTaste: layoutTaste, tcsWine: on => { if (on) openWine(); }, tcsCare: layoutCare };
+    document.querySelectorAll('.tcs-panel').forEach(panel => {
+      const inner = panel.querySelector('.tcs-inner'), hint = panel.querySelector('.tcs-hint');
+      new ResizeObserver(() => { inner.style.transform = `scale(${panel.clientWidth / 666})`; }).observe(panel);
+      const flip = () => {
+        const on = !panel.classList.contains('is-on');
+        panel.classList.toggle('is-on', on); panel.setAttribute('aria-pressed', on);
+        hint.textContent = on ? hint.dataset.b : hint.dataset.a;
+        RUN[panel.id](on);
+      };
+      panel.addEventListener('click', flip);
+      panel.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+      RUN[panel.id](false);
+    });
+  }
+  </script>
+</body>
+</html>

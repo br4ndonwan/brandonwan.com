@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="gate.js"></script>
+
   <meta charset="UTF-8" />
   <meta name="theme-color" content="#ffffff">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
@@ -10,31 +12,44 @@
   <link rel="icon" type="image/png" href="pfp.png">
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-    * { cursor: none !important; }
 
-    /* ── Custom cursor ── */
-    #cursor {
-      position: fixed;
-      top: 0; left: 0;
-      width: 12px; height: 12px;
-      background: #0000ff;
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 99999;
-      transform: translate(-50%, -50%) scale(1);
-      transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1);
-      will-change: transform;
+    /* ══════════════════════════════════════════════
+       DESIGN TOKENS — shared across index, foodstash, playground
+    ══════════════════════════════════════════════ */
+    :root {
+      /* Spacing scale (4 / 8 grid) */
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 24px;
+      --space-6: 32px;
+      --space-7: 48px;
+      --space-8: 64px;
+      --space-9: 80px;
+      --space-10: 120px;
+
+      /* Easing */
+      --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.2, 0.64, 1);
+      --ease-soft:   cubic-bezier(0.4, 0, 0.2, 1);
+
+      /* Duration */
+      --dur-fast: 180ms;
+      --dur-base: 320ms;
+      --dur-mid:  480ms;
+      --dur-rise: 700ms;
+      --dur-slow: 1000ms;
     }
-    #cursor.is-hovering { transform: translate(-50%, -50%) scale(2.2); }
 
-    /* ── Page overlay (fade transition) ── */
+    /* ── Page transition overlay (shared pattern across all pages) ── */
     #page-overlay {
       position: fixed; inset: 0;
       background: #ffffff;
       z-index: 9990;
       opacity: 1;
       pointer-events: none;
-      transition: opacity 0.09s ease;
+      transition: opacity var(--dur-slow) var(--ease-out);
     }
 
     @font-face {
@@ -70,12 +85,12 @@
     /* ── Sidebar ── */
     .sidebar {
       position: fixed;
-      left: 32px;
-      top: 48px;
+      left: var(--space-6);
+      top: var(--space-7);
       width: 120px;
       display: flex;
       flex-direction: column;
-      gap: 28px;
+      gap: var(--space-5);
     }
 
     .sidebar-nav {
@@ -90,7 +105,7 @@
       color: #a4a7ae;
       text-decoration: none;
       line-height: 22px;
-      transition: color 0.15s;
+      transition: color var(--dur-fast) var(--ease-out);
     }
     .filter-item:hover { color: #1a1a1a; }
     .filter-item.active { color: #1a1a1a; }
@@ -102,13 +117,13 @@
       gap: 1px;
     }
 
-.sort-item {
+    .sort-item {
       font-size: 14px;
       font-weight: 400;
       color: #a4a7ae;
       cursor: pointer;
       line-height: 22px;
-      transition: color 0.15s;
+      transition: color var(--dur-fast) var(--ease-out);
       user-select: none;
     }
     .sort-item:hover { color: #1a1a1a; }
@@ -117,14 +132,14 @@
     /* ── Size controls ── */
     .size-controls {
       display: flex;
-      gap: 10px;
+      gap: var(--space-3);
     }
 
     .size-btn {
       font-size: 14px;
       font-weight: 400;
       color: #a4a7ae;
-      transition: color 0.15s;
+      transition: color var(--dur-fast) var(--ease-out);
     }
     .size-btn:hover { color: #1a1a1a; }
     .size-btn.active {
@@ -141,13 +156,14 @@
       line-height: 1.6;
       max-width: 865px;
       text-wrap: balance;
-      margin-bottom: 40px;
+      margin-bottom: var(--space-7);
     }
 
     /* ── Content ── */
     .content {
+      /* margin-left clears the fixed sidebar (left:32 + width:120 + 32 gap) */
       margin-left: 184px;
-      padding: 48px 36px 40px 0;
+      padding: var(--space-7) var(--space-6) var(--space-7) 0;
       flex: 1;
       min-width: 0;
     }
@@ -155,7 +171,7 @@
     /* ── Masonry columns ── */
     .columns-wrap {
       display: flex;
-      gap: 8px;
+      gap: var(--space-2);
       align-items: flex-start;
       width: 100%;
     }
@@ -165,19 +181,21 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: var(--space-2);
     }
 
     /* ── Card ── */
     .card {
       background: #F7F7F7;
       border-radius: 6px;
-      padding: 10px 16px;
+      padding: 10px var(--space-4);
       display: flex;
       flex-direction: column;
       opacity: 0;
-      transform: translateY(6px);
-      transition: opacity 0.4s ease, transform 0.4s ease;
+      transform: translateY(8px);
+      transition:
+        opacity var(--dur-rise) var(--ease-out),
+        transform var(--dur-rise) var(--ease-out);
     }
     .card.is-visible {
       opacity: 1;
@@ -188,7 +206,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: var(--space-2);
     }
 
     .card-title,
@@ -207,14 +225,14 @@
       border-radius: 0;
     }
 
-    .card-date { margin-top: 8px; }
+    .card-date { margin-top: var(--space-2); }
 
     /* ══════════════════════════════
        FLOATING NAV
     ══════════════════════════════ */
     .nav-wrapper {
       position: fixed;
-      bottom: 32px;
+      bottom: var(--space-6);
       left: 50%;
       transform: translateX(-50%);
       z-index: 1000;
@@ -260,9 +278,9 @@
       white-space: nowrap;
       transform: translateX(0px);
       transition:
-        transform 0.4s cubic-bezier(0.25, 1, 0.5, 1),
-        opacity   0.2s ease,
-        color     0.15s ease;
+        transform var(--dur-base) var(--ease-spring),
+        opacity   var(--dur-fast) var(--ease-out),
+        color     var(--dur-fast) var(--ease-out);
     }
 
     .dropdown-item.item-hovered {
@@ -295,8 +313,8 @@
       opacity: 0;
       transform: scale(1.06) translateY(4px);
       transition:
-        opacity   0.28s cubic-bezier(0.4, 0, 0.2, 1),
-        transform 0.42s cubic-bezier(0.34, 1.2, 0.64, 1);
+        opacity   var(--dur-base) var(--ease-soft),
+        transform var(--dur-mid)  var(--ease-spring);
       will-change: opacity, transform;
     }
 
@@ -309,19 +327,19 @@
       opacity: 0;
       transform: scale(0.97) translateY(-2px);
       transition:
-        opacity   0.18s cubic-bezier(0.4, 0, 1, 1),
-        transform 0.22s cubic-bezier(0.4, 0, 1, 1);
+        opacity   var(--dur-base) var(--ease-out),
+        transform var(--dur-base) var(--ease-out);
     }
 
     .nav-bar {
       display: flex;
       align-items: center;
       padding: 2px 6px;
-      gap: 4px;
+      gap: var(--space-1);
     }
 
     .nav-item {
-      padding: 10px 16px;
+      padding: 10px var(--space-4);
       font-size: 14px;
       font-weight: 400;
       color: #4e4e4e;
@@ -331,9 +349,10 @@
       gap: 2px;
       white-space: nowrap;
       user-select: none;
-      transition: background 0.2s ease;
+      transition: background var(--dur-base) var(--ease-out), color var(--dur-fast) var(--ease-out);
       -webkit-tap-highlight-color: transparent;
     }
+    .nav-item:hover { color: #1a1a1a; }
     #btn-work       { border-radius: 24px; }
     #btn-about      { border-radius: 30px; }
     #btn-playground { border-radius: 36px; }
@@ -345,7 +364,7 @@
       height: 10px;
       flex-shrink: 0;
       opacity: 0.6;
-      transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
+      transition: transform var(--dur-base) var(--ease-spring);
     }
     .nav-item.is-active .chevron { transform: rotate(180deg); }
 
@@ -353,9 +372,6 @@
        MOBILE
     ══════════════════════════════ */
     @media (max-width: 768px) {
-      /* Hide cursor on touch */
-      #cursor { display: none; }
-      * { cursor: auto !important; }
       .site-footer { display: none; }
       body { overflow-x: hidden; }
 
@@ -369,7 +385,7 @@
         width: 100%;
         z-index: 100;
         background: #fff;
-        padding: 14px 16px 12px;
+        padding: var(--space-4) var(--space-4) var(--space-3);
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
@@ -381,7 +397,7 @@
       .sidebar-nav {
         flex-direction: row;
         flex-wrap: nowrap;
-        gap: 14px;
+        gap: var(--space-3);
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
@@ -398,9 +414,9 @@
       /* Mobile col toggle */
       .mobile-col-toggle {
         display: flex;
-        gap: 10px;
+        gap: var(--space-3);
         flex-shrink: 0;
-        margin-left: 16px;
+        margin-left: var(--space-4);
       }
       .mobile-col-btn {
         font-size: 13px;
@@ -408,21 +424,21 @@
         color: #a4a7ae;
         cursor: pointer;
         user-select: none;
-        transition: color 0.15s;
+        transition: color var(--dur-fast) var(--ease-out);
       }
       .mobile-col-btn:hover { color: #1a1a1a; }
 
       /* Content fills full width */
       .content {
         margin-left: 0;
-        padding: 20px 12px 20px;
+        padding: var(--space-5) var(--space-3) var(--space-5);
       }
 
-      .page-bio { font-size: 13px; margin-bottom: 20px; }
+      .page-bio { font-size: 13px; margin-bottom: var(--space-5); }
 
       /* Default 2-col grid on mobile */
-      .columns-wrap { gap: 6px; }
-      .col { gap: 6px; }
+      .columns-wrap { gap: var(--space-2); }
+      .col { gap: var(--space-2); }
     }
 
     /* Mobile sort bar — hidden on desktop */
@@ -431,12 +447,12 @@
     @media (max-width: 768px) {
       .mobile-sort-bar {
         display: flex;
-        gap: 14px;
+        gap: var(--space-3);
         position: sticky;
         top: 49px;
         z-index: 99;
         background: #fff;
-        padding: 8px 16px 10px;
+        padding: var(--space-2) var(--space-4) var(--space-3);
         border-bottom: 1px solid #f0f0f0;
         font-size: 13px;
       }
@@ -498,7 +514,7 @@
         overflow-y: auto;
         opacity: 0;
         pointer-events: none;
-        transition: opacity 0.18s ease;
+        transition: opacity var(--dur-base) var(--ease-out);
       }
       .mobile-nav-overlay.is-open {
         opacity: 1;
@@ -506,7 +522,7 @@
       }
       /* Stagger children bottom-up when overlay opens */
       .mobile-nav-overlay.is-open > * {
-        animation: navItemIn 0.45s cubic-bezier(0.25, 1, 0.4, 1) both;
+        animation: navItemIn 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
       }
       .mobile-nav-overlay.is-open > *:nth-last-child(1)  { animation-delay: 0ms; }
       .mobile-nav-overlay.is-open > *:nth-last-child(2)  { animation-delay: 45ms; }
@@ -607,14 +623,14 @@
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      padding: 28px 32px 48px;
-      margin-top: 20px;
+      padding: var(--space-6) var(--space-6) var(--space-7);
+      margin-top: var(--space-5);
       border-top: 1px solid #ebebeb;
-      gap: 24px;
+      gap: var(--space-5);
     }
     .footer-right-group {
       display: flex;
-      gap: 48px;
+      gap: var(--space-7);
       align-items: flex-start;
       flex-shrink: 0;
     }
@@ -649,7 +665,7 @@
       color: #c0c0c0;
       display: flex;
       align-items: center;
-      transition: color 0.15s ease;
+      transition: color var(--dur-fast) var(--ease-out);
     }
     .footer-copy-btn:hover { color: #000; }
     .footer-link {
@@ -657,7 +673,7 @@
       font-weight: 400;
       color: #a0a0a0;
       text-decoration: none;
-      transition: color 0.15s ease;
+      transition: color var(--dur-fast) var(--ease-out);
       white-space: nowrap;
     }
     .footer-link:hover { color: #000; }
@@ -676,11 +692,12 @@
       pointer-events: none;
       z-index: 999;
     }
+
+    /* Page entrance is handled entirely by #page-overlay + per-card scroll fade-in */
   </style>
 </head>
 <body>
 
-  <div id="cursor"></div>
   <div id="page-overlay"></div>
 
   <div class="layout">
@@ -875,29 +892,23 @@
       });
     }
 
-    // ── Page fade overlay ──
+    // ── Page entrance: fade overlay out (1000ms ease-out) ──
     const overlay = document.getElementById('page-overlay');
-    overlay.style.transition = 'opacity 1.5s ease';
-    requestAnimationFrame(() => requestAnimationFrame(() => { overlay.style.opacity = '0'; }));
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      overlay.style.opacity = '0';
+    }));
 
     function navigateTo(url) {
-      overlay.style.transition = 'opacity 0.09s ease';
+      // Unified exit: 320ms ease-out fade.
+      // Double rAF guarantees the new transition is committed before
+      // the opacity change, so the browser actually animates instead of snapping.
+      overlay.style.transition = 'opacity 320ms cubic-bezier(0.16, 1, 0.3, 1)';
       overlay.style.pointerEvents = 'all';
-      overlay.style.opacity = '1';
-      setTimeout(() => { window.location.href = url; }, 90);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        overlay.style.opacity = '1';
+      }));
+      setTimeout(() => { window.location.href = url; }, 360);
     }
-
-    // ── Cursor ──
-    const cursor = document.getElementById('cursor');
-    cursor.style.opacity = '0';
-    document.addEventListener('mousemove', e => {
-      cursor.style.left    = e.clientX + 'px';
-      cursor.style.top     = e.clientY + 'px';
-      cursor.style.opacity = '1';
-    });
-    const CLICKABLE = 'a, button, .card, .size-btn, .filter-item, .sort-item, .nav-item, .dropdown-item';
-    document.addEventListener('mouseover', e => { if (e.target.closest(CLICKABLE)) cursor.classList.add('is-hovering'); });
-    document.addEventListener('mouseout',  e => { if (e.target.closest(CLICKABLE)) cursor.classList.remove('is-hovering'); });
 
     // ══════════════════════════════════════════════════
     //  POSTER DATA
@@ -1252,8 +1263,8 @@
       dropdown.getBoundingClientRect();
       const isSwitch = openKey !== null;
       dropdown.style.transition = isSwitch
-        ? 'height 0.35s cubic-bezier(0.34, 1.2, 0.64, 1)'
-        : 'height 0.45s cubic-bezier(0.34, 1.25, 0.64, 1)';
+        ? 'height 320ms cubic-bezier(0.34, 1.2, 0.64, 1)'
+        : 'height 480ms cubic-bezier(0.34, 1.2, 0.64, 1)';
       dropdown.style.height = targetH + 'px';
       openKey = key;
     }
@@ -1262,7 +1273,7 @@
       if (openKey === null) return;
       document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('is-active'));
       hideBox();
-      dropdown.style.transition = 'height 0.18s cubic-bezier(0.4, 0, 1, 1)';
+      dropdown.style.transition = 'height 280ms cubic-bezier(0.16, 1, 0.3, 1)';
       dropdown.style.height     = '0px';
       openKey = null;
     }

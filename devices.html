@@ -1,380 +1,1304 @@
+<!--
+  STATIC MOCKUP — Wikipedia direction (v3 — matching Vector 2022 layout).
+  Three columns: Main menu (left) + Article (middle) + About this article (right).
+  Plus the floating portfolio nav from index/foodstash/playground.
+  Hide buttons on the sidebars are functional. Footnotes / TOC popover are visual.
+-->
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="gate.js"></script>
+
   <meta charset="UTF-8"/>
   <meta name="theme-color" content="#ffffff">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
-  <title>Brandon Wan</title>
+  <title>Brandon Wan — From the portfolio of Brandon Wan</title>
   <link rel="icon" type="image/png" href="pfp.png">
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-    * { cursor: none !important; }
 
-    #cursor {
-      position: fixed; top: 0; left: 0;
-      width: 12px; height: 12px;
-      background: #0000ff; border-radius: 50%;
-      pointer-events: none; z-index: 99999;
-      transform: translate(-50%, -50%) scale(1);
-      transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1);
-      will-change: transform;
+    :root {
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 24px;
+      --space-6: 32px;
+      --space-7: 48px;
+      --space-8: 64px;
+      --space-9: 80px;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.2, 0.64, 1);
+      --dur-fast: 180ms;
+      --dur-base: 320ms;
+      --dur-slow: 1000ms;
+
+      --ink:    #1a1a1a;
+      --body:   #202122;
+      --muted:  #54595d;
+      --soft:   #72777d;
+      --hair:   #eaecf0;
+      --hair-dark: #c8ccd1;
+      --rule:   #a2a9b1;
+      --infobox-bg: #f8f9fa;
+      --infobox-border: #a2a9b1;
+      --link:   #0a47ff;
+      --link-visited: #6b4ba1;
+
+      /* Theme-controlled tokens (overridden by body classes) */
+      --bg:        #ffffff;
+      --bg-soft:   var(--infobox-bg);
+      --type-mult: 1;
+      --line-mult: 1;
     }
-    #cursor.is-hovering { transform: translate(-50%, -50%) scale(2.2); }
 
+    /* ── Color themes (set on body) ── */
+    body.theme-cream {
+      --bg: #f4f1ea;
+      --bg-soft: #ece8dc;
+      --ink: #2d2418;
+      --body: #3a2f1f;
+      --muted: #7a6c52;
+      --hair: #e0d8c4;
+      --hair-dark: #c9bfa3;
+      --rule: #b8ad8a;
+      --infobox-bg: #ece8dc;
+      --infobox-border: #b8ad8a;
+    }
+    body.theme-gray {
+      --bg: #e8e8e8;
+      --bg-soft: #d8d8d8;
+      --ink: #1a1a1a;
+      --body: #2a2a2a;
+      --muted: #636363;
+      --hair: #cfcfcf;
+      --hair-dark: #b0b0b0;
+      --rule: #9a9a9a;
+      --infobox-bg: #d8d8d8;
+      --infobox-border: #9a9a9a;
+    }
+    body.theme-dark {
+      --bg: #2a3142;
+      --bg-soft: #353d50;
+      --ink: #f0f2f5;
+      --body: #d8dce4;
+      --muted: #9aa0ae;
+      --hair: #3a4256;
+      --hair-dark: #4a5266;
+      --rule: #5a6276;
+      --infobox-bg: #353d50;
+      --infobox-border: #5a6276;
+      --link: #6f9bff;
+      --link-visited: #b291e8;
+    }
+    body.theme-black {
+      --bg: #0a0a0a;
+      --bg-soft: #161616;
+      --ink: #f5f5f5;
+      --body: #d8d8d8;
+      --muted: #909090;
+      --hair: #202020;
+      --hair-dark: #333333;
+      --rule: #444444;
+      --infobox-bg: #161616;
+      --infobox-border: #444444;
+      --link: #6f9bff;
+      --link-visited: #b291e8;
+    }
+
+    /* ── Font family toggle ── */
+    body.font-serif,
+    body.font-serif .article,
+    body.font-serif .left-sidebar,
+    body.font-serif .right-sidebar {
+      font-family: 'Charter', 'Iowan Old Style', 'Apple Garamond', Georgia, 'Times New Roman', serif;
+    }
+    body.font-serif .article-title {
+      font-family: 'Charter', 'Iowan Old Style', Georgia, serif;
+      font-weight: 500;
+    }
+
+    /* ── Page transition overlay ── */
     #page-overlay {
       position: fixed; inset: 0;
-      background: #F7F7F7;
-      z-index: 9990; opacity: 1;
-      pointer-events: none; transition: opacity 0.09s ease;
+      background: #ffffff;
+      z-index: 9990;
+      opacity: 1;
+      pointer-events: none;
+      transition: opacity var(--dur-slow) var(--ease-out);
     }
 
-    @font-face { font-family:'Geist'; src:url('fonts/Geist-Regular.woff2') format('woff2'); font-weight:400; }
-    @font-face { font-family:'Geist'; src:url('fonts/Geist-Medium.woff2')  format('woff2'); font-weight:500; }
-    @font-face { font-family:'Geist'; src:url('fonts/Geist-SemiBold.woff2') format('woff2'); font-weight:600; }
+    @font-face { font-family: 'Geist'; src: url('fonts/Geist-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'Geist'; src: url('fonts/Geist-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+    @font-face { font-family: 'Geist'; src: url('fonts/Geist-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 
+    /* ── Language toggle: show one of two inline spans based on body class ── */
+    [data-fr] { display: none; }
+    body.lang-fr [data-en] { display: none; }
+    body.lang-fr [data-fr] { display: inline; }
+
+    html, body { background: var(--bg); transition: background var(--dur-base) var(--ease-out); }
     body {
       font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
-      background: #FFFFFF; overflow: hidden; height: 100vh;
+      color: var(--body);
+      letter-spacing: -0.003em;
+      -webkit-font-smoothing: antialiased;
+      line-height: calc(1.65 * var(--line-mult));
+      font-size: calc(14.5px * var(--type-mult));
+      min-height: 100vh;
+      transition: color var(--dur-base) var(--ease-out);
     }
 
-    .stage { position: fixed; inset: 0; overflow: hidden; }
+    /* ══════════════════════════════════════════════
+       LAYOUT — three columns (fixed grid so the article never reflows)
+    ══════════════════════════════════════════════ */
+    .layout {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr) 280px;
+      gap: var(--space-7);
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: var(--space-6) var(--space-6) 140px;
+    }
 
-    /* ── Strip ── */
-    .strip-viewport { position: absolute; inset: 0; overflow: hidden; }
+    /* When hidden, the sidebar content collapses to a small icon in place.
+       The grid columns and the article column do NOT change width. */
+    .sidebar-content { display: block; }
+    .sidebar-show-icon {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--hair-dark);
+      border-radius: 2px;
+      background: #fff;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--link);
+      padding: 0;
+      transition: background var(--dur-fast) var(--ease-out);
+    }
+    .sidebar-show-icon:hover { background: var(--infobox-bg); }
+    .layout.no-left  .left-sidebar  .sidebar-content  { display: none; }
+    .layout.no-left  .left-sidebar  .sidebar-show-icon { display: flex; }
+    .layout.no-right .right-sidebar .sidebar-content  { display: none; }
+    .layout.no-right .right-sidebar .sidebar-show-icon { display: flex; }
 
-    .strip {
-      position: absolute;
-      top: 0; left: 0; height: 100%;
+    /* ══════════════════════════════════════════════
+       LEFT SIDEBAR — Main menu
+    ══════════════════════════════════════════════ */
+    .left-sidebar {
+      grid-column: 1;
+      min-width: 0;
+      position: sticky;
+      top: var(--space-5);
+      align-self: start;
+      max-height: calc(100vh - var(--space-9));
+      overflow-y: auto;
+      padding-right: var(--space-3);
+      /* push down so the "Main menu" header aligns with the article title */
+      margin-top: 80px;
+      font-size: 13px;
+    }
+    .sidebar-section {
+      margin-bottom: var(--space-5);
+    }
+    .sidebar-head {
       display: flex;
-      align-items: flex-end;
-      padding: 0 180px 110px 180px;
-      gap: 56px;
-      will-change: transform;
+      align-items: baseline;
+      gap: var(--space-3);
+      margin-bottom: var(--space-3);
     }
-
-    /* ── Device slots ── */
-    .device-slot {
-      flex-shrink: 0;
-      transition:
-        transform 0.55s cubic-bezier(0.32, 0.72, 0, 1),
-        opacity   0.38s ease;
-      will-change: transform, opacity;
+    .sidebar-head h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.005em;
     }
-    .device-slot img {
-      display: block;
-      user-select: none; pointer-events: none;
+    .sidebar-subhead {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--muted);
+      margin: var(--space-3) 0 var(--space-2);
     }
-
-    /* Sizes */
-    .device-slot.iphone  img { width: 170px;  height: auto; }
-    .device-slot.iphone[data-idx="0"] img { width: 145px; height: auto; }
-    .device-slot.macbook img { width: 680px;  height: auto; }
-    .device-slot.camera  img { width: 360px;  height: auto; }
-
-    /* Hover lift — only in overview */
-    .stage:not(.is-expanded) .device-slot:hover {
-      transform: translateY(-8px) scale(1.012);
+    .hide-pill {
+      font-size: 11px;
+      color: var(--link);
+      cursor: pointer;
+      padding: 2px 8px;
+      border: 1px solid var(--hair-dark);
+      border-radius: 2px;
+      background: #fff;
+      user-select: none;
+      transition: background var(--dur-fast) var(--ease-out);
     }
-
-    /* Expanded states */
-    .stage.is-expanded .device-slot.is-active  { z-index: 20; }
-    .stage.is-expanded .device-slot:not(.is-active) {
-      opacity: 0; pointer-events: none;
+    .hide-pill:hover { background: var(--infobox-bg); }
+    .sidebar-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
     }
-
-    /* ── Story panel (left side in individual view) ── */
-    .story-panel {
-      position: absolute; left: 0; top: 0;
-      width: 42%; height: 100%;
-      display: flex; align-items: center; justify-content: flex-end;
-      padding: 0 32px 0 64px;
-      pointer-events: none; z-index: 25;
+    .sidebar-list li {
+      padding: 3px 0;
     }
+    .sidebar-list .sidebar-list {
+      padding-left: var(--space-4);
+      margin-top: 2px;
+    }
+    .sidebar-list .sidebar-list a {
+      font-size: 12.5px;
+    }
+    .sidebar-list a {
+      color: var(--link);
+      text-decoration: none;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .sidebar-list a:hover { text-decoration: underline; }
+    .sidebar-list a.is-current { color: var(--ink); font-weight: 600; cursor: default; }
+    .sidebar-list a.is-current:hover { text-decoration: none; }
 
-    .story-entry {
-      position: absolute;
-      max-width: 380px;
+    /* (legacy show-tab pills removed — sidebar now collapses to an in-place icon) */
+
+    /* ══════════════════════════════════════════════
+       SPOTLIGHT (Cmd+K)
+    ══════════════════════════════════════════════ */
+    .spotlight-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.18);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      z-index: 9000;
       opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.45s ease, transform 0.45s ease;
+      pointer-events: none;
+      transition: opacity 0.18s var(--ease-out);
     }
-    .story-entry.is-active {
+    .spotlight-backdrop.is-open {
       opacity: 1;
-      transform: translateY(0);
+      pointer-events: all;
+    }
+
+    .spotlight {
+      position: fixed;
+      top: 22%;
+      left: 50%;
+      transform: translateX(-50%) scale(0.96);
+      width: min(680px, 92vw);
+      max-height: 70vh;
+      background: rgba(40, 40, 48, 0.78);
+      backdrop-filter: saturate(180%) blur(40px);
+      -webkit-backdrop-filter: saturate(180%) blur(40px);
+      border-radius: 12px;
+      box-shadow:
+        0 0 0 0.5px rgba(255,255,255,0.18) inset,
+        0 30px 90px rgba(0,0,0,0.55),
+        0 6px 24px rgba(0,0,0,0.35);
+      overflow: hidden;
+      z-index: 9001;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s var(--ease-out), transform 0.22s var(--ease-spring);
+      font-family: -apple-system, 'SF Pro Text', 'Geist', BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      letter-spacing: -0.01em;
+      color: #fff;
+    }
+    .spotlight.is-open {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateX(-50%) scale(1);
+    }
+
+    .spotlight-search {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 0.5px solid rgba(255,255,255,0.10);
+      flex-shrink: 0;
+    }
+    .spotlight-search svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      opacity: 0.75;
+      color: rgba(255,255,255,0.85);
+    }
+    .spotlight-search input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      font-family: inherit;
+    }
+    .spotlight-search input::placeholder {
+      color: rgba(255,255,255,0.40);
+    }
+
+    .spotlight-results {
+      overflow-y: auto;
+      max-height: calc(70vh - 120px);
+    }
+    .spotlight-results::-webkit-scrollbar { width: 8px; }
+    .spotlight-results::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.18);
+      border-radius: 4px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+
+    .sr-section {
+      padding: 8px 14px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.50);
+    }
+    .sr-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      cursor: pointer;
+      color: rgba(255,255,255,0.92);
+      font-size: 13px;
+      letter-spacing: -0.005em;
+      user-select: none;
+    }
+    .sr-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #fff;
+      box-shadow: 0 0 0 0.5px rgba(0,0,0,0.30);
+      font-weight: 500;
+    }
+    .sr-icon.icon-blue   { background: linear-gradient(180deg, #6f9bff, #3a6bd6); }
+    .sr-icon.icon-pink   { background: linear-gradient(180deg, #ff7aa2, #d44e88); }
+    .sr-icon.icon-purple { background: linear-gradient(180deg, #b88af5, #7849c8); }
+    .sr-icon.icon-green  { background: linear-gradient(180deg, #6fd99b, #2c9b56); }
+    .sr-icon.icon-orange { background: linear-gradient(180deg, #ffb066, #e07a2c); }
+    .sr-icon.icon-red    { background: linear-gradient(180deg, #ff7676, #d63a3a); }
+    .sr-icon.icon-gray   { background: linear-gradient(180deg, #8a8e9a, #565a66); }
+    .sr-title {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sr-meta {
+      font-size: 11px;
+      color: rgba(255,255,255,0.50);
+      flex-shrink: 0;
+    }
+    .sr-item.is-active {
+      background: #4d8cf5;
+      color: #fff;
+    }
+    .sr-item.is-active .sr-meta { color: rgba(255,255,255,0.85); }
+
+    .sr-empty {
+      padding: 30px 18px;
+      text-align: center;
+      font-size: 13px;
+      color: rgba(255,255,255,0.50);
+    }
+
+    .spotlight-footer {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 14px;
+      border-top: 0.5px solid rgba(255,255,255,0.10);
+      background: rgba(0,0,0,0.18);
+      font-size: 11px;
+      color: rgba(255,255,255,0.55);
+      flex-shrink: 0;
+    }
+    .spotlight-footer .key {
+      display: inline-block;
+      padding: 1px 5px;
+      background: rgba(255,255,255,0.10);
+      border: 0.5px solid rgba(255,255,255,0.18);
+      border-radius: 3px;
+      font-size: 10px;
+      color: rgba(255,255,255,0.85);
+      margin-right: 4px;
+    }
+    .spotlight-footer .grow { flex: 1; }
+
+    /* ══════════════════════════════════════════════
+       RIGHT SIDEBAR — Now panel
+    ══════════════════════════════════════════════ */
+    .right-sidebar {
+      grid-column: 3;
+      min-width: 0;
+      position: sticky;
+      top: var(--space-5);
+      align-self: start;
+      max-height: calc(100vh - var(--space-9));
+      overflow-y: auto;
+      padding-left: var(--space-3);
+      /* push down so the "Now" header aligns with the article title */
+      margin-top: 80px;
+      font-size: 13px;
+    }
+    .right-block {
+      margin-bottom: var(--space-5);
+    }
+    .right-block h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.005em;
+    }
+    .right-field {
+      margin-top: var(--space-3);
+    }
+    .right-field-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+    .right-field-value {
+      font-size: 13px;
+      color: var(--body);
+      line-height: 1.5;
+    }
+    .right-field-value .wlink { font-size: 13px; }
+
+    /* "Radio" rows like wiki Appearance */
+    .right-radio {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .right-radio label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--body);
+      cursor: default;
+    }
+    .right-radio .dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid var(--rule);
+      flex-shrink: 0;
       position: relative;
     }
+    .right-radio label.is-on .dot {
+      border-color: var(--link);
+    }
+    .right-radio label.is-on .dot::after {
+      content: '';
+      position: absolute;
+      inset: 2px;
+      border-radius: 50%;
+      background: var(--link);
+    }
 
-    .story-year {
-      font-size: 12px; font-weight: 400;
-      color: #bbb; margin-bottom: 14px;
-      letter-spacing: 0.04em;
-    }
-    .story-body {
-      font-size: 15px; font-weight: 400;
-      color: #1a1a1a; line-height: 1.75;
+    /* ══════════════════════════════════════════════
+       ARTICLE BODY
+    ══════════════════════════════════════════════ */
+    .article {
+      grid-column: 2;
+      min-width: 0;
+      max-width: 100%;
     }
 
-    /* ── Year label ── */
-    #year-label {
-      position: fixed;
-      left: 180px;
-      top: 100px;
-      z-index: 15;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
+    /* ── Top row: language pill (right) ── */
+    .article-top {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-2);
+      position: relative;
     }
-    #year-label.is-hidden { opacity: 0; }
-    .year-text {
-      display: block;
-      font-size: 48px;
+    .lang-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--link);
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 2px;
+      user-select: none;
+    }
+    .lang-pill:hover { background: var(--infobox-bg); }
+    .lang-pill svg { color: var(--soft); }
+
+    /* ── AA / Theme button + popover ── */
+    .aa-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 26px;
+      font-size: 13px;
+      color: var(--link);
+      cursor: pointer;
+      border-radius: 4px;
+      user-select: none;
+      letter-spacing: -0.02em;
+    }
+    .aa-pill:hover { background: var(--bg-soft); }
+    .aa-pill .small { font-size: 11px; }
+    .aa-pill .large { font-size: 15px; font-weight: 500; }
+
+    .theme-popover {
+      position: absolute;
+      top: 36px;
+      right: 0;
+      background: var(--bg);
+      border: 1px solid var(--hair-dark);
+      border-radius: 8px;
+      width: 280px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06);
+      z-index: 60;
+      display: none;
+      padding: 16px;
+    }
+    .theme-popover.is-open { display: block; }
+    .theme-popover-section { margin-bottom: 18px; }
+    .theme-popover-section:last-child { margin-bottom: 0; }
+    .theme-popover-label {
+      font-size: 10px;
       font-weight: 600;
-      color: #1a1a1a;
-      letter-spacing: -0.03em;
-      line-height: 1.2;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
     }
 
-    /* ── Hints ── */
-    .back-hint {
-      position: absolute; bottom: 40px; left: 50%;
-      transform: translateX(-50%);
-      font-size: 12px; color: #c8c8c8;
-      letter-spacing: 0.03em;
-      opacity: 0; pointer-events: none; z-index: 30;
-      transition: opacity 0.4s ease 0.35s;
+    /* Sans / Serif font toggle */
+    .font-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .font-toggle button {
+      background: var(--bg);
+      border: 1.5px solid var(--hair-dark);
+      border-radius: 6px;
+      padding: 12px 8px 10px;
+      cursor: pointer;
+      color: var(--ink);
+      font-family: inherit;
+      transition: border-color var(--dur-fast) var(--ease-out);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .font-toggle button:hover { border-color: var(--rule); }
+    .font-toggle button.is-active { border-color: var(--link); }
+    .font-toggle .label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .font-toggle .sample {
+      font-size: 22px;
+      font-weight: 500;
+      line-height: 1;
+    }
+    .font-toggle .sans .sample { font-family: 'Geist', sans-serif; }
+    .font-toggle .serif .sample { font-family: 'Charter', 'Iowan Old Style', Georgia, serif; }
+
+    /* Color theme swatches */
+    .theme-swatches {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .theme-swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid var(--hair-dark);
+      cursor: pointer;
+      padding: 0;
+      transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    }
+    .theme-swatch:hover { transform: scale(1.08); }
+    .theme-swatch.is-active { border-color: var(--link); border-width: 2px; }
+    .theme-swatch.swatch-white { background: #ffffff; }
+    .theme-swatch.swatch-cream { background: #f4f1ea; }
+    .theme-swatch.swatch-gray  { background: #b8b8b8; }
+    .theme-swatch.swatch-dark  { background: #2a3142; }
+    .theme-swatch.swatch-black { background: #0a0a0a; }
+
+    /* Sliders */
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .slider-row .icon-small,
+    .slider-row .icon-large {
+      flex-shrink: 0;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+    .slider-row .icon-small { font-size: 11px; }
+    .slider-row .icon-large { font-size: 16px; }
+    .slider-row input[type="range"] {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      background: var(--hair-dark);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+    .slider-row input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--link);
+      cursor: pointer;
+      border: 2px solid var(--bg);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    .slider-row input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--link);
+      cursor: pointer;
+      border: 2px solid var(--bg);
+    }
+
+    .lang-dropdown {
+      position: absolute;
+      top: 32px;
+      right: 0;
+      background: var(--bg);
+      border: 1px solid var(--hair-dark);
+      border-radius: 2px;
+      min-width: 200px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.10);
+      z-index: 50;
+      display: none;
+      padding: 6px 0;
+    }
+    .lang-dropdown.is-open { display: block; }
+    .lang-dropdown a {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 6px 14px;
+      font-size: 13px;
+      color: var(--link);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .lang-dropdown a:hover { background: var(--infobox-bg); }
+    .lang-dropdown a.is-active {
+      color: var(--ink);
+      font-weight: 500;
+      background: var(--infobox-bg);
+    }
+    .lang-dropdown a .lang-code {
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── Tabs row ── */
+    .article-tabs {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1px solid var(--hair-dark);
+      padding-bottom: 0;
+      margin-bottom: var(--space-3);
+    }
+    .tabs-left, .tabs-right {
+      display: flex;
+      gap: 0;
+      font-size: 13px;
+    }
+    .tab, .tab-action {
+      padding: 8px 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .tab {
+      color: var(--link);
+      border: 1px solid transparent;
+      border-bottom: none;
+      margin-bottom: -1px;
+    }
+    .tab.is-active {
+      background: #fff;
+      color: var(--ink);
+      border-color: var(--hair-dark);
+      border-bottom: 1px solid #fff;
+    }
+    .tab-action {
+      color: var(--link);
+    }
+    .tab-action.is-active {
+      color: var(--ink);
+      border-bottom: 2px solid var(--ink);
+      font-weight: 500;
+    }
+
+    /* ── Title row with hamburger ── */
+    .article-title-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding-bottom: var(--space-2);
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: var(--space-3);
+    }
+    .toc-hamburger {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--hair-dark);
+      border-radius: 2px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      color: var(--link);
+      transition: background var(--dur-fast) var(--ease-out);
+    }
+    .toc-hamburger:hover { background: var(--infobox-bg); }
+    .article-title {
+      font-size: calc(36px * var(--type-mult));
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    /* ── Article eyebrow + redirect note ── */
+    .from-encyclopedia {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: var(--space-3);
+    }
+    .redirect-note {
+      font-size: 13px;
+      font-style: italic;
+      color: var(--body);
+      text-align: center;
+      margin-bottom: var(--space-3);
+      padding-left: var(--space-5);
+    }
+    .redirect-note .wlink { font-style: italic; }
+
+    /* ── Body paragraphs ── */
+    .article p {
+      font-size: calc(14.5px * var(--type-mult));
+      line-height: calc(1.7 * var(--line-mult));
+      color: var(--body);
+      margin-bottom: var(--space-3);
+    }
+    .article p:last-child { margin-bottom: 0; }
+
+    /* ── Inline links ── */
+    .wlink {
+      color: var(--link);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .wlink:hover { text-decoration: underline; }
+    .wlink-visited { color: var(--link-visited); }
+
+    /* ── Footnote markers ── */
+    .fn {
+      color: var(--link);
+      font-size: 11px;
+      vertical-align: super;
+      line-height: 0;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      padding: 0 1px;
+      text-decoration: none;
+    }
+    .fn::before { content: '['; }
+    .fn::after  { content: ']'; }
+    .fn:hover { text-decoration: underline; }
+
+    /* ══════════════════════════════════════════════
+       INFOBOX (floats right inside article body)
+    ══════════════════════════════════════════════ */
+    .infobox {
+      float: right;
+      width: 296px;
+      margin: 0 0 var(--space-4) var(--space-5);
+      background: var(--infobox-bg);
+      border: 1px solid var(--infobox-border);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .infobox-title {
+      background: #eaecf0;
+      padding: var(--space-3) var(--space-3);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      text-align: center;
+      border-bottom: 1px solid var(--infobox-border);
+    }
+    .infobox-photo {
+      width: 100%;
+      aspect-ratio: 1 / 1.18;
+      background: #d8d5cb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #8a8579;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--infobox-border);
+    }
+    .infobox-caption {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding: var(--space-2) var(--space-3);
+      border-bottom: 1px solid var(--infobox-border);
+      font-style: italic;
+    }
+    .infobox dl {
+      padding: var(--space-3);
+      display: grid;
+      grid-template-columns: 90px 1fr;
+      gap: var(--space-2) var(--space-3);
+    }
+    .infobox dt {
+      font-weight: 600;
+      color: var(--ink);
+      font-size: 12px;
+    }
+    .infobox dd {
+      color: var(--body);
+      font-size: 12.5px;
+    }
+    .infobox dd .wlink { font-size: 12.5px; }
+
+    /* ══════════════════════════════════════════════
+       SECTION HEADINGS
+    ══════════════════════════════════════════════ */
+    .article h2 {
+      font-size: calc(24px * var(--type-mult));
+      font-weight: 400;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--rule);
+      margin-top: var(--space-7);
+      margin-bottom: var(--space-3);
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-3);
+    }
+    /* Collapsible h2 */
+    .article h2.collapsible { cursor: pointer; user-select: none; }
+    .article h2.collapsible::before {
+      content: '';
+      display: inline-block;
+      width: 0;
+      height: 0;
+      border-left: 5px solid currentColor;
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+      margin-right: 6px;
+      transform: rotate(90deg);
+      transition: transform var(--dur-base) var(--ease-out);
+      flex-shrink: 0;
+    }
+    .article h2.collapsible.is-collapsed::before {
+      transform: rotate(0deg);
+    }
+    .collapsible-body {
+      max-height: 6000px;
+      overflow: hidden;
+      transition: max-height var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out), margin var(--dur-base) var(--ease-out);
+    }
+    .collapsible-body.is-collapsed {
+      max-height: 0;
+      opacity: 0;
+      margin-bottom: 0;
+    }
+
+    /* ── TL;DR box ── */
+    .tldr {
+      border: 1px solid var(--hair-dark);
+      border-left: 3px solid var(--link);
+      background: var(--bg-soft);
+      padding: var(--space-4) var(--space-5);
+      margin-bottom: var(--space-6);
+      margin-top: var(--space-3);
+      border-radius: 4px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .tldr-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: var(--space-3);
+      padding-bottom: var(--space-2);
+      border-bottom: 1px solid var(--hair-dark);
+    }
+    .tldr-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.10em;
+      color: var(--muted);
+    }
+    .tldr-meta {
+      font-size: 11px;
+      font-style: italic;
+      color: var(--muted);
+    }
+    .tldr-grid {
+      display: grid;
+      grid-template-columns: 90px 1fr;
+      gap: 6px var(--space-4);
+    }
+    .tldr-grid dt {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding-top: 2px;
+    }
+    .tldr-grid dd {
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+    .tldr-grid dd .wlink { font-size: 13.5px; }
+    .tldr-actions {
+      display: flex;
+      gap: var(--space-2);
+      margin-top: var(--space-4);
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--hair-dark);
+      flex-wrap: wrap;
+    }
+    .tldr-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border: 1px solid var(--hair-dark);
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink);
+      text-decoration: none;
+      background: var(--bg);
+      transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+      cursor: pointer;
+    }
+    .tldr-btn:hover {
+      border-color: var(--link);
+      color: var(--link);
+    }
+    .tldr-btn.primary {
+      background: var(--link);
+      border-color: var(--link);
+      color: #fff;
+    }
+    .tldr-btn.primary:hover {
+      opacity: 0.88;
+      color: #fff;
+    }
+    /* (edit links removed — non-functional) */
+    .article h3 {
+      font-size: calc(18px * var(--type-mult));
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      margin-top: var(--space-5);
+      margin-bottom: var(--space-2);
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-3);
+    }
+    .article h3 .edit { font-size: 11px; }
+
+    .main-article {
+      font-size: 13px;
+      font-style: italic;
+      color: var(--body);
+      margin-bottom: var(--space-3);
+      padding-left: var(--space-5);
+    }
+
+    /* ── Year story image (floats right inside each year's prose) ── */
+    .year-figure {
+      float: right;
+      width: 240px;
+      margin: 4px 0 var(--space-3) var(--space-5);
+      border: 1px solid var(--hair-dark);
+      padding: 6px;
+      background: var(--infobox-bg);
+      font-size: 11px;
+    }
+    .year-figure img {
+      width: 100%;
+      display: block;
+      background: #e8e8e8;
+    }
+    .year-figure figcaption {
+      padding-top: 6px;
+      color: var(--muted);
+      font-style: italic;
+      line-height: 1.4;
+    }
+    .year-story::after {
+      content: '';
+      display: block;
+      clear: both;
+    }
+    @media (max-width: 760px) {
+      .year-figure {
+        float: none;
+        width: 100%;
+        margin: 0 0 var(--space-3) 0;
+      }
+    }
+
+    /* ══════════════════════════════════════════════
+       LISTS, TABLES, MUSIC
+    ══════════════════════════════════════════════ */
+    .article ul.bulleted {
+      list-style: disc;
+      padding-left: var(--space-5);
+      font-size: 14.5px;
+      line-height: 1.75;
+      margin-bottom: var(--space-3);
+    }
+    .article ul.bulleted li { margin-bottom: 4px; }
+
+    .wikitable {
+      width: 100%;
+      max-width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: var(--space-3);
+      margin-bottom: var(--space-4);
+      background: #fff;
+      border: 1px solid var(--hair-dark);
+    }
+    .wikitable th, .wikitable td {
+      text-align: left;
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--hair-dark);
+      vertical-align: top;
+    }
+    .wikitable th {
+      background: var(--infobox-bg);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .wikitable .exp-year {
+      color: var(--body);
+      font-variant-numeric: tabular-nums;
+      width: 130px;
       white-space: nowrap;
     }
-    .stage.is-expanded .back-hint { opacity: 1; }
-
-    /* ── Scroll progress dots ── */
-    .scroll-dots {
-      position: absolute; bottom: 40px; left: 50%;
-      transform: translateX(-50%);
-      display: flex; gap: 6px;
-      z-index: 10;
-      transition: opacity 0.3s ease;
+    .wikitable .exp-role {
+      color: var(--ink);
+      font-weight: 500;
+      width: 240px;
     }
-    .stage.is-expanded .scroll-dots { opacity: 0; }
-    .dot {
-      width: 5px; height: 5px;
-      border-radius: 50%;
-      background: #d0d0d0;
-      transition: background 0.3s ease, transform 0.3s ease;
+    .wikitable .exp-desc { color: var(--body); line-height: 1.5; }
+
+    .music-list {
+      list-style: none;
+      font-size: 13.5px;
+      margin-top: var(--space-3);
+      max-width: 560px;
+      border: 1px solid var(--hair-dark);
     }
-    .dot.active { background: #1a1a1a; transform: scale(1.3); }
-
-    /* ══════════════════════════════
-       FLOATING NAV
-    ══════════════════════════════ */
-    .nav-wrapper {
-      position: fixed; bottom: 32px; left: 50%;
-      transform: translateX(-50%); z-index: 1000; width: fit-content;
+    .music-list li {
+      display: grid;
+      grid-template-columns: 32px 1fr auto;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      border-bottom: 1px solid var(--hair);
+      align-items: baseline;
     }
-    .nav-card {
-      background: #fff; border-radius: 6px;
-      box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 20px rgba(0,0,0,.10), 0 0 0 .5px rgba(0,0,0,.05);
-      overflow: hidden; width: fit-content;
+    .music-list li:last-child { border-bottom: none; }
+    .music-list li:nth-child(even) { background: var(--infobox-bg); }
+    .music-list .num { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .music-list .artist { color: var(--link); }
+    .music-list .album { color: var(--muted); font-size: 12px; font-style: italic; text-align: right; }
+
+    /* ══════════════════════════════════════════════
+       MOOD BOARD
+    ══════════════════════════════════════════════ */
+    .moodboard {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      margin-top: var(--space-3);
+      margin-bottom: var(--space-3);
+      max-width: 100%;
+      border: 1px solid var(--hair-dark);
+      padding: 4px;
+      background: var(--infobox-bg);
     }
-    .nav-dropdown { height: 0; overflow: hidden; }
-    .nav-dropdown-inner { width: 254px; margin: 0 auto; padding: 18px 0 28px; position: relative; }
-    .dropdown-list { display: flex; flex-direction: column; gap: 4px; width: 84px; }
-    .dropdown-item {
-      font-size: 14px; font-weight: 400; color: rgba(78,78,78,.72);
-      cursor: pointer; padding: 2px 0; white-space: nowrap;
-      transform: translateX(0); user-select: none;
-      transition: transform .4s cubic-bezier(.34,1.6,.64,1), opacity .2s ease, color .15s ease;
+    .moodboard-item {
+      aspect-ratio: 1 / 1;
+      background: #e6e4df;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      padding: var(--space-2);
+      font-size: 9px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.92);
+      font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1.2;
     }
-    .dropdown-item.item-hovered { transform: translateX(3px); color: rgba(78,78,78,1); opacity: 1 !important; }
-    .dropdown-list.has-hover .dropdown-item:not(.item-hovered) { opacity: .35; }
-    .preview-container {
-      position: absolute; left: 182px; top: 18px;
-      width: 64px; height: 64px; border-radius: 5px; overflow: hidden;
-    }
-    .preview-box {
-      position: absolute; width: 64px; height: 64px; left: 0; top: 0;
-      opacity: 0; transform: scale(1.06) translateY(4px);
-      transition: opacity .28s cubic-bezier(.4,0,.2,1), transform .42s cubic-bezier(.34,1.2,.64,1);
-      will-change: opacity, transform;
-    }
-    .preview-box.is-active  { opacity: 1; transform: scale(1) translateY(0); }
-    .preview-box.is-leaving { opacity: 0; transform: scale(.97) translateY(-2px); transition: opacity .18s cubic-bezier(.4,0,1,1), transform .22s cubic-bezier(.4,0,1,1); }
-    .nav-bar { display: flex; align-items: center; padding: 2px 6px; gap: 4px; }
-    .nav-item {
-      padding: 10px 16px; font-size: 14px; font-weight: 400; color: #4e4e4e;
-      cursor: pointer; display: flex; align-items: center; gap: 2px;
-      white-space: nowrap; user-select: none;
-      transition: background .2s ease; -webkit-tap-highlight-color: transparent;
-    }
-    #btn-work { border-radius: 24px; } #btn-about { border-radius: 30px; } #btn-playground { border-radius: 36px; }
-    .nav-item.is-active { background: #e9e9e9; }
-    .chevron { width: 10px; height: 10px; flex-shrink: 0; opacity: .6; transition: transform .35s cubic-bezier(.34,1.4,.64,1); }
-    .nav-item.is-active .chevron { transform: rotate(180deg); }
-
-    /* ══════════════════════════════
-       MOBILE NAV OVERLAY
-    ══════════════════════════════ */
-    .mobile-nav-pill { display: none; }
-    .mobile-nav-overlay { display: none; }
-    .mobile-nav-close { display: none; }
-
-    @media (max-width: 768px) {
-      #cursor { display: none; }
-      * { cursor: auto !important; }
-      .nav-wrapper { display: none; }
-
-      .mobile-nav-pill {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        position: fixed;
-        bottom: 28px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 1001;
-        background: #fff;
-        border-radius: 10px;
-        padding: 12px 28px;
-        font-size: 14px;
-        color: #4e4e4e;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 4px 20px rgba(0,0,0,0.10), 0 0 0 0.5px rgba(0,0,0,0.05);
-        cursor: pointer;
-        user-select: none;
-        -webkit-tap-highlight-color: transparent;
-        white-space: nowrap;
-      }
-
-      @keyframes navItemIn {
-        from { opacity: 0; transform: translateY(22px); }
-        to   { opacity: 1; transform: translateY(0); }
-      }
-
-      .mobile-nav-overlay {
-        display: flex;
-        flex-direction: column;
-        position: fixed;
-        inset: 0;
-        background: #fff;
-        z-index: 2000;
-        padding: 0 28px 120px;
-        overflow-y: auto;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.18s ease;
-      }
-      .mobile-nav-overlay.is-open {
-        opacity: 1;
-        pointer-events: all;
-      }
-      /* Stagger children bottom-up when overlay opens */
-      .mobile-nav-overlay.is-open > * {
-        animation: navItemIn 0.45s cubic-bezier(0.25, 1, 0.4, 1) both;
-      }
-      .mobile-nav-overlay.is-open > *:nth-last-child(1)  { animation-delay: 0ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(2)  { animation-delay: 45ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(3)  { animation-delay: 85ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(4)  { animation-delay: 120ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(5)  { animation-delay: 150ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(6)  { animation-delay: 178ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(7)  { animation-delay: 203ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(8)  { animation-delay: 225ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(9)  { animation-delay: 244ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(10) { animation-delay: 260ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(11) { animation-delay: 274ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(12) { animation-delay: 286ms; }
-
-      .mobile-nav-section-label {
-        font-size: 11px;
-        color: #a4a7ae;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        margin: 32px 0 8px;
-      }
-      .mobile-nav-section-label:first-child { margin-top: 0; }
-
-      .mobile-nav-link {
-        font-size: 17px;
-        font-weight: 500;
-        color: #1a1a1a;
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 10px 0;
-        border-bottom: 1px solid #f0f0f0;
-        cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
-        text-decoration: none;
-        letter-spacing: -0.01em;
-      }
-      .mobile-nav-link.is-current { color: #b0b0b0; }
-
-      .mobile-nav-sub {
-        font-size: 17px;
-        font-weight: 400;
-        color: #1a1a1a;
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 10px 0;
-        border-bottom: 1px solid #f0f0f0;
-        cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
-        letter-spacing: -0.01em;
-      }
-      .mobile-nav-sub:last-child { border-bottom: none; }
-      .mobile-nav-sub.is-current { color: #b0b0b0; }
-
-      .mobile-nav-thumb {
-        width: 52px;
-        height: 52px;
-        border-radius: 10px;
-        object-fit: cover;
-        flex-shrink: 0;
-        background: #f0f0f0;
-
-      }
-
-      .mobile-nav-close {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        position: fixed;
-        bottom: 28px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 2001;
-        background: #fff;
-        border-radius: 10px;
-        padding: 12px 28px;
-        font-size: 14px;
-        color: #4e4e4e;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 4px 20px rgba(0,0,0,0.10), 0 0 0 0.5px rgba(0,0,0,0.05);
-        cursor: pointer;
-        user-select: none;
-        white-space: nowrap;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.2s ease;
-      }
-      .mobile-nav-close.is-open {
-        opacity: 1;
-        pointer-events: all;
-      }
+    .moodboard-item:nth-child(1)  { background: #1a1a1a; }
+    .moodboard-item:nth-child(2)  { background: #c9c2b1; color: #1a1a1a; }
+    .moodboard-item:nth-child(3)  { background: #6b3f28; }
+    .moodboard-item:nth-child(4)  { background: #d4cfc4; color: #1a1a1a; }
+    .moodboard-item:nth-child(5)  { background: #2e2e2e; }
+    .moodboard-item:nth-child(6)  { background: #0a47ff; }
+    .moodboard-item:nth-child(7)  { background: #e8e3d6; color: #1a1a1a; }
+    .moodboard-item:nth-child(8)  { background: #4a4a4a; }
+    .moodboard-item:nth-child(9)  { background: #b5a892; color: #1a1a1a; }
+    .moodboard-item:nth-child(10) { background: #1a1a1a; }
+    .moodboard-item:nth-child(11) { background: #d8d3c5; color: #1a1a1a; }
+    .moodboard-item:nth-child(12) { background: #2a2a2a; }
+    .moodboard-item:nth-child(13) { background: #6b6b6b; }
+    .moodboard-item:nth-child(14) { background: #f0ebe0; color: #1a1a1a; }
+    .moodboard-item:nth-child(15) { background: #1a1a1a; }
+    .moodboard-item:nth-child(16) { background: #8a8276; }
+    .moodboard-item:nth-child(17) { background: #d4d0c4; color: #1a1a1a; }
+    .moodboard-item:nth-child(18) { background: #1f1f1f; }
+    .gallery-caption {
+      font-size: 11px;
+      color: var(--muted);
+      font-style: italic;
+      margin-top: 4px;
     }
 
-    /* ── Footer ── */
+    /* ══════════════════════════════════════════════
+       REFERENCES
+    ══════════════════════════════════════════════ */
+    .references ol {
+      list-style: none;
+      counter-reset: ref;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--body);
+      column-count: 2;
+      column-gap: var(--space-6);
+    }
+    .references ol li {
+      counter-increment: ref;
+      padding-left: 24px;
+      position: relative;
+      margin-bottom: 5px;
+      break-inside: avoid;
+    }
+    .references ol li::before {
+      content: counter(ref) '.';
+      position: absolute;
+      left: 0;
+      width: 20px;
+      text-align: right;
+      color: var(--link);
+      font-variant-numeric: tabular-nums;
+    }
+    .references .ref-link { color: var(--link); text-decoration: none; }
+    .references .ref-link:hover { text-decoration: underline; }
+
+    .ext-links {
+      list-style: disc;
+      padding-left: var(--space-5);
+      font-size: 14px;
+      margin-top: var(--space-3);
+      line-height: 1.9;
+    }
+    .ext-links a { color: var(--link); text-decoration: none; }
+    .ext-links a:hover { text-decoration: underline; }
+
+    /* ══════════════════════════════════════════════
+       PAGE FOOTER
+    ══════════════════════════════════════════════ */
+    .page-footer {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: var(--space-5) var(--space-6) var(--space-7);
+      border-top: 1px solid var(--hair);
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .page-footer p { margin-bottom: 4px; }
+    .page-footer a { color: var(--link); text-decoration: none; }
+    .page-footer a:hover { text-decoration: underline; }
+    .page-footer .footer-meta {
+      display: flex;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+      margin-top: var(--space-3);
+      font-size: 11px;
+    }
+
+    /* ── Site footer (shared across portfolio) ── */
     .site-footer {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      padding: 28px 32px 48px;
-      margin-top: 20px;
+      padding: var(--space-6) var(--space-6) var(--space-7);
+      margin-top: var(--space-5);
       border-top: 1px solid #ebebeb;
-      gap: 24px;
+      gap: var(--space-5);
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
     }
     .footer-right-group {
       display: flex;
-      gap: 48px;
+      gap: var(--space-7);
       align-items: flex-start;
       flex-shrink: 0;
     }
@@ -409,7 +1333,7 @@
       color: #c0c0c0;
       display: flex;
       align-items: center;
-      transition: color 0.15s ease;
+      transition: color var(--dur-fast) var(--ease-out);
     }
     .footer-copy-btn:hover { color: #000; }
     .footer-link {
@@ -417,154 +1341,826 @@
       font-weight: 400;
       color: #a0a0a0;
       text-decoration: none;
-      transition: color 0.15s ease;
+      transition: color var(--dur-fast) var(--ease-out);
       white-space: nowrap;
     }
     .footer-link:hover { color: #000; }
-    .footer-link, .footer-label, .footer-muted { font-variant-emoji: text; }
     @media (max-width: 500px) {
       .footer-right-group { gap: 28px; }
       .footer-label, .footer-muted, .footer-link { font-size: 13px; }
     }
-    /* Bottom fade */
-    body::after {
-      content: '';
+
+    .mockup-tag {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: var(--space-3) var(--space-6) var(--space-9);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: #b8b8b8;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ══════════════════════════════════════════════
+       FLOATING NAV — copied from index.html for consistency
+    ══════════════════════════════════════════════ */
+    .nav-wrapper {
       position: fixed;
-      bottom: 0; left: 0; right: 0;
-      height: 60px;
-      background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.6));
-      pointer-events: none;
-      z-index: 999;
+      bottom: var(--space-6);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      width: fit-content;
+    }
+    .nav-card {
+      background: #fff;
+      border-radius: 6px;
+      box-shadow:
+        0 1px 2px rgba(0,0,0,0.06),
+        0 4px 20px rgba(0,0,0,0.10),
+        0 0 0 0.5px rgba(0,0,0,0.05);
+      overflow: hidden;
+      width: fit-content;
+    }
+    .nav-dropdown { height: 0; overflow: hidden; }
+    .nav-dropdown-inner {
+      width: 254px;
+      margin: 0 auto;
+      padding: 18px 0 28px;
+      position: relative;
+    }
+    .dropdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 84px;
+    }
+    .dropdown-item {
+      font-size: 14px;
+      font-weight: 400;
+      color: rgba(78, 78, 78, 0.72);
+      cursor: pointer;
+      padding: 2px 0;
+      white-space: nowrap;
+      transform: translateX(0px);
+      transition:
+        transform var(--dur-base) var(--ease-spring),
+        opacity   var(--dur-fast) var(--ease-out),
+        color     var(--dur-fast) var(--ease-out);
+    }
+    .dropdown-item.item-hovered {
+      transform: translateX(3px);
+      color: rgba(78, 78, 78, 1);
+      opacity: 1 !important;
+    }
+    .dropdown-list.has-hover .dropdown-item:not(.item-hovered) { opacity: 0.35; }
+    .preview-container {
+      position: absolute;
+      left: 182px;
+      top: 18px;
+      width: 64px;
+      height: 64px;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .preview-box {
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      left: 0;
+      top: 0;
+      background: transparent;
+      opacity: 0;
+      transform: scale(1.06) translateY(4px);
+      transition:
+        opacity var(--dur-base) cubic-bezier(0.4, 0, 0.2, 1),
+        transform 480ms var(--ease-spring);
+      will-change: opacity, transform;
+    }
+    .preview-box.is-active { opacity: 1; transform: scale(1) translateY(0px); }
+    .preview-box.is-active.no-anim { transition: none; }
+    .preview-box.is-leaving {
+      opacity: 0;
+      transform: scale(0.97) translateY(-2px);
+      transition:
+        opacity var(--dur-base) var(--ease-out),
+        transform var(--dur-base) var(--ease-out);
+    }
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      padding: 2px 6px;
+      gap: 4px;
+    }
+    .nav-item {
+      padding: 10px var(--space-4);
+      font-size: 14px;
+      font-weight: 400;
+      color: #4e4e4e;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      white-space: nowrap;
+      user-select: none;
+      transition: background var(--dur-base) var(--ease-out), color var(--dur-fast) var(--ease-out);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-item:hover { color: #1a1a1a; }
+    #btn-work       { border-radius: 24px; }
+    #btn-about      { border-radius: 30px; }
+    #btn-playground { border-radius: 36px; }
+    .nav-item.is-active { background: #e9e9e9; }
+    .chevron {
+      width: 10px;
+      height: 10px;
+      flex-shrink: 0;
+      opacity: 0.6;
+      transition: transform var(--dur-base) var(--ease-spring);
+    }
+    .nav-item.is-active .chevron { transform: rotate(180deg); }
+
+    /* ══════════════════════════════════════════════
+       MOBILE
+    ══════════════════════════════════════════════ */
+    @media (max-width: 1100px) {
+      .layout { grid-template-columns: 220px minmax(0, 1fr); }
+      .right-sidebar { display: none; }
+    }
+    @media (max-width: 860px) {
+      .layout {
+        display: block;
+        padding: var(--space-5) var(--space-4) 140px;
+      }
+      .left-sidebar {
+        grid-column: auto;
+        position: static;
+        max-height: none;
+        margin-top: var(--space-7);
+        padding-top: var(--space-5);
+        padding-right: 0;
+        border-top: 1px solid var(--hair);
+      }
+      .article { grid-column: auto; }
+      .infobox {
+        float: none;
+        width: 100%;
+        margin: 0 0 var(--space-5) 0;
+      }
+      .article-title { font-size: 28px; }
+      .moodboard { grid-template-columns: repeat(3, 1fr); }
+      .references ol { column-count: 1; }
+      .wikitable { font-size: 12px; }
+      .wikitable .exp-year { width: 90px; }
+      .wikitable .exp-role { width: auto; }
+      /* On mobile, force sidebar content visible (ignore the hide state) */
+      .layout.no-left  .left-sidebar  .sidebar-content,
+      .layout.no-right .right-sidebar .sidebar-content { display: block; }
+      .layout.no-left  .left-sidebar  .sidebar-show-icon,
+      .layout.no-right .right-sidebar .sidebar-show-icon { display: none; }
+    }
+
+    @media (max-width: 768px) {
+      .nav-wrapper { display: none; }
     }
   </style>
 </head>
 <body>
 
-<div id="cursor"></div>
 <div id="page-overlay"></div>
 
-<div class="stage" id="stage">
+<!-- ══════════════════════════════════════════════
+     MAIN LAYOUT
+══════════════════════════════════════════════ -->
+<div class="layout no-left no-right" id="layout">
 
-  <!-- ── Year label ── -->
-  <div id="year-label"><span class="year-text">2015</span></div>
+  <!-- ══ LEFT: Contents (TOC of this page) ══ -->
+  <aside class="left-sidebar">
+    <div class="sidebar-content">
+      <div class="sidebar-section">
+        <div class="sidebar-head">
+          <h3><span data-en>Contents</span><span data-fr>Sommaire</span></h3>
+          <span class="hide-pill" id="leftHide"><span data-en>hide</span><span data-fr>masquer</span></span>
+        </div>
+        <ul class="sidebar-list">
+          <li><a href="#top"><span data-en>(Top)</span><span data-fr>(Haut)</span></a></li>
+          <li><a href="#background"><span data-en>Background</span><span data-fr>Biographie</span></a>
+            <ul class="sidebar-list">
+              <li><a href="#early-life"><span data-en>Early life</span><span data-fr>Jeunesse</span></a></li>
+              <li><a href="#path-into-design"><span data-en>Path into design</span><span data-fr>Parcours vers le design</span></a></li>
+            </ul>
+          </li>
+          <li><a href="#experience"><span data-en>Experience</span><span data-fr>Expérience</span></a></li>
+          <li><a href="#skills"><span data-en>Skills</span><span data-fr>Compétences</span></a></li>
+          <li><a href="#languages"><span data-en>Languages</span><span data-fr>Langues</span></a></li>
+          <li><a href="#interests"><span data-en>Personal interests</span><span data-fr>Centres d'intérêt</span></a>
+            <ul class="sidebar-list">
+              <li><a href="#hockey">Hockey</a></li>
+              <li><a href="#reading"><span data-en>Reading</span><span data-fr>Lecture</span></a></li>
+            </ul>
+          </li>
+          <li><a href="#music"><span data-en>Music</span><span data-fr>Musique</span></a></li>
+          <li><a href="#influences">Influences</a></li>
+          <li><a href="#references"><span data-en>References</span><span data-fr>Références</span></a></li>
+          <li><a href="#external-links"><span data-en>External links</span><span data-fr>Liens externes</span></a></li>
+        </ul>
+      </div>
+    </div>
+    <button class="sidebar-show-icon" id="leftShow" title="Show main menu" aria-label="Show main menu">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <rect x="2" y="3.5" width="11" height="1.4" rx="0.4" fill="currentColor"/>
+        <rect x="2" y="7.3" width="11" height="1.4" rx="0.4" fill="currentColor"/>
+        <rect x="2" y="11.1" width="11" height="1.4" rx="0.4" fill="currentColor"/>
+      </svg>
+    </button>
+  </aside>
 
-  <!-- ── Device strip ── -->
-  <div class="strip-viewport">
-    <div class="strip" id="strip">
+  <!-- ══ MIDDLE: Article ══ -->
+  <article class="article" id="top">
 
-      <div class="device-slot iphone" data-idx="0" data-scale="0.78">
-        <img src="ABOUT/Frame 717.png" alt="">
+    <!-- Top row with language pill -->
+    <div class="article-top">
+      <span class="lang-pill" id="langPill">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 5h7M6.5 3v2M5 9.5L7 5l2 4.5M5.5 8.5h3M11 9c0 2 2 4 2 4s2-2 2-4-1-3-2-3-2 1-2 3z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <strong><span data-en>2 languages</span><span data-fr>2 langues</span></strong>
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <div class="lang-dropdown" id="langDropdown">
+        <a data-lang="en" class="is-active">English<span class="lang-code">EN</span></a>
+        <a data-lang="fr">Français<span class="lang-code">FR</span></a>
       </div>
 
-      <div class="device-slot macbook" data-idx="1">
-        <img src="ABOUT/Frame 721.png" alt="">
-      </div>
+      <span class="aa-pill" id="aaPill" title="Theme &amp; reading settings">
+        <span class="small">A</span><span class="large">A</span>
+      </span>
+      <div class="theme-popover" id="themePopover">
+        <div class="theme-popover-section">
+          <div class="theme-popover-label"><span data-en>Font</span><span data-fr>Police</span></div>
+          <div class="font-toggle">
+            <button type="button" class="sans is-active" data-font="sans">
+              <span class="sample">Aa</span>
+              <span class="label">Sans</span>
+            </button>
+            <button type="button" class="serif" data-font="serif">
+              <span class="sample">Aa</span>
+              <span class="label">Serif</span>
+            </button>
+          </div>
+        </div>
 
-      <div class="device-slot iphone" data-idx="2">
-        <img src="ABOUT/Frame 718.png" alt="">
-      </div>
+        <div class="theme-popover-section">
+          <div class="theme-popover-label"><span data-en>Color</span><span data-fr>Couleur</span></div>
+          <div class="theme-swatches">
+            <button type="button" class="theme-swatch swatch-white is-active" data-theme="white" title="White"></button>
+            <button type="button" class="theme-swatch swatch-cream" data-theme="cream" title="Cream"></button>
+            <button type="button" class="theme-swatch swatch-gray"  data-theme="gray"  title="Gray"></button>
+            <button type="button" class="theme-swatch swatch-dark"  data-theme="dark"  title="Dark"></button>
+            <button type="button" class="theme-swatch swatch-black" data-theme="black" title="Black"></button>
+          </div>
+        </div>
 
-      <div class="device-slot macbook" data-idx="3">
-        <img src="ABOUT/Frame 719.png" alt="">
-      </div>
+        <div class="theme-popover-section">
+          <div class="theme-popover-label"><span data-en>Text size</span><span data-fr>Taille du texte</span></div>
+          <div class="slider-row">
+            <span class="icon-small">A</span>
+            <input type="range" id="sizeSlider" min="0.85" max="1.4" step="0.01" value="1">
+            <span class="icon-large">A</span>
+          </div>
+        </div>
 
-      <div class="device-slot iphone" data-idx="4">
-        <img src="ABOUT/Frame 716.png" alt="">
+        <div class="theme-popover-section">
+          <div class="theme-popover-label"><span data-en>Line spacing</span><span data-fr>Interligne</span></div>
+          <div class="slider-row">
+            <span class="icon-small">≡</span>
+            <input type="range" id="lineSlider" min="0.85" max="1.35" step="0.01" value="1">
+            <span class="icon-large">☰</span>
+          </div>
+        </div>
       </div>
+    </div>
 
-      <div class="device-slot camera" data-idx="5">
-        <img src="ABOUT/Frame 720.png" alt="">
+    <!-- Title row -->
+    <div class="article-title-row">
+      <h1 class="article-title">Brandon Wan</h1>
+    </div>
+
+    <!-- ══ Lead with floated infobox ══ -->
+    <aside class="infobox">
+      <div class="infobox-title">Brandon Wan</div>
+      <div class="infobox-photo">[ portrait ]</div>
+      <div class="infobox-caption">
+        <span data-en>Wan in <span class="wlink">Vancouver</span>, 2026</span>
+        <span data-fr>Wan à <span class="wlink">Vancouver</span>, 2026</span>
       </div>
+      <dl>
+        <dt><span data-en>From</span><span data-fr>Origine</span></dt>
+        <dd>
+          <span data-en><span class="wlink">Vancouver, BC</span>, Canada</span>
+          <span data-fr><span class="wlink">Vancouver, C.-B.</span>, Canada</span>
+        </dd>
 
+        <dt><span data-en>Education</span><span data-fr>Formation</span></dt>
+        <dd>
+          <span data-en><span class="wlink">Simon Fraser University</span> (SIAT, 2022–present)</span>
+          <span data-fr><span class="wlink">Université Simon Fraser</span> (SIAT, 2022–présent)</span>
+        </dd>
+
+        <dt><span data-en>Occupation</span><span data-fr>Profession</span></dt>
+        <dd>
+          <span data-en>Product designer<br>Interactive arts student</span>
+          <span data-fr>Designer produit<br>Étudiant en arts interactifs</span>
+        </dd>
+
+        <dt><span data-en>Known for</span><span data-fr>Connu pour</span></dt>
+        <dd>
+          <span data-en><span class="wlink">FoodStash</span> redesign<br><em>FLUI Hackathon 2026 — 3rd of 32</em></span>
+          <span data-fr>Refonte de <span class="wlink">FoodStash</span><br><em>Hackathon FLUI 2026 — 3<sup>e</sup> sur 32</em></span>
+        </dd>
+
+        <dt>Style</dt>
+        <dd>
+          <span data-en>Minimal, intentional, execution-driven</span>
+          <span data-fr>Minimaliste, intentionnel, axé sur l'exécution</span>
+        </dd>
+
+        <dt>Influences</dt>
+        <dd><span class="wlink">Mike Matas</span>, <span class="wlink">Dieter Rams</span>, <span class="wlink">Emil Kowalski</span>, <span class="wlink">Ye</span></dd>
+
+        <dt><span data-en>Website</span><span data-fr>Site web</span></dt>
+        <dd><span class="wlink">brandonwan.ca</span></dd>
+      </dl>
+    </aside>
+
+    <p>
+      <span data-en><strong>Brandon Wan</strong> is a <span class="wlink">Canadian</span> <span class="wlink">product designer</span> based in <span class="wlink">Vancouver, British Columbia</span>.<sup><a class="fn">1</a></sup> He is a fourth-year student at the <span class="wlink">School of Interactive Arts and Technology</span> (SIAT) at <span class="wlink">Simon Fraser University</span>,<sup><a class="fn">2</a></sup> where he specializes in making technical products clear, fast, and intentional.<sup><a class="fn">3</a></sup></span>
+      <span data-fr><strong>Brandon Wan</strong> est un <span class="wlink">designer produit</span> <span class="wlink">canadien</span> basé à <span class="wlink">Vancouver, en Colombie-Britannique</span>.<sup><a class="fn">1</a></sup> Il est étudiant en quatrième année à l'<span class="wlink">École d'arts et technologies interactifs</span> (SIAT) de l'<span class="wlink">Université Simon Fraser</span>,<sup><a class="fn">2</a></sup> où il se spécialise dans la création de produits techniques clairs, rapides et intentionnels.<sup><a class="fn">3</a></sup></span>
+    </p>
+
+    <p>
+      <span data-en>Wan's work is guided by the belief that good design isn't just how something works — it's how it feels.<sup><a class="fn">4</a></sup> He treats <span class="wlink">spacing</span>, <span class="wlink">typography</span>, and <span class="wlink">hierarchy</span> as load-bearing decisions, not finishing touches.<sup><a class="fn">5</a></sup></span>
+      <span data-fr>Le travail de Wan est guidé par la conviction qu'un bon design ne se résume pas à son fonctionnement — il s'agit aussi de la sensation qu'il procure.<sup><a class="fn">4</a></sup> Il considère l'<span class="wlink">espacement</span>, la <span class="wlink">typographie</span> et la <span class="wlink">hiérarchie</span> comme des décisions structurelles, et non des finitions.<sup><a class="fn">5</a></sup></span>
+    </p>
+
+    <p>
+      <span data-en>Outside of design, Wan trained in <span class="wlink">classical ballet</span> for twelve years and has been <span class="wlink">painting</span> since the age of four.<sup><a class="fn">6</a></sup> He is interested in <span class="wlink">fashion</span>, <span class="wlink">sports</span>, <span class="wlink">photography</span>, and <span class="wlink">music</span>.</span>
+      <span data-fr>En dehors du design, Wan a suivi une formation en <span class="wlink">danse classique</span> pendant douze ans et <span class="wlink">peint</span> depuis l'âge de quatre ans.<sup><a class="fn">6</a></sup> Il s'intéresse à la <span class="wlink">mode</span>, au <span class="wlink">sport</span>, à la <span class="wlink">photographie</span> et à la <span class="wlink">musique</span>.</span>
+    </p>
+
+    <p>
+      <span data-en>As of 2026, Wan is seeking an <span class="wlink">internship</span>.<sup><a class="fn">7</a></sup></span>
+      <span data-fr>En 2026, Wan est à la recherche d'un <span class="wlink">stage</span>.<sup><a class="fn">7</a></sup></span>
+    </p>
+
+    <!-- ══ Background ══ -->
+    <h2 id="background" class="collapsible is-collapsed" data-collapse="bg"><span data-en>Background</span><span data-fr>Biographie</span></h2>
+    <div class="collapsible-body is-collapsed" data-collapse-body="bg">
+
+    <p>
+      <span data-en>Wan's path into design was non-linear. The following timeline traces the moments — his first iPhone, a backyard hockey YouTube channel, a brief career as an Instagram editor — that pulled him toward design without him knowing it at the time.</span>
+      <span data-fr>Le parcours de Wan vers le design n'a pas été linéaire. La chronologie suivante retrace les moments — son premier iPhone, une chaîne YouTube de hockey dans son garage, une brève carrière d'éditeur Instagram — qui l'ont attiré vers le design sans qu'il s'en rende compte à l'époque.</span>
+    </p>
+
+    <h3 id="y2014">2014: <span data-en>First iPhone</span><span data-fr>Premier iPhone</span></h3>
+    <div class="year-story">
+      <figure class="year-figure">
+        <img src="ABOUT/2014.png" alt="Wan's first iPhone — 2014">
+        <figcaption><span data-en>Wan's first iPhone, a used iPhone 5, 2014.</span><span data-fr>Le premier iPhone de Wan, un iPhone 5 d'occasion, 2014.</span></figcaption>
+      </figure>
+      <p>
+        <span data-en>For his birthday in 2014, Wan was given a used <span class="wlink">iPhone 5</span> bought from <span class="wlink">Craigslist</span>. His father, who never believed in buying new electronics, made the purchase.<sup><a class="fn">9</a></sup> It was the first device Wan owned outright, and the first time he had unrestricted access to the internet. He has cited this as the moment he discovered <span class="wlink">social media</span> and <span class="wlink">Instagram</span>, where he ran several themed accounts \u2014 most notably a <span class="wlink">hockey</span> account that became his earliest brush with <span class="wlink">graphic design</span>. The work was, by his own admission, "obviously not great," but it was a start.</span>
+        <span data-fr>Pour son anniversaire en 2014, Wan reçut un <span class="wlink">iPhone 5</span> d'occasion acheté sur <span class="wlink">Craigslist</span>. Son père, qui n'a jamais cru à l'achat d'électronique neuve, fit la transaction.<sup><a class="fn">9</a></sup> C'était le premier appareil que Wan possédait, et la première fois qu'il avait un accès libre à internet. Il a cité ce moment comme celui de sa découverte des <span class="wlink">réseaux sociaux</span> et d'<span class="wlink">Instagram</span>, où il gérait plusieurs comptes thématiques — notamment un compte de <span class="wlink">hockey</span> qui fut sa première rencontre avec le <span class="wlink">design graphique</span>. Le travail n'était pas, de son propre aveu, « génial », mais c'était un début.</span>
+      </p>
+    </div>
+
+    <h3 id="y2016">2016: <span data-en>NHL Production</span><span data-fr>NHL Production</span></h3>
+    <div class="year-story">
+      <figure class="year-figure">
+        <img src="ABOUT/2016.png" alt="Backyard hockey videos — 2016">
+        <figcaption><span data-en>Wan and his friends filming garage hockey, c. 2016.</span><span data-fr>Wan et ses amis filmant du hockey dans le garage, vers 2016.</span></figcaption>
+      </figure>
+      <p>
+        <span data-en>Wan's family garage doubled as a hockey rink throughout his early teens. He played there weekly with friends, and in 2016 he began filming the games on his father's borrowed camera, founding the <span class="wlink">YouTube</span> channel "NHL Production."<sup><a class="fn">10</a></sup> Despite the name, the production was firmly amateur \u2014 Wan edited the footage in a cracked copy of <span class="wlink">Final Cut Pro</span>, designed his logo and thumbnails in <span class="wlink">Google Slides</span>, and produced cover art using a cracked install of <span class="wlink">Photoshop</span>. The channel was where he first learned the fundamentals of <span class="wlink">video editing</span>.</span>
+        <span data-fr>Le garage familial de Wan servait de patinoire de hockey pendant son adolescence. Il y jouait chaque semaine avec ses amis, et en 2016, il commença à filmer les parties avec la caméra empruntée à son père, fondant la chaîne <span class="wlink">YouTube</span> « NHL Production ».<sup><a class="fn">10</a></sup> Malgré le nom, la production était résolument amateur — Wan montait les images sur une copie crackée de <span class="wlink">Final Cut Pro</span>, concevait son logo et ses miniatures sur <span class="wlink">Google Slides</span>, et produisait ses visuels avec un <span class="wlink">Photoshop</span> piraté. La chaîne fut l'endroit où il apprit les bases du <span class="wlink">montage vidéo</span>.</span>
+      </p>
+    </div>
+
+    <h3 id="y2018">2018: <span data-en>Discovering motion design</span><span data-fr>Découverte du motion design</span></h3>
+    <div class="year-story">
+      <figure class="year-figure">
+        <img src="ABOUT/2018.png" alt="After Effects rapper edits — 2018">
+        <figcaption><span data-en>Wan's After Effects edits gathered 6,000 followers before he stepped away.</span><span data-fr>Les montages After Effects de Wan rassemblaient 6 000 abonnés avant qu'il ne s'en éloigne.</span></figcaption>
+      </figure>
+      <p>
+        <span data-en>In the summer of 2018, while scrolling his Instagram explore page, Wan stumbled onto a niche community of <span class="wlink">motion design</span> editors whose work he found "fluid and satisfying."<sup><a class="fn">11</a></sup> The discovery led him to <span class="wlink">Adobe After Effects</span> for the first time. He began producing edits of his favorite rappers and grew an audience of roughly 6,000 followers before losing momentum and stepping back from the format. He has since described the period of disengagement as formative \u2014 it was the first time he experienced a creative practice as something to push through rather than chase.</span>
+        <span data-fr>À l'été 2018, en parcourant sa page Explore d'Instagram, Wan tomba sur une communauté de monteurs <span class="wlink">motion design</span> dont le travail lui semblait « fluide et satisfaisant ».<sup><a class="fn">11</a></sup> Cette découverte le mena à <span class="wlink">Adobe After Effects</span> pour la première fois. Il commença à produire des montages de ses rappeurs préférés et atteignit environ 6 000 abonnés avant de perdre l'élan et d'abandonner le format. Il a depuis décrit cette période de désengagement comme formatrice — c'était la première fois qu'il vivait une pratique créative comme quelque chose à traverser plutôt qu'à poursuivre.</span>
+      </p>
+    </div>
+
+    <h3 id="y2020">2020: <span data-en>Fortnite, Premiere, and #0000FF</span><span data-fr>Fortnite, Premiere et le #0000FF</span></h3>
+    <div class="year-story">
+      <figure class="year-figure">
+        <img src="ABOUT/2020.png" alt="Fortnite montage edits — 2020">
+        <figcaption><span data-en>Wan's first Fortnite montage. The blue (#0000FF) accent he still uses today first appeared in this period.</span><span data-fr>Le premier montage Fortnite de Wan. L'accent bleu (#0000FF) qu'il utilise encore aujourd'hui apparut pendant cette période.</span></figcaption>
+      </figure>
+      <p>
+        <span data-en>The 2020 <span class="wlink">COVID-19 lockdowns</span> reduced Wan's days to a loop of gaming, eating, and sleeping. <span class="wlink">Fortnite</span> sessions with friends became the constant. During the same period, the game's community produced a flood of "montage edits" \u2014 short, tightly cut highlight reels \u2014 and on a "spontaneous day" Wan decided to make his own.<sup><a class="fn">12</a></sup> He learned <span class="wlink">Adobe Premiere Pro</span> overnight to do it. The project was also where the blue accent color he still uses today, <code>#0000FF</code>, first appeared in his work.</span>
+        <span data-fr>Les confinements de la <span class="wlink">COVID-19</span> en 2020 réduisirent les journées de Wan à une boucle de jeux, repas et sommeil. Les sessions de <span class="wlink">Fortnite</span> avec ses amis devinrent la constante. Pendant la même période, la communauté du jeu produisit une vague de « montages » — des highlights courts et bien coupés — et un jour, Wan décida d'en faire un.<sup><a class="fn">12</a></sup> Il apprit <span class="wlink">Adobe Premiere Pro</span> en une nuit pour le faire. Le projet fut aussi celui où la couleur bleue qu'il utilise encore aujourd'hui, <code>#0000FF</code>, apparut pour la première fois dans son travail.</span>
+      </p>
+    </div>
+
+    <h3 id="y2022">2022: <span data-en>Switching to SIAT</span><span data-fr>Le passage à SIAT</span></h3>
+    <div class="year-story">
+      <figure class="year-figure">
+        <img src="ABOUT/2022.png" alt="Switching from CS to SIAT — 2022">
+        <figcaption><span data-en>Wan transferred from Computer Science to SIAT after taking IAT 100 in 2022.</span><span data-fr>Wan transféra de l'informatique à SIAT après avoir suivi IAT 100 en 2022.</span></figcaption>
+      </figure>
+      <p>
+        <span data-en>Despite years of design-adjacent hobbies, Wan's academic path was unclear. He enrolled in <span class="wlink">Computer Science</span> at <span class="wlink">Simon Fraser University</span> in 2021, assuming the program would let him build apps and websites. He found himself drawn to the design side but had no vocabulary for it \u2014 he had never heard the term <span class="wlink">UI/UX designer</span>.<sup><a class="fn">13</a></sup> A friend told him about <em>IAT 100</em>, a class in the <span class="wlink">School of Interactive Arts and Technology</span> that involved making videos in After Effects. With his editing background, the class clicked immediately. He transferred into SIAT the following semester.</span>
+        <span data-fr>Malgré des années de loisirs liés au design, le parcours académique de Wan était flou. Il s'inscrivit en <span class="wlink">informatique</span> à l'<span class="wlink">Université Simon Fraser</span> en 2021, supposant que le programme lui permettrait de construire des applis et sites web. Il se sentait attiré par le côté design mais n'avait aucun vocabulaire pour ça — il n'avait jamais entendu le terme <span class="wlink">designer UI/UX</span>.<sup><a class="fn">13</a></sup> Un ami lui parla d'<em>IAT 100</em>, un cours de l'<span class="wlink">École d'arts et technologies interactifs</span> qui impliquait de faire des vidéos sur After Effects. Avec son passé de monteur, le cours fit sens immédiatement. Il transféra à SIAT le semestre suivant.</span>
+      </p>
+    </div>
+
+    <h3 id="y2025">2025: <span data-en>The 365 vlog</span><span data-fr>Le vlog 365</span></h3>
+    <div class="year-story">
+      <figure class="year-figure">
+        <img src="ABOUT/2025.png" alt="365-day design vlog — 2025">
+        <figcaption><span data-en>Wan's 22nd-birthday vlog project, which seeded a year of daily design practice.</span><span data-fr>Le projet de vlog du 22<sup>e</sup> anniversaire de Wan, qui sema une année de pratique quotidienne du design.</span></figcaption>
+      </figure>
+      <p>
+        <span data-en>On his 22nd birthday in 2025, Wan committed to vlogging his life every day for a year. The plan was to use the daily camera roll as a forcing function for design practice \u2014 each one-minute vlog would feature a small project, often a poster or interface experiment.<sup><a class="fn">14</a></sup> The vlogging itself lasted about a month. The design practice it kickstarted lasted the entire year. He has cited this period as the first time he meaningfully practiced <span class="wlink">graphic design</span>, and credits the year-end retrospective with showing him how much taste compounds over twelve months of daily reps.</span>
+        <span data-fr>À son 22<sup>e</sup> anniversaire en 2025, Wan s'engagea à vlogger sa vie chaque jour pendant un an. Le plan était d'utiliser la caméra quotidienne comme un mécanisme forçant la pratique du design — chaque vlog d'une minute mettrait en avant un petit projet, souvent une affiche ou une expérimentation d'interface.<sup><a class="fn">14</a></sup> Le vlogging en lui-même dura environ un mois. La pratique de design qu'il déclencha dura l'année entière. Il a cité cette période comme la première où il pratiqua véritablement le <span class="wlink">design graphique</span>, et attribue à la rétrospective de fin d'année la révélation de combien le goût se construit sur douze mois de répétition quotidienne.</span>
+      </p>
+    </div>
+
+    </div><!-- /background -->
+
+    <!-- ══ Experience ══ -->
+    <h2 id="experience" class="collapsible" data-collapse="exp"><span data-en>Experience</span><span data-fr>Expérience</span></h2>
+    <div class="collapsible-body" data-collapse-body="exp">
+    <p>
+      <span data-en>Wan has worked across student projects, <span class="wlink">hackathons</span>, and personal product experiments since 2022. The following table summarizes his roles to date:</span>
+      <span data-fr>Wan a travaillé sur des projets étudiants, des <span class="wlink">hackathons</span> et des expériences produit personnelles depuis 2022. Le tableau suivant résume ses postes à ce jour :</span>
+    </p>
+
+    <table class="wikitable">
+      <thead>
+        <tr>
+          <th class="exp-year"><span data-en>Years</span><span data-fr>Années</span></th>
+          <th class="exp-role"><span data-en>Role &amp; organization</span><span data-fr>Poste et organisation</span></th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="exp-year"><span data-en>Jan 2026 — present</span><span data-fr>Janv. 2026 — présent</span></td>
+          <td class="exp-role"><span data-en>Designer, <span class="wlink">Nourish Candy</span></span><span data-fr>Designer, <span class="wlink">Nourish Candy</span></span></td>
+          <td class="exp-desc">
+            <span data-en>Translating brand strategy into design decisions. Designed the pitch deck used at the <span class="wlink">League of Innovators</span> competition — 2nd place finish, $2,500 won.</span>
+            <span data-fr>Traduction de la stratégie de marque en décisions de design. Conception du pitch deck utilisé au concours <span class="wlink">League of Innovators</span> — 2<sup>e</sup> place, 2 500 $ remportés.</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="exp-year"><span data-en>Feb 2026</span><span data-fr>Févr. 2026</span></td>
+          <td class="exp-role">
+            <span data-en>UI/UX Designer, <span class="wlink">Food Stash</span><br><em style="font-weight:400;color:var(--muted);font-size:11.5px;">FLUI Hackathon</em></span>
+            <span data-fr>Designer UI/UX, <span class="wlink">Food Stash</span><br><em style="font-weight:400;color:var(--muted);font-size:11.5px;">Hackathon FLUI</em></span>
+          </td>
+          <td class="exp-desc">
+            <span data-en>Led design and prototyping for a non-profit website redesign. Placed 3rd of 32 teams. Three-day sprint. Designed an interactive rental map and self-serve booking flow to replace a back-and-forth email system.</span>
+            <span data-fr>Direction du design et du prototypage pour la refonte d'un site web à but non lucratif. 3<sup>e</sup> place sur 32 équipes. Sprint de trois jours. Conception d'une carte interactive de location et d'un flux de réservation en libre-service pour remplacer un système par courriel.</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="exp-year"><span data-en>Sept 2024 — Dec 2024</span><span data-fr>Sept. 2024 — Déc. 2024</span></td>
+          <td class="exp-role">
+            <span data-en>Product Designer, <span class="wlink">Mountain Equipment Company</span></span>
+            <span data-fr>Designer produit, <span class="wlink">Mountain Equipment Company</span></span>
+          </td>
+          <td class="exp-desc">
+            <span data-en>Partnered with stakeholders to design and prototype app visuals in <span class="wlink">Figma</span>, aligning with MEC's brand identity and sustainability values. Led a collaborative design team across the app development cycle.</span>
+            <span data-fr>Partenariat avec les parties prenantes pour concevoir et prototyper des visuels d'application sur <span class="wlink">Figma</span>, en accord avec l'identité de marque et les valeurs de durabilité de MEC. Direction d'une équipe de design collaborative tout au long du cycle de développement.</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="exp-year"><span data-en>Mar 2024 — May 2024</span><span data-fr>Mars 2024 — Mai 2024</span></td>
+          <td class="exp-role">
+            <span data-en>UI/UX Designer, <span class="wlink">Yeezy</span></span>
+            <span data-fr>Designer UI/UX, <span class="wlink">Yeezy</span></span>
+          </td>
+          <td class="exp-desc">
+            <span data-en>Designed digital experiences aligned with Yeezy's brand vision. Iterated on prototypes in Figma. Delivered work that received direct recognition from <span class="wlink">Kanye West</span>, validating design direction and brand alignment.</span>
+            <span data-fr>Conception d'expériences numériques alignées sur la vision de marque de Yeezy. Itérations sur des prototypes dans Figma. Travail ayant reçu une reconnaissance directe de <span class="wlink">Kanye West</span>, validant la direction de design et l'alignement de marque.</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="exp-year"><span data-en>2022 — present</span><span data-fr>2022 — présent</span></td>
+          <td class="exp-role">
+            <span data-en>Student, <span class="wlink">SFU SIAT</span></span>
+            <span data-fr>Étudiant, <span class="wlink">SFU SIAT</span></span>
+          </td>
+          <td class="exp-desc">
+            <span data-en>B.Sc in Interactive Arts &amp; Technology. Coursework spans interaction design, prototyping, visual arts, and computing.</span>
+            <span data-fr>Licence en arts interactifs et technologie. Cursus couvrant le design d'interaction, le prototypage, les arts visuels et l'informatique.</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    </div><!-- /experience -->
+
+    <!-- ══ Skills ══ -->
+    <h2 id="skills" class="collapsible" data-collapse="skl"><span data-en>Skills</span><span data-fr>Compétences</span></h2>
+    <div class="collapsible-body" data-collapse-body="skl">
+    <p>
+      <span data-en>Wan's practice spans design strategy, interface design, and visual production. His work is documented across <span class="wlink">Figma</span>, Adobe Creative Cloud, and front-end code.</span>
+      <span data-fr>La pratique de Wan couvre la stratégie de design, le design d'interface et la production visuelle. Son travail est documenté sur <span class="wlink">Figma</span>, Adobe Creative Cloud et en code front-end.</span>
+    </p>
+
+    <table class="wikitable">
+      <tbody>
+        <tr>
+          <td class="exp-role" style="width:130px;">Design</td>
+          <td class="exp-desc">
+            <span data-en><span class="wlink">Graphic design</span>, <span class="wlink">content design</span>, <span class="wlink">product design</span>, <span class="wlink">UI / UX design</span>, quantitative &amp; qualitative research, prototyping, user personas, affinity mapping, design systems</span>
+            <span data-fr><span class="wlink">Design graphique</span>, <span class="wlink">design de contenu</span>, <span class="wlink">design produit</span>, <span class="wlink">design UI / UX</span>, recherche quantitative et qualitative, prototypage, personas utilisateurs, cartes d'affinité, systèmes de design</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="exp-role"><span data-en>Software</span><span data-fr>Logiciels</span></td>
+          <td class="exp-desc">
+            <span data-en><span class="wlink">Figma</span>, <span class="wlink">Adobe Creative Cloud</span> (Photoshop, InDesign, Illustrator, After Effects, Premiere Pro), Microsoft Office Suite, ClickUp</span>
+            <span data-fr><span class="wlink">Figma</span>, <span class="wlink">Adobe Creative Cloud</span> (Photoshop, InDesign, Illustrator, After Effects, Premiere Pro), Suite Microsoft Office, ClickUp</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="exp-role">Code</td>
+          <td class="exp-desc"><span class="wlink">HTML</span>, <span class="wlink">CSS</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    </div><!-- /skills -->
+
+    <!-- ══ Languages ══ -->
+    <h2 id="languages" class="collapsible" data-collapse="lng"><span data-en>Languages</span><span data-fr>Langues</span></h2>
+    <div class="collapsible-body" data-collapse-body="lng">
+    <p>
+      <span data-en>Wan is trilingual. He grew up between English and <span class="wlink">Mauritian Creole</span> at home, and studied <span class="wlink">French</span> through school.</span>
+      <span data-fr>Wan est trilingue. Il a grandi entre l'anglais et le <span class="wlink">créole mauricien</span> à la maison, et a étudié le <span class="wlink">français</span> à l'école.</span>
+    </p>
+
+    <table class="wikitable">
+      <thead>
+        <tr>
+          <th class="exp-role" style="width:200px;"><span data-en>Language</span><span data-fr>Langue</span></th>
+          <th><span data-en>Proficiency</span><span data-fr>Niveau</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="exp-role"><span data-en><span class="wlink">English</span></span><span data-fr><span class="wlink">Anglais</span></span></td>
+          <td class="exp-desc"><span data-en>Native / fluent</span><span data-fr>Natif / courant</span></td>
+        </tr>
+        <tr>
+          <td class="exp-role"><span class="wlink">Français</span></td>
+          <td class="exp-desc"><span data-en>Conversational</span><span data-fr>Conversationnel</span></td>
+        </tr>
+        <tr>
+          <td class="exp-role"><span data-en><span class="wlink">Mauritian Creole</span> <span style="color:var(--muted);font-weight:400;font-size:12px;">— Kreol Morisien</span></span><span data-fr><span class="wlink">Créole mauricien</span> <span style="color:var(--muted);font-weight:400;font-size:12px;">— Kreol Morisien</span></span></td>
+          <td class="exp-desc"><span data-en>Heritage / fluent</span><span data-fr>Héritage / courant</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    </div><!-- /languages -->
+
+    <!-- ══ Personal interests ══ -->
+    <h2 id="interests" class="collapsible is-collapsed" data-collapse="int"><span data-en>Personal interests</span><span data-fr>Centres d'intérêt</span></h2>
+    <div class="collapsible-body is-collapsed" data-collapse-body="int">
+    <p>
+      <span data-en>Outside of his design practice, Wan's personal interests are concentrated in three areas: <span class="wlink">sports</span>, <span class="wlink">music</span>, and reading.</span>
+      <span data-fr>En dehors de sa pratique de design, les centres d'intérêt de Wan se concentrent sur trois domaines : le <span class="wlink">sport</span>, la <span class="wlink">musique</span> et la lecture.</span>
+    </p>
+
+    <h3 id="hockey">Hockey</h3>
+    <p class="main-article">
+      <span data-en>Main article: <span class="wlink">Vancouver Canucks</span></span>
+      <span data-fr>Article principal : <span class="wlink">Canucks de Vancouver</span></span>
+    </p>
+    <p>
+      <span data-en>Wan is a lifelong fan of the <span class="wlink">Vancouver Canucks</span>.<sup><a class="fn">13</a></sup> As of the <span class="wlink">2025–26 NHL season</span>, he is among the contingent of fans openly rooting for the team to tank in pursuit of the first overall draft pick, <span class="wlink">Gavin McKenna</span>.<sup><a class="fn">14</a></sup> He has described the experience as "born into the suffering."</span>
+      <span data-fr>Wan est fan des <span class="wlink">Canucks de Vancouver</span> depuis toujours.<sup><a class="fn">13</a></sup> Lors de la <span class="wlink">saison LNH 2025-26</span>, il fait partie des fans qui souhaitent ouvertement que l'équipe perde pour obtenir le premier choix au repêchage, <span class="wlink">Gavin McKenna</span>.<sup><a class="fn">14</a></sup> Il a décrit cette expérience comme « né dans la souffrance ».</span>
+    </p>
+
+    <h3 id="reading"><span data-en>Reading</span><span data-fr>Lecture</span></h3>
+    <p>
+      <span data-en>Wan reads regularly across <span class="wlink">design</span>, business, and <span class="wlink">fiction</span>. <em>[Brandon: drop in 2–3 current books or recent favorites here. I left this short on purpose so you can fill in.]</em><sup><a class="fn">15</a></sup></span>
+      <span data-fr>Wan lit régulièrement dans les domaines du <span class="wlink">design</span>, des affaires et de la <span class="wlink">fiction</span>. <em>[Brandon : indique 2 à 3 livres actuels ou récents favoris ici. J'ai laissé cette section courte exprès pour que tu puisses la remplir.]</em><sup><a class="fn">15</a></sup></span>
+    </p>
+
+    </div><!-- /interests -->
+
+    <!-- ══ Music ══ -->
+    <h2 id="music" class="collapsible is-collapsed" data-collapse="mus"><span data-en>Music</span><span data-fr>Musique</span></h2>
+    <div class="collapsible-body is-collapsed" data-collapse-body="mus">
+    <p class="main-article">
+      <span data-en>See also: <span class="wlink">List of Brandon Wan's heavy rotation</span></span>
+      <span data-fr>Voir aussi : <span class="wlink">Liste de la forte rotation de Brandon Wan</span></span>
+    </p>
+    <p>
+      <span data-en>Wan's listening leans toward <span class="wlink">hip-hop</span>, <span class="wlink">R&amp;B</span>, and <span class="wlink">experimental music</span>. He has cited the act of listening to music as part of his design process — most of his work is made with something playing.<sup><a class="fn">16</a></sup></span>
+      <span data-fr>L'écoute de Wan penche vers le <span class="wlink">hip-hop</span>, le <span class="wlink">R&amp;B</span> et la <span class="wlink">musique expérimentale</span>. Il a cité le fait d'écouter de la musique comme faisant partie de son processus de design — la plupart de son travail est réalisé avec quelque chose qui joue.<sup><a class="fn">16</a></sup></span>
+    </p>
+    <p><strong><span data-en>Heavy rotation, 2026:</span><span data-fr>En forte rotation, 2026 :</span></strong></p>
+    <ol class="music-list">
+      <li><span class="num">01</span><span class="artist">Ye</span><span class="album">Donda · Vultures</span></li>
+      <li><span class="num">02</span><span class="artist">Jim Legxacy</span><span class="album">homeless n*gga pop</span></li>
+      <li><span class="num">03</span><span class="artist">Nine Vicious</span><span class="album">[album]</span></li>
+      <li><span class="num">04</span><span class="artist">[Brandon: add 2–3 more]</span><span class="album">—</span></li>
+      <li><span class="num">05</span><span class="artist">[placeholder]</span><span class="album">—</span></li>
+    </ol>
+
+    </div><!-- /music -->
+
+    <!-- ══ Influences (mood board) ══ -->
+    <h2 id="influences" class="collapsible is-collapsed" data-collapse="inf">Influences</h2>
+    <div class="collapsible-body is-collapsed" data-collapse-body="inf">
+    <p>
+      <span data-en>Wan has cited a wide range of designers, musicians, and image-makers as direct influences on his thinking and taste. The selection below is a rotating reference of <em>what he is currently looking at</em> rather than a historical canon.<sup><a class="fn">17</a></sup></span>
+      <span data-fr>Wan a cité un large éventail de designers, musiciens et image-makers comme influences directes sur sa pensée et son goût. La sélection ci-dessous est une référence évolutive de <em>ce qu'il regarde actuellement</em>, plutôt qu'un canon historique.<sup><a class="fn">17</a></sup></span>
+    </p>
+
+    <div class="moodboard">
+      <div class="moodboard-item">YE / DONDA</div>
+      <div class="moodboard-item">DIETER RAMS</div>
+      <div class="moodboard-item">JIM LEGXACY</div>
+      <div class="moodboard-item">EMIL KOWALSKI</div>
+      <div class="moodboard-item">MIKE MATAS</div>
+      <div class="moodboard-item">JOSH BREYES</div>
+      <div class="moodboard-item">NINE VICIOUS</div>
+      <div class="moodboard-item">RICK OWENS</div>
+      <div class="moodboard-item">VIRGIL ABLOH</div>
+      <div class="moodboard-item">FRANK OCEAN</div>
+      <div class="moodboard-item">MUJI</div>
+      <div class="moodboard-item">JESSY YIN</div>
+      <div class="moodboard-item">[ADD]</div>
+      <div class="moodboard-item">[ADD]</div>
+      <div class="moodboard-item">[ADD]</div>
+      <div class="moodboard-item">[ADD]</div>
+      <div class="moodboard-item">[ADD]</div>
+      <div class="moodboard-item">[ADD]</div>
+    </div>
+    <p class="gallery-caption">
+      <span data-en>Selected influences as of 2026. Placeholder swatches; replace with album covers, screenshots, photographs, or external links.</span>
+      <span data-fr>Influences sélectionnées en 2026. Échantillons temporaires ; à remplacer par des pochettes d'albums, captures d'écran, photographies ou liens externes.</span>
+    </p>
+
+    </div><!-- /influences -->
+
+    <!-- ══ References ══ -->
+    <h2 id="references" class="collapsible is-collapsed" data-collapse="refs"><span data-en>References</span><span data-fr>Références</span></h2>
+    <div class="collapsible-body is-collapsed" data-collapse-body="refs">
+    <div class="references">
+      <ol>
+        <li>Wan, Brandon. <em>About Me</em> (personal portfolio document, 2026).</li>
+        <li>Wan, Brandon. <span class="ref-link">brandonwan.ca/about</span>. Retrieved April 2026.</li>
+        <li>"School of Interactive Arts and Technology," <span class="ref-link">Simon Fraser University</span>. Wan is enrolled in his fourth year as of 2026.</li>
+        <li>Wan, Brandon. <em>About Me</em>. "Design is execution, taste, and decision-making."</li>
+        <li>Personal communication. Twelve years of training, beginning age 7.</li>
+        <li>Personal communication. Painting since age four.</li>
+        <li>Wan, Brandon. <span class="ref-link">brandonwan.ca</span>, archived posts dating to 2025.</li>
+        <li>Wan, Brandon. <em>About Me</em>. "I care about how things are put together — spacing, typography, hierarchy — not just the idea."</li>
+        <li>Personal communication.</li>
+        <li>Wan, Brandon. <em>About Me</em>: "Taste is built through exposure and repetition."</li>
+        <li><em>[placeholder — fill in once Brandon writes the path-into-design story]</em></li>
+        <li><em>[placeholder]</em></li>
+        <li>Wan, Brandon. <span class="ref-link">brandonwan.ca/about</span>: "Watching the Canucks tank for McKenna."</li>
+        <li>Vancouver Canucks 2025–26 season. McKenna draft eligibility, 2026.</li>
+        <li><em>[placeholder]</em></li>
+        <li>Personal communication.</li>
+        <li>Wan, Brandon. <em>About Me</em>: "Surround yourself with good design."</li>
+      </ol>
+    </div>
+    </div>
+
+    <!-- ══ External links ══ -->
+    <h2 id="external-links" class="collapsible is-collapsed" data-collapse="ext"><span data-en>External links</span><span data-fr>Liens externes</span></h2>
+    <div class="collapsible-body is-collapsed" data-collapse-body="ext">
+    <ul class="ext-links">
+      <li><a href="https://brandonwan.ca">Official portfolio — brandonwan.ca</a></li>
+      <li><a href="https://linkedin.com/in/brandontywan">LinkedIn — brandontywan</a></li>
+      <li><a href="https://x.com/br4ndonwan">Twitter / X — @br4ndonwan</a></li>
+      <li><a href="https://instagram.com/br4ndonwan">Instagram — @br4ndonwan</a></li>
+      <li><a href="mailto:hello@brandonwan.ca">Email — hello@brandonwan.ca</a></li>
+    </ul>
+    </div>
+
+  </article>
+
+  <!-- ══ RIGHT: Now panel ══ -->
+  <aside class="right-sidebar">
+    <div class="sidebar-content">
+      <div class="right-block">
+        <div class="sidebar-head">
+          <h3><span data-en>Now</span><span data-fr>En ce moment</span></h3>
+          <span class="hide-pill" id="rightHide"><span data-en>hide</span><span data-fr>masquer</span></span>
+        </div>
+
+        <div class="right-field">
+          <div class="right-field-label"><span data-en>Now playing</span><span data-fr>Écoute en cours</span></div>
+          <div class="right-field-value"><span class="wlink">Ye</span> — <em>Donda</em></div>
+        </div>
+
+        <div class="right-field">
+          <div class="right-field-label"><span data-en>Currently reading</span><span data-fr>Lecture en cours</span></div>
+          <div class="right-field-value">
+            <em><span data-en>[Brandon: drop in current book]</span><span data-fr>[Brandon : indique ton livre actuel]</span></em>
+          </div>
+        </div>
+
+        <div class="right-field">
+          <div class="right-field-label"><span data-en>Working on</span><span data-fr>En cours</span></div>
+          <div class="right-field-value">
+            <em><span data-en>[Brandon: current project]</span><span data-fr>[Brandon : projet actuel]</span></em>
+          </div>
+        </div>
+
+        <div class="right-field">
+          <div class="right-field-label"><span data-en>Status</span><span data-fr>Statut</span></div>
+          <div class="right-field-value"><span data-en>Looking for full-time roles</span><span data-fr>À la recherche de postes à temps plein</span></div>
+        </div>
+
+        <div class="right-field">
+          <div class="right-field-label"><span data-en>Where</span><span data-fr>Lieu</span></div>
+          <div class="right-field-value"><span class="wlink">Vancouver, BC</span></div>
+        </div>
+
+        <div class="right-field">
+          <div class="right-field-label"><span data-en>Last updated</span><span data-fr>Dernière mise à jour</span></div>
+          <div class="right-field-value"><span data-en>8 April 2026</span><span data-fr>8 avril 2026</span></div>
+        </div>
+      </div>
+    </div>
+    <button class="sidebar-show-icon" id="rightShow" title="Show Now panel" aria-label="Show Now panel">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M8 5v3.2L10 9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </aside>
+
+</div>
+
+<!-- ══ Site Footer ══ -->
+<footer class="site-footer">
+  <div class="footer-col footer-col--left">
+    <span class="footer-label">Designed by Brandon</span>
+    <div class="footer-email-wrap">
+      <span class="footer-muted">hello@brandonwan.ca</span>
+      <button class="footer-copy-btn" onclick="copyEmail(this)" title="Copy email">
+        <svg width="12" height="12" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4.5" y="4.5" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.1"/>
+          <path d="M3 8.5H2.2A1.2 1.2 0 0 1 1 7.3V2.2A1.2 1.2 0 0 1 2.2 1h5.1a1.2 1.2 0 0 1 1.2 1.2V3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <span class="footer-muted" id="footerTime"></span>
+    <span class="footer-muted">Last updated Apr 2026</span>
+  </div>
+  <div class="footer-right-group">
+    <div class="footer-col footer-col--social">
+      <a href="https://x.com/br4ndonwan" target="_blank" class="footer-link">Twitter ↗</a>
+      <a href="https://linkedin.com/in/brandontywan" target="_blank" class="footer-link">LinkedIn ↗</a>
+      <a href="https://instagram.com/br4ndonwan" target="_blank" class="footer-link">Instagram ↗</a>
+    </div>
+    <div class="footer-col footer-col--resume">
+      <a href="BrandonWanResume.pdf" target="_blank" class="footer-link">Resume ↗</a>
     </div>
   </div>
+</footer>
 
-  <!-- ── Story entries ── -->
-  <div class="story-panel" id="storyPanel">
-
-    <div class="story-entry" data-story="0">
-      <div class="story-year">2015</div>
-      <p class="story-body">
-        For my birthday I got my hands on a used iPhone 5 from Craigslist, my dad never believed in buying new electronics. It was the first time I owned a device that was truly mine and had free access to the internet. I found Instagram and started running accounts around my interests, one of them being a hockey account. This is where I began getting into graphic design.
-      </p>
-    </div>
-
-    <div class="story-entry" data-story="1">
-      <div class="story-year">2017</div>
-      <p class="story-body">
-        My friends and I played hockey in my garage every week, and one day I stole my dad's camera and started filming. That's how "NHL Production" was born, not exactly NHL level, but it's where I learned to edit using cracked Final Cut, Google Slides, and a pirated Photoshop just to make it work.
-      </p>
-    </div>
-
-    <div class="story-entry" data-story="2">
-      <div class="story-year">2018</div>
-      <p class="story-body">
-        On a hot summer day, deep in my Instagram explore page, I stumbled onto a style of video editing that felt fluid and alive and I knew I had to try it. I jumped into After Effects, made edits of my favorite rappers, and built a following of 6k before I burned out. It felt like wasted time at the time, but little did I know this would eventually lead me to finding my career path.
-      </p>
-    </div>
-
-    <div class="story-entry" data-story="3">
-      <div class="story-year">2020</div>
-      <p class="story-body">
-        Covid turned my days into a loop of gaming, eating, and sleeping with Fortnite being the only thing keeping me sane. When Fortnite montage edits started blowing up, I taught myself Premiere Pro overnight just to make my own. This is also when I started rocking the #0000FF profile picture, which became a part of my brand.
-      </p>
-    </div>
-
-    <div class="story-entry" data-story="4">
-      <div class="story-year">2021</div>
-      <p class="story-body">
-        I enrolled in Computer Science at SFU thinking I'd be building apps, not realizing what I actually wanted was to design them. A friend mentioned IAT 100 used After Effects, and because of all the time I put into it back in 2018, I knew I would enjoy it so I took it and fell in love. I switched to Interactive Arts and Technology and never looked back.
-      </p>
-    </div>
-
-    <div class="story-entry" data-story="5">
-      <div class="story-year">2022</div>
-      <p class="story-body">
-        On my 22nd birthday, I committed to vlogging my life for 365 days, using a mini design project as the anchor for each video. It only lasted a month as a vlog, but I kept designing for the entire year. Looking back at where I started versus where I finished is one of the most satisfying things I've ever felt.
-      </p>
-    </div>
-
+<!-- ══ Spotlight (Cmd+K) ══ -->
+<div class="spotlight-backdrop" id="spotlightBackdrop"></div>
+<div class="spotlight" id="spotlight">
+  <div class="spotlight-search">
+    <svg viewBox="0 0 20 20" fill="none">
+      <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M14 14L18 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <input type="text" id="spotlightInput" placeholder="Spotlight Search" autocomplete="off" spellcheck="false"/>
   </div>
-
-  <div class="scroll-dots" id="scrollDots">
-    <div class="dot active"></div>
-    <div class="dot"></div>
-    <div class="dot"></div>
-    <div class="dot"></div>
-    <div class="dot"></div>
-    <div class="dot"></div>
+  <div class="spotlight-results" id="spotlightResults"></div>
+  <div class="spotlight-footer">
+    <span><span class="key">↑</span><span class="key">↓</span> Navigate</span>
+    <span><span class="key">↵</span> Open</span>
+    <span><span class="key">esc</span> Close</span>
+    <span class="grow"></span>
+    <span id="spotlightCount">0 results</span>
   </div>
-
-  <div class="back-hint">scroll ↑ to go back</div>
-
-  <!-- ══ Footer ══ -->
-  <footer class="site-footer">
-    <div class="footer-col footer-col--left">
-      <span class="footer-label">Designed by Brandon</span>
-      <div class="footer-email-wrap">
-        <span class="footer-muted">hello@brandonwan.ca</span>
-        <button class="footer-copy-btn" onclick="copyEmail(this)" title="Copy email">
-          <svg width="12" height="12" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="4.5" y="4.5" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.1"/>
-            <path d="M3 8.5H2.2A1.2 1.2 0 0 1 1 7.3V2.2A1.2 1.2 0 0 1 2.2 1h5.1a1.2 1.2 0 0 1 1.2 1.2V3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
-          </svg>
-        </button>
-      </div>
-      <span class="footer-muted" id="footerTime"></span>
-      <span class="footer-muted">Last updated Apr 2025</span>
-    </div>
-    <div class="footer-right-group">
-      <div class="footer-col footer-col--social">
-        <a href="https://x.com/br4ndonwan" target="_blank" class="footer-link">Twitter ↗</a>
-        <a href="https://linkedin.com/in/brandontywan" target="_blank" class="footer-link">LinkedIn ↗</a>
-        <a href="https://instagram.com/br4ndonwan" target="_blank" class="footer-link">Instagram ↗</a>
-      </div>
-      <div class="footer-col footer-col--resume">
-        <a href="BrandonWanResume.pdf" target="_blank" class="footer-link">Resume ↗</a>
-      </div>
-    </div>
-  </footer>
-
 </div>
 
 <!-- ══ Floating Nav ══ -->
@@ -572,92 +2168,272 @@
   <div class="nav-card" id="navCard">
     <div class="nav-dropdown" id="navDropdown">
       <div class="nav-dropdown-inner">
-        <div class="dropdown-list"     id="dropdownList"></div>
+        <div class="dropdown-list" id="dropdownList"></div>
         <div class="preview-container" id="previewContainer"></div>
       </div>
     </div>
     <div class="nav-bar">
-      <div class="nav-item" id="btn-work">Work
-        <svg class="chevron" viewBox="0 0 10 10" fill="none"><path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="nav-item" id="btn-work">
+        Work
+        <svg class="chevron" viewBox="0 0 10 10" fill="none">
+          <path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
       </div>
       <div class="nav-item" id="btn-about">About</div>
-      <div class="nav-item" id="btn-playground">Playground
-        <svg class="chevron" viewBox="0 0 10 10" fill="none"><path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="nav-item" id="btn-playground">
+        Playground
+        <svg class="chevron" viewBox="0 0 10 10" fill="none">
+          <path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
       </div>
     </div>
   </div>
 </div>
 
-  <!-- Mobile nav pill -->
-  <div class="mobile-nav-pill" id="mobileNavPill">
-    Playground
-    <svg width="14" height="10" viewBox="0 0 14 10" fill="none">
-      <path d="M1 1h12M1 5h12M1 9h12" stroke="#4e4e4e" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>
-  </div>
-
-  <!-- Mobile nav overlay -->
-  <div class="mobile-nav-overlay" id="mobileNavOverlay">
-    <span class="mobile-nav-link" onclick="mobileNavigate('index.html')" style="align-items:center; position:sticky; top:0; background:#fff; z-index:10; margin-left:-28px; margin-right:-28px; padding: 52px 28px 20px;">
-      <img class="mobile-nav-thumb" src="pfp.png" alt="" style="object-fit:cover;">
-      <span style="display:flex; flex-direction:column; gap:2px;">
-        <span style="font-size:17px; font-weight:500; color:#1a1a1a; line-height:1.2;">Brandon Wan</span>
-        <span style="font-size:13px; font-weight:400; color:#a0a0a0; line-height:1.2;">A Product Designer based in YVR</span>
-      </span>
-    </span>
-    <p class="mobile-nav-section-label">Work</p>
-    <span class="mobile-nav-link" onclick="mobileNavigate('foodstash.html')">
-      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/Foodstash/foodstash_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
-      Food Stash
-    </span>
-    <span class="mobile-nav-link" style="cursor:default;">
-      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/MEC/mec_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
-      <span style="flex:1; display:flex; justify-content:space-between; align-items:center;">MEC <span style="font-weight:400; color:#c0c0c0;">(Coming Soon)</span></span>
-    </span>
-    <span class="mobile-nav-link" style="cursor:default;">
-      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/Yeezy/yzy_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
-      <span style="flex:1; display:flex; justify-content:space-between; align-items:center;">Yeezy <span style="font-weight:400; color:#c0c0c0;">(Coming Soon)</span></span>
-    </span>
-
-    <p class="mobile-nav-section-label">About</p>
-    <span class="mobile-nav-link" onclick="mobileNavigate('about.html')">
-      <div class="mobile-nav-thumb" style="background:#0000FF; flex-shrink:0;"></div>
-      About
-    </span>
-
-    <p class="mobile-nav-section-label">Playground</p>
-    <span class="mobile-nav-sub is-current" onclick="mobileNavigate('devices.html')">
-      <div class="mobile-nav-thumb" style="background:#1a1a1a;"></div>
-      Story
-    </span>
-    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=posters')">
-      <img class="mobile-nav-thumb" src="NAV/Poster.png" alt="">
-      Posters
-    </span>
-    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=ui')">
-      <img class="mobile-nav-thumb" src="NAV/UI Design.png" alt="">
-      UI Design
-    </span>
-    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=experimental')">
-      <img class="mobile-nav-thumb" src="NAV/Experimental.png" alt="">
-      Experimental
-    </span>
-    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=social')">
-      <img class="mobile-nav-thumb" src="NAV/Social Media.png" alt="">
-      Social Media
-    </span>
-  </div>
-
-  <!-- Mobile close pill -->
-  <div class="mobile-nav-close" id="mobileNavClose">
-    Playground
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-      <path d="M1 1l10 10M11 1L1 11" stroke="#4e4e4e" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>
-  </div>
-
 <script>
-  // Footer local time
+  // ── Page fade-in ──
+  const overlay = document.getElementById('page-overlay');
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    overlay.style.opacity = '0';
+  }));
+
+  // ══════════════════════════════════════════════
+  //  SPOTLIGHT (Cmd+K)
+  // ══════════════════════════════════════════════
+  const SPOTLIGHT_INDEX = [
+    // ── Page sections (Top Hits) ──
+    { title: 'Background', section: 'Top Hit', category: 'Section', icon: 'pink', kw: ['background','bio','biography','story','about','life','early','timeline','origin'], anchor: '#background', expand: 'bg' },
+    { title: 'Experience', section: 'Top Hit', category: 'Section', icon: 'blue', kw: ['experience','work','jobs','roles','positions','employment','internship','intern'], anchor: '#experience', expand: 'exp' },
+    { title: 'Skills', section: 'Top Hit', category: 'Section', icon: 'green', kw: ['skills','tools','software','figma','adobe','design','prototyping','research','code','html','css'], anchor: '#skills', expand: 'skl' },
+    { title: 'Languages', section: 'Top Hit', category: 'Section', icon: 'purple', kw: ['languages','english','french','francais','creole','mauritian','spoken'], anchor: '#languages', expand: 'lng' },
+    { title: 'Personal Interests', section: 'Top Hit', category: 'Section', icon: 'orange', kw: ['interests','personal','hobbies','fun','outside'], anchor: '#interests', expand: 'int' },
+    { title: 'Music', section: 'Top Hit', category: 'Section', icon: 'red', kw: ['music','playing','listening','rotation','songs','artists'], anchor: '#music', expand: 'mus' },
+    { title: 'Influences', section: 'Top Hit', category: 'Section', icon: 'gray', kw: ['influences','inspiration','inspirations','moodboard','mood','board','designers','idols'], anchor: '#influences', expand: 'inf' },
+    { title: 'References', section: 'Top Hit', category: 'Section', icon: 'gray', kw: ['references','citations','sources','footnotes','notes'], anchor: '#references', expand: 'refs' },
+    { title: 'External links', section: 'Top Hit', category: 'Section', icon: 'gray', kw: ['external','links','social','contact'], anchor: '#external-links', expand: 'ext' },
+
+    // ── Projects ──
+    { title: 'Food Stash', section: 'Projects', category: 'Case study', icon: 'green', kw: ['foodstash','food','stash','flui','hackathon','non-profit','third','3rd','case','study'], url: 'foodstash.html' },
+    { title: 'MEC Events App', section: 'Projects', category: 'Project', icon: 'red', kw: ['mec','mountain','equipment','community','events','app','outdoor','retailer'], anchor: '#experience', expand: 'exp' },
+    { title: 'Yeezy', section: 'Projects', category: 'Project', icon: 'gray', kw: ['yeezy','kanye','west','ye','yzy'], anchor: '#experience', expand: 'exp' },
+    { title: 'Nourish Candy', section: 'Projects', category: 'Project', icon: 'pink', kw: ['nourish','candy','charles','chang','idea','prize','sfu','pitch','deck'], anchor: '#experience', expand: 'exp' },
+
+    // ── Background year entries ──
+    { title: '2014: First iPhone', section: 'Background', category: 'Year', icon: 'blue', kw: ['2014','iphone','craigslist','instagram','hockey','first','phone'], anchor: '#y2014', expand: 'bg' },
+    { title: '2016: NHL Production', section: 'Background', category: 'Year', icon: 'blue', kw: ['2016','nhl','production','youtube','garage','hockey','final','cut','video','editing'], anchor: '#y2016', expand: 'bg' },
+    { title: '2018: Discovering motion design', section: 'Background', category: 'Year', icon: 'blue', kw: ['2018','after','effects','motion','design','rappers','instagram','edits'], anchor: '#y2018', expand: 'bg' },
+    { title: '2020: Fortnite, Premiere, and #0000FF', section: 'Background', category: 'Year', icon: 'blue', kw: ['2020','covid','fortnite','premiere','montage','blue','0000ff','color'], anchor: '#y2020', expand: 'bg' },
+    { title: '2022: Switching to SIAT', section: 'Background', category: 'Year', icon: 'blue', kw: ['2022','siat','sfu','simon','fraser','computer','science','iat','transfer','switching'], anchor: '#y2022', expand: 'bg' },
+    { title: '2025: The 365 vlog', section: 'Background', category: 'Year', icon: 'blue', kw: ['2025','vlog','365','birthday','22','daily','practice'], anchor: '#y2025', expand: 'bg' },
+
+    // ── Personal interests (sub-items) ──
+    { title: 'Hockey', section: 'Interests', category: 'Topic', icon: 'red', kw: ['hockey','canucks','vancouver','mckenna','nhl','tank'], anchor: '#hockey', expand: 'int' },
+    { title: 'Reading', section: 'Interests', category: 'Topic', icon: 'orange', kw: ['reading','books','literature','design','business','fiction'], anchor: '#reading', expand: 'int' },
+
+    // ── Music artists ──
+    { title: 'Ye / Donda', section: 'Music', category: 'Artist', icon: 'red', kw: ['ye','kanye','donda','vultures','heavy','rotation'], anchor: '#music', expand: 'mus' },
+    { title: 'Jim Legxacy', section: 'Music', category: 'Artist', icon: 'red', kw: ['jim','legxacy','homeless','rotation'], anchor: '#music', expand: 'mus' },
+    { title: 'Nine Vicious', section: 'Music', category: 'Artist', icon: 'red', kw: ['nine','vicious','rotation'], anchor: '#music', expand: 'mus' },
+
+    // ── Tools ──
+    { title: 'Figma', section: 'Tools', category: 'Software', icon: 'purple', kw: ['figma','design','tool','prototype'], anchor: '#skills', expand: 'skl' },
+    { title: 'Adobe Creative Cloud', section: 'Tools', category: 'Software', icon: 'red', kw: ['adobe','photoshop','illustrator','indesign','after','effects','premiere','creative','cloud','cc'], anchor: '#skills', expand: 'skl' },
+    { title: 'HTML / CSS', section: 'Tools', category: 'Code', icon: 'orange', kw: ['html','css','code','front','end','frontend','web'], anchor: '#skills', expand: 'skl' },
+
+    // ── Actions ──
+    { title: 'Email Brandon', section: 'Actions', category: 'Action', icon: 'blue', kw: ['email','contact','hello','reach','message'], url: 'mailto:hello@brandonwan.ca' },
+    { title: 'Resume (PDF)', section: 'Actions', category: 'Document', icon: 'red', kw: ['resume','cv','pdf','download'], url: 'BrandonWanResume.pdf', target: '_blank' },
+    { title: 'LinkedIn', section: 'Actions', category: 'Profile', icon: 'blue', kw: ['linkedin','profile','social'], url: 'https://linkedin.com/in/brandontywan', target: '_blank' },
+    { title: 'Twitter / X', section: 'Actions', category: 'Profile', icon: 'gray', kw: ['twitter','x','social','tweet'], url: 'https://x.com/br4ndonwan', target: '_blank' },
+    { title: 'Instagram', section: 'Actions', category: 'Profile', icon: 'pink', kw: ['instagram','social','ig'], url: 'https://instagram.com/br4ndonwan', target: '_blank' },
+    { title: 'Portfolio Home', section: 'Actions', category: 'Page', icon: 'gray', kw: ['home','portfolio','main','index','work'], url: 'index.html' },
+    { title: 'Playground', section: 'Actions', category: 'Page', icon: 'purple', kw: ['playground','posters','ui','experimental','social','media'], url: 'playground.html' },
+  ];
+
+  const spotlightBackdrop = document.getElementById('spotlightBackdrop');
+  const spotlightEl = document.getElementById('spotlight');
+  const spotlightInput = document.getElementById('spotlightInput');
+  const spotlightResults = document.getElementById('spotlightResults');
+  const spotlightCount = document.getElementById('spotlightCount');
+
+  let spotlightActiveIdx = 0;
+  let spotlightCurrentResults = [];
+
+  function openSpotlight() {
+    spotlightBackdrop.classList.add('is-open');
+    spotlightEl.classList.add('is-open');
+    spotlightInput.value = '';
+    renderSpotlight('');
+    setTimeout(() => spotlightInput.focus(), 50);
+  }
+  function closeSpotlight() {
+    spotlightBackdrop.classList.remove('is-open');
+    spotlightEl.classList.remove('is-open');
+  }
+
+  // Score: how well does an item match the query?
+  function scoreItem(item, q) {
+    if (!q) return 1; // empty query → show all (sorted by section priority)
+    q = q.toLowerCase().trim();
+    const title = item.title.toLowerCase();
+
+    // Exact title match → highest score
+    if (title === q) return 100;
+    // Title starts with query
+    if (title.startsWith(q)) return 80;
+    // Title contains query
+    if (title.includes(q)) return 60;
+    // Keyword exact match
+    if (item.kw.some(k => k === q)) return 50;
+    // Keyword starts with query
+    if (item.kw.some(k => k.startsWith(q))) return 30;
+    // Keyword contains query (substring)
+    if (item.kw.some(k => k.includes(q))) return 15;
+    // Token-by-token (handles "first iphone" matching "2014: First iPhone")
+    const tokens = q.split(/\s+/).filter(Boolean);
+    if (tokens.length > 1 && tokens.every(t => title.includes(t) || item.kw.some(k => k.includes(t)))) return 25;
+    return 0;
+  }
+
+  function renderSpotlight(query) {
+    const q = query.trim();
+
+    // Empty query → render nothing. Just the bar.
+    if (!q) {
+      spotlightCurrentResults = [];
+      spotlightActiveIdx = 0;
+      spotlightResults.innerHTML = '';
+      spotlightCount.textContent = '';
+      return;
+    }
+
+    let scored = SPOTLIGHT_INDEX
+      .map(item => ({ item, score: scoreItem(item, q) }))
+      .filter(x => x.score > 0)
+      .sort((a, b) => b.score - a.score);
+
+    spotlightCurrentResults = scored.map(s => s.item);
+    spotlightActiveIdx = 0;
+
+    if (spotlightCurrentResults.length === 0) {
+      spotlightResults.innerHTML = '<div class="sr-empty">No results</div>';
+      spotlightCount.textContent = '0 results';
+      return;
+    }
+
+    // Group by section
+    const groups = {};
+    spotlightCurrentResults.forEach((item, idx) => {
+      const sec = item.section;
+      if (!groups[sec]) groups[sec] = [];
+      groups[sec].push({ item, idx });
+    });
+
+    let html = '';
+    Object.keys(groups).forEach(sec => {
+      html += `<div class="sr-section">${sec}</div>`;
+      groups[sec].forEach(({ item, idx }) => {
+        html += `
+          <div class="sr-item ${idx === 0 ? 'is-active' : ''}" data-idx="${idx}">
+            <div class="sr-icon icon-${item.icon}">${item.title.charAt(0).toUpperCase()}</div>
+            <div class="sr-title">${item.title}</div>
+            <div class="sr-meta">${item.category}</div>
+          </div>
+        `;
+      });
+    });
+
+    spotlightResults.innerHTML = html;
+    spotlightCount.textContent = spotlightCurrentResults.length + ' result' + (spotlightCurrentResults.length === 1 ? '' : 's');
+
+    // Wire up clicks + hovers
+    spotlightResults.querySelectorAll('.sr-item').forEach(el => {
+      el.addEventListener('click', () => {
+        spotlightActiveIdx = parseInt(el.dataset.idx);
+        openSpotlightResult();
+      });
+      el.addEventListener('mousemove', () => {
+        const idx = parseInt(el.dataset.idx);
+        if (idx !== spotlightActiveIdx) {
+          setSpotlightActive(idx);
+        }
+      });
+    });
+  }
+
+  function setSpotlightActive(idx) {
+    if (idx < 0) idx = 0;
+    if (idx >= spotlightCurrentResults.length) idx = spotlightCurrentResults.length - 1;
+    spotlightActiveIdx = idx;
+    spotlightResults.querySelectorAll('.sr-item').forEach(el => {
+      el.classList.toggle('is-active', parseInt(el.dataset.idx) === idx);
+    });
+    // Scroll active into view
+    const active = spotlightResults.querySelector('.sr-item.is-active');
+    if (active) active.scrollIntoView({ block: 'nearest' });
+  }
+
+  function openSpotlightResult() {
+    const item = spotlightCurrentResults[spotlightActiveIdx];
+    if (!item) return;
+
+    // External or absolute URL → navigate away
+    if (item.url) {
+      if (item.target === '_blank' || item.url.startsWith('mailto:') || item.url.startsWith('http')) {
+        window.open(item.url, item.target || '_self');
+      } else {
+        navigateTo(item.url);
+      }
+      closeSpotlight();
+      return;
+    }
+
+    // Anchor on this page → close spotlight and scroll, no auto-expand
+    if (item.anchor) {
+      closeSpotlight();
+      setTimeout(() => {
+        const target = document.querySelector(item.anchor);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+  }
+
+  // Input + keyboard
+  spotlightInput.addEventListener('input', (e) => renderSpotlight(e.target.value));
+  spotlightInput.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setSpotlightActive(spotlightActiveIdx + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setSpotlightActive(spotlightActiveIdx - 1);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      openSpotlightResult();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closeSpotlight();
+    }
+  });
+
+  // Global Cmd+K / Ctrl+K to open
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      if (spotlightEl.classList.contains('is-open')) {
+        closeSpotlight();
+      } else {
+        openSpotlight();
+      }
+    } else if (e.key === 'Escape' && spotlightEl.classList.contains('is-open')) {
+      closeSpotlight();
+    }
+  });
+
+  // Backdrop click closes
+  spotlightBackdrop.addEventListener('click', closeSpotlight);
+
+  // ── Footer clock ──
   function updateFooterTime() {
     const el = document.getElementById('footerTime');
     if (!el) return;
@@ -665,13 +2441,12 @@
     const h = String(now.getHours()).padStart(2, '0');
     const m = String(now.getMinutes()).padStart(2, '0');
     const s = String(now.getSeconds()).padStart(2, '0');
-    const offset = -now.getTimezoneOffset() / 60;
-    const tz = 'PST';
-    el.textContent = `${h}:${m}:${s} ${tz}`;
+    el.textContent = `${h}:${m}:${s} PST`;
   }
   updateFooterTime();
   setInterval(updateFooterTime, 1000);
 
+  // ── Copy email button ──
   function copyEmail(btn) {
     navigator.clipboard.writeText('hello@brandonwan.ca').then(() => {
       btn.classList.add('copied');
@@ -680,547 +2455,133 @@
       setTimeout(() => { btn.innerHTML = original; btn.classList.remove('copied'); }, 1800);
     });
   }
+  window.copyEmail = copyEmail;
 
-  // ── Page fade ──
-  const overlay = document.getElementById('page-overlay');
-  overlay.style.transition = 'opacity 1.5s ease';
-  requestAnimationFrame(() => requestAnimationFrame(() => { overlay.style.opacity = '0'; }));
-
-  function navigateTo(url) {
-    overlay.style.transition = 'opacity 0.09s ease';
-    overlay.style.pointerEvents = 'all';
-    overlay.style.opacity = '1';
-    setTimeout(() => { window.location.href = url; }, 90);
-  }
-
-  // ── Cursor ──
-  const cursor = document.getElementById('cursor');
-  cursor.style.opacity = '0';
-  let mouseX = -1;
-  document.addEventListener('mousemove', e => {
-    cursor.style.left = e.clientX + 'px';
-    cursor.style.top  = e.clientY + 'px';
-    cursor.style.opacity = '1';
-    mouseX = e.clientX;
+  // ── Language pill dropdown ──
+  const langPill = document.getElementById('langPill');
+  const langDropdown = document.getElementById('langDropdown');
+  langPill.addEventListener('click', (e) => {
+    e.stopPropagation();
+    langDropdown.classList.toggle('is-open');
   });
-  const CLICKABLE = 'a, button, .device-slot, .nav-item, .dropdown-item';
-  document.addEventListener('mouseover', e => { if (e.target.closest(CLICKABLE)) cursor.classList.add('is-hovering'); });
-  document.addEventListener('mouseout',  e => { if (e.target.closest(CLICKABLE)) cursor.classList.remove('is-hovering'); });
-
-  // ══════════════════════════════════════════════
-  //  STRIP SCROLL
-  // ══════════════════════════════════════════════
-  const stage       = document.getElementById('stage');
-  const strip       = document.getElementById('strip');
-  const deviceSlots = [...document.querySelectorAll('.device-slot')];
-  const storyEntries= [...document.querySelectorAll('.story-entry')];
-  const dots        = [...document.querySelectorAll('.dot')];
-
-  let targetX        = 0;
-  let currentX       = 0;
-  let maxScroll      = 0;
-
-  function getDeviceColumn() {
-    if (mouseX < 0) return -1;
-    for (let i = 0; i < deviceSlots.length; i++) {
-      const r = deviceSlots[i].getBoundingClientRect();
-      if (mouseX >= r.left && mouseX <= r.right) return i;
+  document.addEventListener('click', (e) => {
+    if (!langDropdown.contains(e.target) && !langPill.contains(e.target)) {
+      langDropdown.classList.remove('is-open');
     }
-    return -1;
-  }
-
-  let expandedIdx    = -1;
-  let isAnimating    = false;
-  let switchCooldown = false;
-  let horizAccum     = 0;
-  let scrollAccum    = 0;
-
-  // ── Expand scrub state ──
-  let gestureActive         = false;
-  let gestureIdx            = -1;
-  let gestureProgress       = 0;
-  let gestureProgressSmooth = 0;
-  let gestureScroll         = 0;
-  let gestureData           = null;
-  let gestureTimer          = null;
-  const GESTURE_FULL   = 300;
-  const GESTURE_COMMIT = 0.42;
-  const GESTURE_IDLE   = 250;
-
-  function computeMax() {
-    maxScroll = Math.max(0, strip.scrollWidth - window.innerWidth);
-  }
-
-  function hardReset() {
-    isAnimating = false;
-    switchCooldown = false;
-    expandedIdx = -1;
-    gestureActive = false;
-    gestureIdx = -1;
-    gestureData = null;
-    gestureScroll = 0;
-    gestureProgress = 0;
-    gestureProgressSmooth = 0;
-    clearTimeout(gestureTimer);
-    deviceSlots.forEach(s => {
-      s.style.cssText = '';
-      s.classList.remove('is-active');
-    });
-    stage.classList.remove('is-expanded');
-    storyEntries.forEach(e => e.classList.remove('is-active'));
-    targetX = Math.max(0, Math.min(maxScroll, targetX));
-    currentX = targetX;
-    strip.style.transform = `translateX(${-currentX}px)`;
-  }
-
-  let resizeDebounce = null;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeDebounce);
-    resizeDebounce = setTimeout(() => {
-      const prevMax = maxScroll;
-      computeMax();
-      // Only clamp targetX if maxScroll meaningfully changed
-      targetX = Math.max(0, Math.min(maxScroll, targetX));
-      // Only snap currentX if we're idle (not mid-scroll) and the position
-      // is actually out of bounds — avoids jumping during gestures
-      if (!isAnimating && !gestureActive) {
-        currentX = Math.max(0, Math.min(maxScroll, currentX));
-      }
-
-      if (isAnimating || gestureActive) { hardReset(); return; }
-
-      if (expandedIdx !== -1) {
-        const slot = deviceSlots[expandedIdx];
-        slot.style.transition = 'none';
-        slot.style.transform  = '';
-        slot.getBoundingClientRect();
-        const { tx, ty, scale, deviceLeftEdge } = computeExpandTransform(slot);
-        slot.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
-        applyStoryPanelWidth(deviceLeftEdge);
-      }
-    }, 120);
   });
 
-  window.addEventListener('load', computeMax);
-  setTimeout(computeMax, 300);
-
-  // ── Year label ──
-  const DEVICE_YEARS = ['2015', '2016', '2018', '2020', '2022', '2025'];
-  const yearLabel = document.getElementById('year-label');
-  let displayedYearIdx = 0;
-
-  function rollYear(newIdx) {
-    if (newIdx === displayedYearIdx || newIdx < 0 || newIdx >= DEVICE_YEARS.length) return;
-    const dir = newIdx > displayedYearIdx ? 1 : -1;
-    displayedYearIdx = newIdx;
-
-    const outgoing = yearLabel.querySelector('.year-text');
-    outgoing.style.transition = 'transform 0.3s cubic-bezier(0.32,0.72,0,1), opacity 0.22s ease';
-    outgoing.style.transform  = `translateY(${dir < 0 ? '18px' : '-18px'})`;
-    outgoing.style.opacity    = '0';
-
-    const incoming = document.createElement('span');
-    incoming.className = 'year-text';
-    incoming.textContent = DEVICE_YEARS[newIdx];
-    incoming.style.cssText = `position:absolute; top:0; left:0; transform:translateY(${dir > 0 ? '18px' : '-18px'}); opacity:0;`;
-    yearLabel.appendChild(incoming);
-
-    // Make label relatively positioned so absolute child stacks correctly
-    yearLabel.style.position = 'fixed';
-
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      incoming.style.transition = 'transform 0.3s cubic-bezier(0.32,0.72,0,1), opacity 0.22s ease';
-      incoming.style.transform  = 'translateY(0)';
-      incoming.style.opacity    = '1';
-    }));
-
-    setTimeout(() => {
-      outgoing.remove();
-      incoming.style.position = incoming.style.top = incoming.style.left = '';
-    }, 340);
-  }
-
-  // Smooth scroll + gesture scrub RAF loop
-  (function tick() {
-    requestAnimationFrame(tick);
-
-    if (gestureActive && gestureData) {
-      const dp = (gestureProgress - gestureProgressSmooth) * 0.14;
-      if (Math.abs(dp) > 0.0005) {
-        gestureProgressSmooth += dp;
-        applyGestureProgress(gestureProgressSmooth);
-      }
-    }
-
-    if (expandedIdx !== -1 || gestureActive) return;
-    const dx = (targetX - currentX) * 0.10;
-    if (Math.abs(dx) > 0.1) {
-      currentX += dx;
-      strip.style.transform = `translateX(${-currentX}px)`;
-      updateDots();
-      // Update year based on which device is closest to the left edge of the viewport
-      if (maxScroll > 0) {
-        const idx = Math.round((currentX / maxScroll) * (DEVICE_YEARS.length - 1));
-        rollYear(Math.max(0, Math.min(DEVICE_YEARS.length - 1, idx)));
-      }
-    }
-  })();
-
-  function updateDots() {
-    const progress = maxScroll > 0 ? currentX / maxScroll : 0;
-    const active = Math.round(progress * (dots.length - 1));
-    dots.forEach((d, i) => d.classList.toggle('active', i === active));
-  }
-
-  // ══════════════════════════════════════════════
-  //  SCRUB GESTURE HELPERS
-  // ══════════════════════════════════════════════
-  function easeOutQuad(t) { return 1 - (1 - t) * (1 - t); }
-
-  function applyGestureProgress(p) {
-    if (!gestureData) return;
-    const { tx, ty, scale, deviceLeftEdge } = gestureData;
-    const e = easeOutQuad(p);
-
-    const slot = deviceSlots[gestureIdx];
-    slot.style.transition = 'none';
-    slot.style.transform  = `translate(${tx * e}px, ${ty * e}px) scale(${1 + (scale - 1) * e})`;
-
-    deviceSlots.forEach((s, i) => {
-      if (i !== gestureIdx) { s.style.transition = 'none'; s.style.opacity = String(1 - e); }
-    });
-
-    const entry = document.querySelector(`.story-entry[data-story="${gestureIdx}"]`);
-    if (entry) { entry.style.transition = 'none'; entry.style.opacity = String(e); }
-
-    applyStoryPanelWidth(deviceLeftEdge);
-  }
-
-  function commitGesture() {
-    if (!gestureActive) return;
-    gestureActive = false;
-    clearTimeout(gestureTimer);
-    isAnimating = true;
-
-    const slot = deviceSlots[gestureIdx];
-    const { tx, ty, scale, deviceLeftEdge } = gestureData;
-
-    slot.style.transition = 'transform 1.0s cubic-bezier(0.22, 1, 0.36, 1)';
-    slot.style.transform  = `translate(${tx}px, ${ty}px) scale(${scale})`;
-
-    deviceSlots.forEach((s, i) => {
-      if (i !== gestureIdx) { s.style.transition = 'opacity 0.2s ease'; s.style.opacity = '0'; }
-    });
-
-    const entry = document.querySelector(`.story-entry[data-story="${gestureIdx}"]`);
-    if (entry) { entry.style.transition = ''; entry.style.opacity = ''; entry.classList.add('is-active'); }
-
-    stage.classList.add('is-expanded');
-    slot.classList.add('is-active');
-    expandedIdx = gestureIdx;
-
-    gestureIdx = -1; gestureData = null; gestureScroll = 0; gestureProgress = 0; gestureProgressSmooth = 0;
-
-    setTimeout(() => {
-      deviceSlots.forEach(s => {
-        if (!s.classList.contains('is-active')) { s.style.transition = ''; s.style.opacity = ''; }
-      });
-      isAnimating = false;
-    }, 350);
-  }
-
-  function revertGesture() {
-    if (!gestureActive) return;
-    gestureActive = false;
-    clearTimeout(gestureTimer);
-
-    const slot  = deviceSlots[gestureIdx];
-    const entry = document.querySelector(`.story-entry[data-story="${gestureIdx}"]`);
-
-    slot.style.transition = 'transform 0.45s cubic-bezier(0.34,1.56,0.64,1)';
-    slot.style.transform  = '';
-
-    deviceSlots.forEach((s, i) => {
-      if (i !== gestureIdx) { s.style.transition = 'opacity 0.3s ease'; s.style.opacity = ''; }
-    });
-
-    if (entry) { entry.style.transition = 'opacity 0.2s ease'; entry.style.opacity = '0'; }
-
-    const idx = gestureIdx;
-    gestureIdx = -1; gestureData = null; gestureScroll = 0; gestureProgress = 0; gestureProgressSmooth = 0;
-
-    setTimeout(() => {
-      deviceSlots.forEach(s => { s.style.transition = ''; });
-      const e2 = document.querySelector(`.story-entry[data-story="${idx}"]`);
-      if (e2) { e2.style.transition = ''; e2.style.opacity = ''; }
-    }, 460);
-  }
-
-  function onGestureIdle() {
-    if (!gestureActive) return;
-    if (gestureProgress >= GESTURE_COMMIT) commitGesture();
-    else revertGesture();
-  }
-
-  // ══════════════════════════════════════════════
-  //  EXPAND / COLLAPSE / SWITCH
-  // ══════════════════════════════════════════════
-  const storyPanel = document.getElementById('storyPanel');
-
-  function computeExpandTransform(slot) {
-    const rect  = slot.getBoundingClientRect();
-    const cx    = rect.left + rect.width  / 2;
-    const cy    = rect.top  + rect.height / 2;
-    const tCX   = window.innerWidth  * 0.65;
-    const tCY   = window.innerHeight * 0.50;
-    const maxH     = window.innerHeight * 0.65;
-    const maxW     = window.innerWidth  * 0.52;
-    const scaleMod = parseFloat(slot.dataset.scale || '1');
-    const scale    = Math.min(maxH / rect.height, maxW / rect.width) * scaleMod;
-    const deviceLeftEdge = tCX - (rect.width * scale / 2);
-    return { tx: tCX - cx, ty: tCY - cy, scale, deviceLeftEdge };
-  }
-
-  function applyStoryPanelWidth(deviceLeftEdge) {
-    storyPanel.style.width = Math.max(180, deviceLeftEdge) + 'px';
-  }
-
-  function expandDevice(idx) {
-    if (isAnimating || expandedIdx !== -1) return;
-    isAnimating = true;
-    computeMax();
-
-    const slot = deviceSlots[idx];
-    const { tx, ty, scale, deviceLeftEdge } = computeExpandTransform(slot);
-
-    slot.style.transition = 'transform 0.85s cubic-bezier(0.22, 1, 0.36, 1)';
-    slot.style.transform  = `translate(${tx}px, ${ty}px) scale(${scale})`;
-    applyStoryPanelWidth(deviceLeftEdge);
-
-    stage.classList.add('is-expanded');
-    slot.classList.add('is-active');
-    yearLabel.classList.add('is-hidden');
-
-    storyEntries.forEach(e => e.classList.remove('is-active'));
-    const entry = document.querySelector(`.story-entry[data-story="${idx}"]`);
-    if (entry) entry.classList.add('is-active');
-
-    expandedIdx = idx;
-    setTimeout(() => {
-      slot.style.transition = '';
-      isAnimating = false;
-    }, 640);
-  }
-
-  function collapseDevice() {
-    if (isAnimating || expandedIdx === -1) return;
-    isAnimating = true;
-    gestureAxis = null;
-
-    storyEntries.forEach(e => e.classList.remove('is-active'));
-
-    const slot          = deviceSlots[expandedIdx];
-    const collapsingIdx = expandedIdx;
-
-    // Active device springs back to strip position
-    slot.style.transition = 'transform 0.62s cubic-bezier(0.34, 1.52, 0.64, 1)';
-    slot.style.transform  = '';
-
-    // Siblings: staggered bounce wave
-    deviceSlots.forEach((s, i) => {
-      if (i === collapsingIdx) return;
-      const dist  = Math.abs(i - collapsingIdx);
-      const delay = dist === 1 ? 55 : dist === 2 ? 120 : 185;
-
-      setTimeout(() => {
-        s.style.transition = 'none';
-        s.style.transform  = 'translateY(-10px)';
-        s.style.opacity    = '0';
-
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          s.style.transition = 'transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.32s ease';
-          s.style.transform  = '';
-          s.style.opacity    = '1';
-        }));
-      }, delay);
-    });
-
-    // Instantly reposition strip to show the device we're collapsing back to
-    const slotCenter = slot.offsetLeft + slot.offsetWidth / 2;
-    currentX = targetX = Math.max(0, Math.min(maxScroll, slotCenter - window.innerWidth / 2));
-    strip.style.transform = `translateX(${-currentX}px)`;
-
-    setTimeout(() => {
-      slot.classList.remove('is-active');
-      stage.classList.remove('is-expanded');
-      expandedIdx = -1;
-      deviceSlots.forEach(s => {
-        s.style.transition = '';
-        s.style.opacity    = '';
-        s.style.transform  = '';
-      });
-      // Sync year to the device we collapsed back to
-      const idx = Math.max(0, Math.min(DEVICE_YEARS.length - 1, Math.round((currentX / maxScroll) * (DEVICE_YEARS.length - 1))));
-      displayedYearIdx = idx;
-      yearLabel.querySelector('.year-text').textContent = DEVICE_YEARS[idx];
-      yearLabel.classList.remove('is-hidden');
-      isAnimating = false;
-    }, 820);
-  }
-
-  function switchDevice(dir) {
-    if (switchCooldown || isAnimating || expandedIdx === -1) return;
-    const nextIdx = expandedIdx + dir;
-    if (nextIdx < 0 || nextIdx >= deviceSlots.length) return;
-    switchCooldown = true;
-    isAnimating    = true;
-    horizAccum     = 0;
-    gestureAxis    = null;
-    setTimeout(() => { switchCooldown = false; }, SWITCH_COOLDOWN);
-
-    storyEntries.forEach(e => e.classList.remove('is-active'));
-
-    const curSlot = deviceSlots[expandedIdx];
-    const nxtSlot = deviceSlots[nextIdx];
-
-    curSlot.style.transition = 'opacity 0.2s ease';
-    curSlot.style.opacity    = '0';
-
-    setTimeout(() => {
-      curSlot.style.transition = 'none';
-      curSlot.style.transform  = '';
-      curSlot.style.opacity    = '0';
-      curSlot.classList.remove('is-active');
-
-      const { tx: nTx, ty: nTy, scale: nScale, deviceLeftEdge: nLeftEdge } = computeExpandTransform(nxtSlot);
-      applyStoryPanelWidth(nLeftEdge);
-
-      const slideIn = dir > 0 ? 60 : -60;
-      nxtSlot.style.transition = 'none';
-      nxtSlot.style.transform  = `translate(${nTx + slideIn}px, ${nTy}px) scale(${nScale * 0.94})`;
-      nxtSlot.style.opacity    = '0';
-      nxtSlot.classList.add('is-active');
-
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        nxtSlot.style.transition = 'transform 0.45s cubic-bezier(0.32,0.72,0,1), opacity 0.3s ease';
-        nxtSlot.style.transform  = `translate(${nTx}px, ${nTy}px) scale(${nScale})`;
-        nxtSlot.style.opacity    = '';
-
-        requestAnimationFrame(() => {
-          curSlot.style.transition = '';
-          curSlot.style.opacity    = '';
-        });
-      }));
-
-      expandedIdx = nextIdx;
-
-      setTimeout(() => {
-        const entry = document.querySelector(`.story-entry[data-story="${nextIdx}"]`);
-        if (entry) entry.classList.add('is-active');
-        isAnimating = false;
-      }, 200);
-    }, 220);
-  }
-
-  // ══════════════════════════════════════════════
-  //  WHEEL
-  // ══════════════════════════════════════════════
-  const EXPAND_THRESHOLD = 60;
-  const SWITCH_THRESHOLD = 80;
-  const SWITCH_COOLDOWN  = 700;
-
-  let gestureAxis = null;
-  let gestureAxisTimer = null;
-  function resetGestureAxis() { gestureAxis = null; }
-
-  // Prevent default scroll anywhere on the page (catches events over nav card etc.)
-  document.addEventListener('wheel', e => { e.preventDefault(); }, { passive: false });
-
-  stage.addEventListener('wheel', e => {
-    e.preventDefault();
-
-    const absX = Math.abs(e.deltaX);
-    const absY = Math.abs(e.deltaY);
-
-    if (expandedIdx !== -1) {
-      if (!gestureAxis && (absX > 8 || absY > 8)) {
-        gestureAxis = absX > absY ? 'h' : 'v';
-      }
-      clearTimeout(gestureAxisTimer);
-      gestureAxisTimer = setTimeout(resetGestureAxis, 300);
-
-      if (gestureAxis === 'h') {
-        if (switchCooldown) { horizAccum = 0; return; }
-        horizAccum += e.deltaX;
-        if (horizAccum > SWITCH_THRESHOLD) {
-          horizAccum = 0; switchDevice(+1);
-        } else if (horizAccum < -SWITCH_THRESHOLD) {
-          horizAccum = 0; switchDevice(-1);
-        }
-      } else if (gestureAxis === 'v') {
-        if (!isAnimating && e.deltaY < -20) {
-          horizAccum = 0;
-          gestureAxis = null;
-          collapseDevice();
-        }
-      }
-      return;
-    }
-
-    gestureAxis = null;
-    horizAccum  = 0;
-
-    const primaryHorizontal = absX > absY;
-
-    const col = getDeviceColumn();
-    if (!primaryHorizontal && (gestureActive || (col !== -1 && e.deltaY > 0))) {
-      if (!gestureActive) {
-        gestureActive         = true;
-        gestureIdx            = col;
-        gestureScroll         = 0;
-        gestureProgress       = 0;
-        gestureProgressSmooth = 0;
-        gestureData           = computeExpandTransform(deviceSlots[col]);
-      }
-      gestureScroll   = Math.max(0, gestureScroll + e.deltaY);
-      gestureProgress = Math.min(1, gestureScroll / GESTURE_FULL);
-      clearTimeout(gestureTimer);
-      if (gestureProgress >= 1) {
-        commitGesture();
+  // Toggle whole-page language by adding/removing a class on body.
+  // CSS does the work via [data-en] / [data-fr] visibility rules.
+  langDropdown.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const lang = link.dataset.lang;
+      langDropdown.querySelectorAll('a').forEach(a => a.classList.toggle('is-active', a === link));
+      if (lang === 'fr') {
+        document.body.classList.add('lang-fr');
+        document.documentElement.lang = 'fr';
       } else {
-        gestureTimer = setTimeout(onGestureIdle, GESTURE_IDLE);
+        document.body.classList.remove('lang-fr');
+        document.documentElement.lang = 'en';
       }
-    } else if (!gestureActive) {
-      scrollAccum = 0;
-      const delta = primaryHorizontal ? e.deltaX : e.deltaY * 0.6;
-      targetX = Math.max(0, Math.min(maxScroll, targetX + delta));
-    }
-  }, { passive: false });
-
-  // Click to expand/collapse
-  deviceSlots.forEach((slot, i) => {
-    slot.addEventListener('click', () => {
-      if (expandedIdx === -1) expandDevice(i);
-      else if (expandedIdx === i) collapseDevice();
+      langDropdown.classList.remove('is-open');
     });
   });
 
-  // ESC to collapse
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') collapseDevice(); });
+  // ── Theme / AA popover ──
+  const aaPill = document.getElementById('aaPill');
+  const themePopover = document.getElementById('themePopover');
+  aaPill.addEventListener('click', (e) => {
+    e.stopPropagation();
+    themePopover.classList.toggle('is-open');
+    langDropdown.classList.remove('is-open');
+  });
+  document.addEventListener('click', (e) => {
+    if (!themePopover.contains(e.target) && !aaPill.contains(e.target)) {
+      themePopover.classList.remove('is-open');
+    }
+  });
+
+  // Font (sans / serif) toggle
+  document.querySelectorAll('.font-toggle button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const font = btn.dataset.font;
+      document.querySelectorAll('.font-toggle button').forEach(b => b.classList.toggle('is-active', b === btn));
+      document.body.classList.toggle('font-serif', font === 'serif');
+    });
+  });
+
+  // Color theme swatches
+  document.querySelectorAll('.theme-swatch').forEach(sw => {
+    sw.addEventListener('click', () => {
+      const theme = sw.dataset.theme;
+      document.querySelectorAll('.theme-swatch').forEach(s => s.classList.toggle('is-active', s === sw));
+      document.body.classList.remove('theme-cream', 'theme-gray', 'theme-dark', 'theme-black');
+      if (theme !== 'white') document.body.classList.add('theme-' + theme);
+    });
+  });
+
+  // Text size slider
+  const sizeSlider = document.getElementById('sizeSlider');
+  sizeSlider.addEventListener('input', () => {
+    document.documentElement.style.setProperty('--type-mult', sizeSlider.value);
+  });
+
+  // Line spacing slider
+  const lineSlider = document.getElementById('lineSlider');
+  lineSlider.addEventListener('input', () => {
+    document.documentElement.style.setProperty('--line-mult', lineSlider.value);
+  });
+
+  // ── Collapsible h2 sections (References + External links) ──
+  document.querySelectorAll('h2.collapsible').forEach(h2 => {
+    h2.addEventListener('click', () => {
+      const key = h2.dataset.collapse;
+      const body = document.querySelector(`[data-collapse-body="${key}"]`);
+      h2.classList.toggle('is-collapsed');
+      if (body) body.classList.toggle('is-collapsed');
+    });
+  });
+
+  // ── Sidebar hide / show ──
+  const layout = document.getElementById('layout');
+  document.getElementById('leftHide').addEventListener('click', () => {
+    layout.classList.add('no-left');
+  });
+  document.getElementById('rightHide').addEventListener('click', () => {
+    layout.classList.add('no-right');
+  });
+  document.getElementById('leftShow').addEventListener('click', () => {
+    layout.classList.remove('no-left');
+  });
+  document.getElementById('rightShow').addEventListener('click', () => {
+    layout.classList.remove('no-right');
+  });
+
+  // ── Navigate (matches the unified pattern from index/foodstash/playground) ──
+  function navigateTo(url) {
+    overlay.style.transition = 'opacity 320ms cubic-bezier(0.16, 1, 0.3, 1)';
+    overlay.style.pointerEvents = 'all';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      overlay.style.opacity = '1';
+    }));
+    setTimeout(() => { window.location.href = url; }, 360);
+  }
 
   // ══════════════════════════════════════════════
-  //  FLOATING NAV
+  //  FLOATING NAV (copied verbatim from index.html)
   // ══════════════════════════════════════════════
   const MENUS = {
     work: [
-      { label: 'Food Stash', url: 'foodstash.html' },
-      { label: 'MEC' },
+      { label: 'Food Stash', url: 'foodstash.html', img: 'VIDEO%20ASSETS/Foodstash/foodstash_logo.png' },
+      { label: 'MEC', comingSoon: true, img: 'VIDEO%20ASSETS/MEC/mec_logo.png' },
+      { label: 'Yeezy', comingSoon: true, img: 'VIDEO%20ASSETS/Yeezy/yzy_logo.png' },
     ],
     playground: [
-      { label: 'Posters',      url: 'playground.html?filter=posters',     img: 'NAV/Poster.png'       },
-      { label: 'UI Design',    url: 'playground.html?filter=ui',           img: 'NAV/UI Design.png'    },
-      { label: 'Experimental', url: 'playground.html?filter=experimental', img: 'NAV/Experimental.png' },
-      { label: 'Social Media', url: 'playground.html?filter=social',       img: 'NAV/Social Media.png' },
+      { label: 'Posters',      url: 'playground.html?filter=posters',      img: 'NAV/Poster.png'       },
+      { label: 'UI Design',    url: 'playground.html?filter=ui',            img: 'NAV/UI Design.png'    },
+      { label: 'Experimental', url: 'playground.html?filter=experimental',  img: 'NAV/Experimental.png' },
+      { label: 'Social Media', url: 'playground.html?filter=social',        img: 'NAV/Social Media.png' },
     ],
   };
 
@@ -1234,7 +2595,11 @@
     list.innerHTML = ''; previews.innerHTML = ''; activeBox = null;
     MENUS[key].forEach((item, i) => {
       const el = document.createElement('div');
-      el.className = 'dropdown-item'; el.textContent = item.label; el.dataset.idx = i;
+      el.className = 'dropdown-item';
+      el.innerHTML = item.comingSoon
+        ? `${item.label} <span style="font-weight:400; color:#c0c0c0;">(Coming Soon)</span>`
+        : item.label;
+      el.dataset.idx = i;
       el.addEventListener('mouseenter', () => {
         list.classList.add('has-hover');
         list.querySelectorAll('.dropdown-item').forEach(d => d.classList.remove('item-hovered'));
@@ -1264,7 +2629,11 @@
     const t = previews.querySelector(`[data-idx="${idx}"]`);
     if (!t || activeBox === t) return;
     const switching = !!activeBox;
-    if (activeBox) { activeBox.classList.remove('is-active', 'no-anim'); activeBox.classList.add('is-leaving'); const p=activeBox; setTimeout(()=>p.classList.remove('is-leaving'),250); }
+    if (activeBox) {
+      activeBox.classList.remove('is-active', 'no-anim');
+      activeBox.classList.add('is-leaving');
+      const p = activeBox; setTimeout(() => p.classList.remove('is-leaving'), 250);
+    }
     t.classList.remove('is-leaving');
     if (switching) t.classList.add('no-anim');
     t.classList.add('is-active'); activeBox = t;
@@ -1274,25 +2643,31 @@
     activeBox.classList.remove('is-active'); activeBox.classList.add('is-leaving');
     const p = activeBox; setTimeout(() => p.classList.remove('is-leaving'), 250); activeBox = null;
   }
+
   function openDropdown(key, btn) {
     if (openKey === key) return;
-    const cH = dropdown.offsetHeight; build(key);
+    const currentH = dropdown.offsetHeight;
+    build(key);
     document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('is-active'));
     btn.classList.add('is-active');
     dropdown.style.transition = 'none'; dropdown.style.height = 'auto';
-    const tH = dropdown.scrollHeight;
-    dropdown.style.height = (openKey !== null ? cH : 0) + 'px';
+    const targetH = dropdown.scrollHeight;
+    dropdown.style.height = (openKey !== null ? currentH : 0) + 'px';
     dropdown.getBoundingClientRect();
-    dropdown.style.transition = openKey !== null ? 'height .35s cubic-bezier(.34,1.2,.64,1)' : 'height .45s cubic-bezier(.34,1.25,.64,1)';
-    dropdown.style.height = tH + 'px'; openKey = key;
+    const isSwitch = openKey !== null;
+    dropdown.style.transition = isSwitch
+      ? 'height 320ms cubic-bezier(0.34, 1.2, 0.64, 1)'
+      : 'height 480ms cubic-bezier(0.34, 1.2, 0.64, 1)';
+    dropdown.style.height = targetH + 'px';
+    openKey = key;
   }
   function closeDropdown() {
     if (openKey === null) return;
     document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('is-active'));
-    hideBox(); dropdown.style.transition = 'height .18s cubic-bezier(.4,0,1,1)';
+    hideBox();
+    dropdown.style.transition = 'height 280ms cubic-bezier(0.16, 1, 0.3, 1)';
     dropdown.style.height = '0px'; openKey = null;
   }
-
   navCard.addEventListener('mouseleave', () => { closeTimer = setTimeout(closeDropdown, 120); });
   navCard.addEventListener('mouseenter', () => { clearTimeout(closeTimer); });
 
@@ -1300,39 +2675,12 @@
   const btnPlayground = document.getElementById('btn-playground');
   const btnAbout      = document.getElementById('btn-about');
 
-  btnWork.addEventListener('mouseenter',       () => { clearTimeout(closeTimer); openDropdown('work', btnWork); });
-  btnWork.addEventListener('click',            () => navigateTo('index.html'));
+  btnWork.addEventListener('mouseenter', () => { clearTimeout(closeTimer); openDropdown('work', btnWork); });
+  btnWork.addEventListener('click', () => navigateTo('index.html'));
   btnPlayground.addEventListener('mouseenter', () => { clearTimeout(closeTimer); openDropdown('playground', btnPlayground); });
-  btnPlayground.addEventListener('click',      () => navigateTo('playground.html'));
-  btnAbout.addEventListener('mouseenter',      () => { clearTimeout(closeTimer); closeDropdown(); });
-  btnAbout.addEventListener('click',           () => navigateTo('about.html'));
-
-    // ── Mobile nav overlay ──
-    const mobileNavPill    = document.getElementById('mobileNavPill');
-    const mobileNavOverlay = document.getElementById('mobileNavOverlay');
-    const mobileNavClose   = document.getElementById('mobileNavClose');
-
-    function openMobileNav() {
-      mobileNavOverlay.classList.add('is-open');
-      mobileNavClose.classList.add('is-open');
-      mobileNavPill.style.opacity = '0';
-      mobileNavPill.style.pointerEvents = 'none';
-    }
-
-    function closeMobileNav() {
-      mobileNavOverlay.classList.remove('is-open');
-      mobileNavClose.classList.remove('is-open');
-      mobileNavPill.style.opacity = '1';
-      mobileNavPill.style.pointerEvents = 'auto';
-    }
-
-    function mobileNavigate(url) {
-      closeMobileNav();
-      setTimeout(() => navigateTo(url), 80);
-    }
-
-    if (mobileNavPill)  mobileNavPill.addEventListener('click', openMobileNav);
-    if (mobileNavClose) mobileNavClose.addEventListener('click', closeMobileNav);
+  btnPlayground.addEventListener('click', () => navigateTo('playground.html'));
+  btnAbout.addEventListener('mouseenter', () => { clearTimeout(closeTimer); closeDropdown(); });
+  btnAbout.addEventListener('click', () => navigateTo('about.html'));
 </script>
 
 </body>
