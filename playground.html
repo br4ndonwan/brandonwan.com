@@ -694,6 +694,11 @@
     }
 
     /* Page entrance is handled entirely by #page-overlay + per-card scroll fade-in */
+  
+    /* Room for the top nav */
+    body { padding-top: 72px; }
+    .sidebar { top: calc(var(--space-7) + 72px); }
+    @media (max-width: 768px) { body { padding-top: 76px; } .sidebar { top: 76px; } }
   </style>
 </head>
 <body>

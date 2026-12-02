@@ -14,7 +14,7 @@
     '.site-footer{display:none!important}' +
     '.bw-footer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:120px;padding:0 clamp(20px,3.333vw,48px) 24px;' +
       'font:400 13px/1 "Geist","Geist RF",-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.01em;color:#0a0a0a;-webkit-font-smoothing:antialiased}' +
-    '.bw-footer.has-nav{padding-bottom:104px}' +
+    
     '.bw-footer .f-row{display:flex;gap:8px;min-width:0}' +
     '.bw-footer .f-social{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}' +
     '.bw-footer .f-pill{display:flex;align-items:center;height:32px;padding:0 12px;border-radius:6px;background:#f2f2f2;color:#0a0a0a;' +
@@ -28,7 +28,7 @@
     '@keyframes bwf-boing{30%{scale:.96}60%{scale:1.015}100%{scale:1}}' +
     '@media (hover:hover) and (pointer:fine){.bw-footer a.f-pill:hover,.bw-footer .f-mail:hover{background:#e8e8e8}.bw-footer .f-mail:hover .m{color:#0a0a0a}}' +
     '.bw-footer a.f-pill:active,.bw-footer .f-mail:active{scale:.97}' +
-    '@media (max-width:900px){.bw-footer{grid-template-columns:1fr;gap:8px;margin-top:80px}.bw-footer.has-nav{padding-bottom:96px}}' +
+    '@media (max-width:900px){.bw-footer{grid-template-columns:1fr;gap:8px;margin-top:80px}}' +
             '@media (max-width:360px){.bw-footer .f-mail .m{display:none}}';
   document.head.appendChild(css);
 
