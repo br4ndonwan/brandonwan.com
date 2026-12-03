@@ -29,6 +29,7 @@
     '@media (hover:hover) and (pointer:fine){.bw-footer a.f-pill:hover,.bw-footer .f-mail:hover{background:#f2f2f2}.bw-footer .f-mail:hover .m{color:#0a0a0a}}' +
     '.bw-footer a.f-pill:active,.bw-footer .f-mail:active{scale:.97}' +
     '@media (max-width:900px){.bw-footer{grid-template-columns:1fr;gap:8px;margin-top:80px}}' +
+    '@media (max-width:640px){.bw-footer .f-pill{height:40px}}' + /* taller on phones, to match the nav dock */
             '@media (max-width:360px){.bw-footer .f-mail .m{display:none}}';
   document.head.appendChild(css);
 
