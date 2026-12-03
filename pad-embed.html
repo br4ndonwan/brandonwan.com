@@ -145,7 +145,7 @@ function canvasTex(w, h, draw) {
   return t;
 }
 
-/* ---------- sounds: timestamps measured from the RUNAWAY master ---------- */
+/* ---------- sounds: timestamps measured from The Moments - To You With Love (the Preacher Man sample) ---------- */
 const PITCH = Math.pow(2, 3/12); let RATE = PITCH;  // RATE drops to 1 for a visitor's own sample;    // +3 semitones (C major -> Eb major, ~68 -> ~81 BPM), sped up like a record
 const SOUNDS = {
   1:{name:'CHOP 1', kind:'chop', t:58.4, dur:1.6},    // 0:58.4 - 1:00
@@ -496,7 +496,7 @@ function drawLCD(big, l1 = '', l2 = '') {
   c.fillRect(30, 280, w - 60, 3);
   lcdTex.needsUpdate = true;
 }
-drawLCD('PREACHER MAN', 'Pads 1-8  CHOPS  (Z X C V / A S D F)', 'Tap a pad to play');
+drawLCD('PREACHER MAN', 'Pads 1-8  CHOPS', 'Tap a pad to play');
 const lcdMat = new THREE.MeshStandardMaterial({map:lcdTex, emissiveMap:lcdTex, emissive:0xffffff, emissiveIntensity:0.04, roughness:0.8});
 const lcd = new THREE.Mesh(new THREE.PlaneGeometry((HW - 140*S)*0.7, (hLen - 0.04)*0.52), lcdMat);
 lcd.rotation.x = -Math.PI/2; lcd.position.set(0, 0.002, (hLen - 0.04)*(0.54 - 0.5)); hTop.add(lcd);
@@ -656,10 +656,7 @@ function onKeyUp(e) {
   if (n) up(pads[n]);
 }
 function releaseAllKeys() { keyHeld.forEach(n => up(pads[n])); keyHeld.clear(); }
-window.addEventListener('keydown', onKeyDown, true);
-window.addEventListener('keyup', onKeyUp, true);
-window.addEventListener('blur', releaseAllKeys);
-document.addEventListener('visibilitychange', releaseAllKeys);
+/* on the About page the pads are tap and click only: the keyboard does not play them */
 // make sure the page itself has keyboard focus (click anywhere also gives it focus)
 document.body.tabIndex = -1;
 const grabFocus = () => { try { window.focus(); document.body.focus({preventScroll:true}); } catch (_) {} };
@@ -835,7 +832,10 @@ function sliceBuffer(buf, t0, dur) {
   for (let c = 0; c < buf.numberOfChannels; c++) out.copyToChannel(buf.getChannelData(c).subarray(a, a + n), c);
   return out;
 }
-const songRegions = () => [1, 2, 3, 4, 5, 6, 7, 8].map(p => ({pad:p, t:SOUNDS[p].t, dur:SOUNDS[p].dur}));
+/* ABOUT/pad-song.mp3 is only the part of The Moments - To You With Love the chops use (0:27.0 to 1:00.2),
+   so SOUNDS keeps the original song's timestamps and this offset maps them into the shorter file */
+const SONG_START = 27.0;
+const songRegions = () => [1, 2, 3, 4, 5, 6, 7, 8].map(p => ({pad:p, t:SOUNDS[p].t - SONG_START, dur:SOUNDS[p].dur}));
 
 /* small IndexedDB store so the chopped sounds survive a reload, in this browser only */
 const DB = {
@@ -886,7 +886,10 @@ async function restore() {
   const flag = () => 'drop';
   [1, 2, 3, 4, 5, 6, 7, 8].forEach(p => { if (EMBED[p]) { buffers[p] = null; decode(b64ToBuf(EMBED[p])).then(b => buffers[p] = b); loaded.drop = true; } });
   if (loaded.drop) { status(); return; }
-  fromSite(); return;
+  // fetch the song once the About page has finished loading, so it never slows the page down
+  const later = () => setTimeout(fromSite, 300);
+  if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
+  return;
   const got = await Promise.all([1, 2, 3, 4, 5, 6, 7, 8].map(async p => [p, await DB.get('pad' + p)]));
   const jobs = got.filter(([, b]) => b).map(async ([p, b]) => { buffers[p] = await decode(b); });
   if (!jobs.length) { fromSite(); return; }
@@ -921,7 +924,7 @@ async function loadFromUrl(url, name) {
 }
 async function backToDefault() {
   RATE = PITCH; visitorName = '';
-  drawLCD('PREACHER MAN', 'Pads 1-8  CHOPS  (Z X C V / A S D F)', 'Tap a pad to play');
+  drawLCD('PREACHER MAN', 'Pads 1-8  CHOPS', 'Tap a pad to play');
   await fromSite();
 }
 /* the site version: load the song file kept next to the page (ABOUT/pad-song.mp3, .m4a or .wav) */
