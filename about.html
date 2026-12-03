@@ -84,7 +84,7 @@
       .pic{ grid-column:2 / span 4; } .txt{ grid-column:7 / span 5; }
     }
     @media (max-width:760px){
-      .echo{ grid-template-columns:minmax(0,1fr); padding:104px 20px 140px; font-size:15px; }
+      .echo{ grid-template-columns:minmax(0,1fr); padding:104px 20px 140px; font-size:15px; overflow-x:clip; }
       .row{ grid-template-columns:minmax(0,1fr); }
       .pic, .txt{ grid-column:1; }
       .pic{ width:min(100%,340px); }

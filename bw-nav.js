@@ -24,7 +24,26 @@
     '.bw-nav a.is-on{color:#000}' +
     '.bw-nav i{position:absolute;z-index:0;top:5px;left:0;height:32px;border-radius:10px;background:#fff;' +
       'transition:transform .3s cubic-bezier(.22,1,.36,1),width .3s cubic-bezier(.22,1,.36,1)}' +
-    '@media (max-width:480px){.bw-nav{top:12px}.bw-nav a{padding:0 12px;font-size:14px}}';
+    /* Phones: the nav joins the footer stack. It sits in the page right above the footer, sticks to the
+       bottom of the screen while you scroll, and settles onto the stack at the end (after pdepablo.com).
+       Same pills as the footer: 32px tall, 10px corners, 8px gaps, same side margins. */
+    '@media (max-width:640px){' +
+      'html,body{overflow-x:clip}' + /* nothing may widen the page, or the phone zooms out and the dock drifts */
+      '.bw-nav.is-dock{position:sticky;left:auto;top:auto;bottom:calc(24px + env(safe-area-inset-bottom));transform:none;' +
+        'display:flex;gap:8px;margin:80px 0 0;padding:0 clamp(20px,3.333vw,48px);border-radius:0;background:none;' +
+        'backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}' +
+      '.bw-nav.is-dock i{display:none}' +
+      '.bw-nav.is-dock a{pointer-events:auto;flex:1 1 auto;justify-content:flex-start;height:32px;padding:0 12px;border-radius:10px;' +
+        'font-size:13px;letter-spacing:.01em;color:rgba(0,0,0,.4);background:rgba(247,247,247,.93);' +
+        'backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);' +
+        'transition:background-color .2s cubic-bezier(.23,1,.32,1),color .2s cubic-bezier(.23,1,.32,1),transform .15s cubic-bezier(.23,1,.32,1)}' +
+      '.bw-nav.is-dock a::after{content:"";position:absolute;inset:-4px 0}' + /* taller tap area, inside the 8px gaps */
+      '.bw-nav.is-dock a:hover{color:rgba(0,0,0,.4)}' +
+      '.bw-nav.is-dock a.is-on{color:#0a0a0a;background:rgba(240,240,240,.96)}' +
+      '.bw-nav.is-dock a:active{transform:scale(.98)}' +
+      '.bw-nav.is-dock + .bw-footer,.bw-nav.is-dock + #bw-footer{margin-top:8px!important}' +
+    '}' +
+    '';
   document.head.appendChild(css);
 
   function mount() {
@@ -39,6 +58,26 @@
       return a;
     });
     document.body.appendChild(nav);
+    // On phones the nav moves into the page, just above the footer, so it can rest on the footer stack.
+    var phone = matchMedia('(max-width:640px)');
+    function dock() {
+      var foot = document.getElementById('bw-footer');
+      if (!foot && document.querySelector('script[src*="bw-footer"]')) {
+        foot = document.createElement('footer'); foot.id = 'bw-footer'; document.body.appendChild(foot);
+      }
+      if (phone.matches && foot) {
+        if (nav.nextElementSibling !== foot) foot.parentNode.insertBefore(nav, foot);
+        nav.classList.add('is-dock');
+        // pages that push the footer to the bottom (margin-top:auto) push the dock down with it
+        var pd = getComputedStyle(foot.parentNode).display;
+        nav.style.marginTop = /flex|grid/.test(pd) && /auto/.test(foot.getAttribute('style') + [].map.call(document.querySelectorAll('style'), function (t) { return /#bw-footer\s*\{[^}]*margin-top:\s*auto/.test(t.textContent) ? 'auto' : ''; }).join('')) ? 'auto' : '';
+      } else {
+        nav.classList.remove('is-dock'); nav.style.marginTop = '';
+        if (nav.parentNode !== document.body || nav.nextElementSibling) document.body.appendChild(nav);
+      }
+    }
+    dock();
+    if (phone.addEventListener) phone.addEventListener('change', dock); else phone.addListener(dock);
     function place(i, instant) {
       var a = links[i];
       if (instant) ind.style.transition = 'none';
