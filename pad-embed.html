@@ -713,6 +713,7 @@ const release = e => {
   if (!held.size) controls.enabled = true;
 };
 window.addEventListener('pointerup', release);
+['pointerup', 'touchend', 'click'].forEach(ev => window.addEventListener(ev, unlockAudio, {capture:true, passive:true}));
 window.addEventListener('pointercancel', release);
 
 // keyboard: 4x4 grid of keys -> pads (bottom row = pads 1-4)
@@ -754,6 +755,8 @@ window.addEventListener('pointerdown', grabFocus, true);
 let actx = null, master = null, volume = 0.8, knobDrag = null;
 const voices = {};             // pad -> {src, gain}
 const loaded = {drop:false, vocal:false, vox2:false};
+/* iPhone: play through the ringer switch like a music app, not like a game sound that silent mode mutes */
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
 function unlockAudio() {
   if (!actx) {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -766,7 +769,7 @@ function unlockAudio() {
     pendingDecode.forEach(f => f()); pendingDecode.length = 0;
     Object.entries(PIANO).forEach(([k, b64]) => decode(b64ToBuf(b64)).then(b => pianoBufs[k] = b).catch(() => {}));
   }
-  if (actx.state === 'suspended') actx.resume().catch(() => {});
+  if (actx.state !== 'running') actx.resume().catch(() => {});   // 'suspended', or 'interrupted' after a call on iPhone
 }
 function setVolume(v) {
   volume = Math.min(1, Math.max(0, v));
@@ -845,8 +848,6 @@ function trigger(pad) {
     dur = PIANO_HOLD + PIANO_RELEASE;
     g.gain.setValueAtTime(1, t + PIANO_HOLD); g.gain.linearRampToValueAtTime(0, t + dur);
     src.stop(t + dur + 0.02);
-  } else if (snd.kind === 'piano') {
-    srcs = synthPiano(snd.midi, g, t); dur = 1.6;
   } else {
     drawLCD(label + ' ' + snd.name, 'Still loading', 'Try again in a moment');
     return;
@@ -921,8 +922,9 @@ function sliceBuffer(buf, t0, dur) {
 /* ABOUT/pad-song.mp3 is only the part of The Moments - To You With Love the chops use (0:27.0 to 1:00.2),
    so SOUNDS keeps the original song's timestamps and this offset maps them into the shorter file */
 const SONG_START = 27.0;
-const songRegions = () => [1, 2, 3, 4, 5, 6, 7, 8].map(p => ({pad:p, t:SOUNDS[p].t - SONG_START, dur:SOUNDS[p].dur}));
-const topRegions = () => [9, 10, 11, 12, 13, 14, 15, 16].map(p => ({pad:p, t:SOUNDS[p].at, dur:SOUNDS[p].dur}));
+// always To You With Love's own chop times (bank A), whichever bank is showing while it loads
+const songRegions = () => [1, 2, 3, 4, 5, 6, 7, 8].map(p => ({pad:p, t:BANKS.A.sounds[p].t - SONG_START, dur:BANKS.A.sounds[p].dur}));
+const topRegions = () => [9, 10, 11, 12, 13, 14, 15, 16].map(p => ({pad:p, t:BANKS.A.sounds[p].at, dur:BANKS.A.sounds[p].dur}));
 
 /* small IndexedDB store so the chopped sounds survive a reload, in this browser only */
 const DB = {
@@ -973,7 +975,7 @@ async function restore() {
   [1, 2, 3, 4, 5, 6, 7, 8].forEach(p => { if (EMBED[p]) { buffers[p] = null; decode(b64ToBuf(EMBED[p])).then(b => buffers[p] = b); loaded.drop = true; } });
   if (loaded.drop) { status(); return; }
   // fetch the song once the About page has finished loading, so it never slows the page down
-  const later = () => setTimeout(fromSite, 300);
+  const later = () => setTimeout(() => { loadRunaway(); fromSite(); }, 300);   // each song loads on its own
   if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
   return;
   const got = await Promise.all([1, 2, 3, 4, 5, 6, 7, 8].map(async p => [p, await DB.get('pad' + p)]));
@@ -1029,8 +1031,7 @@ async function fromSite() {
       const r = await fetch('ABOUT/' + n); if (!r.ok) continue;
       const blob = await r.blob(); await loadSong(new File([blob], n, {type: blob.type}), false);
       // pads 9-16: the other chops, kept in their own small file
-      fetch('ABOUT/pad-song-b.mp3').then(r => r.ok ? r.blob() : null).then(b => b && loadSong(new File([b], 'pad-song-b.mp3', {type: b.type}), false, topRegions())).catch(() => {})
-        .then(loadRunaway);
+      fetch('ABOUT/pad-song-b.mp3').then(r => r.ok ? r.blob() : null).then(b => b && loadSong(new File([b], 'pad-song-b.mp3', {type: b.type}), false, topRegions())).catch(() => {});
       status(); return;
     } catch (e) {}
   }
