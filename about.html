@@ -62,28 +62,82 @@
     @keyframes eq{ from{ height:2px } to{ height:10px } }
     .note{ color:var(--faint); }
 
-    /* Reset Rotation: a quiet pill under the machine, in the footer's pill style. Faint until the machine has been turned */
+    /* Reset Rotation: a quiet pill under the machine, in the footer's pill style. It only appears once the machine has been turned */
     .mpc-wrap{ display:flex; flex-direction:column; align-items:center; }
-    .reset{ margin-top:28px; height:32px; padding:0 12px; border-radius:10px; background:rgba(242,242,242,.7); color:var(--faint); font-size:13px; letter-spacing:.01em;
-      transition:color .2s var(--ease), background-color .2s var(--ease), scale .15s var(--ease); }
-    .reset.show{ color:var(--ink); }
-    .reset.show:hover{ background:#f2f2f2; }
+    .reset{ margin-top:52px; height:32px; padding:0 12px; border-radius:10px; background:rgba(242,242,242,.7); color:var(--ink); font-size:13px; letter-spacing:.01em;
+      opacity:0; transform:translateY(4px); pointer-events:none;
+      transition:opacity .2s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1), background-color .2s var(--ease), scale .15s var(--ease); }
+    .reset.show{ opacity:1; transform:none; pointer-events:auto; }
+    .reset:hover{ background:#f2f2f2; }
     .reset:active{ scale:.98; }
 
-    .rec-toggle{ text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:2px; transition:color .2s var(--ease); }
-    .rec-toggle:hover{ color:#000; }
-    .rec{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .45s var(--ease); margin-top:0 !important; }
-    .rec.open{ grid-template-rows:1fr; }
-    .rec > div{ overflow:hidden; }
-    .rec form{ display:flex; gap:8px; align-items:center; padding-top:12px; }
-    .rec input{ flex:1; min-width:0; appearance:none; border:0; border-bottom:1px solid rgba(42,38,34,.14); background:none; padding:6px 0; border-radius:0;
-      font:inherit; letter-spacing:inherit; color:var(--ink); outline:none; transition:border-color .2s var(--ease); }
-    .rec input::placeholder{ color:var(--faint); }
-    .rec input:focus{ border-color:rgba(42,38,34,.5); }
-    .rec .send{ height:30px; padding:0 12px; border-radius:10px; background:#f2f2f2; transition:background .2s var(--ease); }
-    .rec .send:hover{ background:#eaeaea; }
-    .sent{ color:var(--faint); padding-top:10px; opacity:0; transition:opacity .4s var(--ease); }
-    .sent.in{ opacity:1; }
+
+
+    /* Song suggestions (count lab, version 2): a count row with covers, a search that only takes real songs
+       (Apple's catalogue), and a list that opens under the search: 5 rows, then a 10-row window that scrolls */
+    .sugg{ --out:cubic-bezier(.23,1,.32,1); --mid:rgba(42,38,34,.55); }
+    .sugg .head{ display:flex; align-items:center; gap:12px; margin-bottom:16px; cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent; transition:scale .15s var(--out); }
+    .sugg .head[hidden]{ display:none; }
+    .sugg .head:active{ scale:.99; }
+    .sugg .stack{ display:flex; }
+    .sugg .stack img{ width:22px; height:22px; border-radius:5px; object-fit:cover; background:#eee; border:2px solid #fefefe; margin-left:-6px; }
+    .sugg .stack img:first-child{ margin-left:0; }
+    .sugg .tog{ color:var(--faint); transition:color .2s var(--out); }
+    .sugg .head:hover .tog{ color:var(--ink); }
+    .sugg .when-open{ display:none; } .sugg .open .when-open{ display:inline; } .sugg .open .when-closed{ display:none; }
+    .sugg li{ padding-left:0; } .sugg li::before{ content:none; }
+    .sugg .search{ position:relative; }
+    .sugg .field{ display:flex; align-items:center; gap:9px; height:40px; padding:0 12px; border-radius:12px; background:rgba(242,242,242,.7); cursor:text; transition:background-color .2s var(--out); }
+    .sugg .field:hover{ background:#f2f2f2; }
+    .sugg .field:focus-within{ background:#efefef; }
+    .sugg .field svg{ width:15px; height:15px; color:rgba(42,38,34,.45); flex:none; }
+    .sugg .field input, .sugg .who input{ appearance:none; border:0; background:none; font:inherit; letter-spacing:inherit; color:var(--ink); outline:none; flex:1; min-width:0; height:100%; padding:0; }
+    .sugg input::placeholder{ color:var(--faint); }
+    .sugg .results{ position:absolute; left:0; right:0; top:calc(100% + 8px); z-index:5; list-style:none; padding:6px; border-radius:14px; background:#fff;
+      box-shadow:0 0 0 .5px rgba(0,0,0,.08), 0 10px 30px rgba(0,0,0,.08); opacity:0; transform:translateY(-4px); pointer-events:none; transition:opacity .18s var(--out), transform .18s var(--out); }
+    .sugg .results.show{ opacity:1; transform:none; pointer-events:auto; }
+    .sugg .results li{ display:flex; align-items:center; gap:12px; padding:6px 8px; border-radius:9px; cursor:pointer; }
+    .sugg .results li.on{ background:rgba(242,242,242,.9); }
+    .sugg .results img, .sugg .pick img{ width:36px; height:36px; border-radius:5px; flex:none; object-fit:cover; background:#eee; }
+    .sugg .results .t, .sugg .pick .t{ min-width:0; }
+    .sugg .results .t p, .sugg .pick .t p{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .sugg .results .t p:first-child{ color:var(--mid); }
+    .sugg .results .t p:first-child b{ font-weight:400; color:var(--ink); }
+    .sugg .results .t p + p, .sugg .pick .t p + p{ color:var(--faint); font-size:13px; }
+    .sugg .results .none{ cursor:default; color:var(--faint); padding:10px 8px; }
+    .sugg .pick{ display:flex; align-items:center; gap:12px; animation:sugg-in .26s var(--out) both; }
+    .sugg .pick .t{ flex:1; }
+    .sugg .pick .x{ color:var(--faint); font-size:13px; transition:color .2s var(--out); }
+    .sugg .pick .x:hover{ color:var(--ink); }
+    .sugg .who{ display:flex; align-items:center; gap:8px; margin-top:12px; animation:sugg-in .26s var(--out) .04s both; }
+    .sugg .who input{ height:40px; padding:0 12px; border-radius:12px; background:rgba(242,242,242,.7); transition:background-color .2s var(--out); }
+    .sugg .who input:focus{ background:#efefef; }
+    .sugg .send{ height:40px; padding:0 14px; border-radius:12px; background:#f2f2f2; white-space:nowrap; transition:background-color .2s var(--out), scale .15s var(--out); }
+    .sugg .send:hover{ background:#eaeaea; }
+    .sugg .send:active{ scale:.98; }
+    .sugg .note{ min-height:20px; margin-top:8px; color:var(--faint); transition:opacity .3s var(--out); }
+    .sugg .note button{ color:var(--ink); }
+    .sugg .drawer{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .3s var(--out); }
+    .sugg .drawer.open{ grid-template-rows:1fr; }
+    .sugg .drawer > div{ overflow:hidden; }
+    /* rows are 36px; the list starts 8px down, so 5 rows = 188px and 10 rows = 368px */
+    .sugg .win{ max-height:188px; overflow:hidden; transition:max-height .3s var(--out); scrollbar-width:none; overscroll-behavior:contain; }
+    .sugg .win::-webkit-scrollbar{ display:none; }
+    .sugg .win.big{ max-height:368px; overflow-y:auto;
+      -webkit-mask:linear-gradient(transparent, #000 14px, #000 calc(100% - 32px), transparent); mask:linear-gradient(transparent, #000 14px, #000 calc(100% - 32px), transparent); }
+    .sugg .win.big .list{ padding-bottom:24px; }
+    .sugg .list{ list-style:none; padding-top:8px; }
+    .sugg .list li{ display:flex; align-items:center; gap:10px; height:36px; }
+    .sugg .list .art{ width:28px; height:28px; border-radius:4px; flex:none; object-fit:cover; background:#eee; }
+    .sugg .list .t{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .sugg .list .t span{ color:var(--faint); }
+    .sugg .list .m{ color:var(--mid); white-space:nowrap; }
+    .sugg .list .m span{ color:var(--faint); }
+    .sugg .more{ margin-top:8px; color:var(--faint); transition:color .2s var(--out); }
+    .sugg .more:hover{ color:var(--ink); }
+    .sugg .enter{ animation:sugg-in .26s var(--out) both; }
+    @keyframes sugg-in{ from{ opacity:0; transform:translateY(6px); } }
+    @media (prefers-reduced-motion:reduce){ .sugg .enter, .sugg .pick, .sugg .who{ animation:none; } .sugg .drawer, .sugg .win, .sugg .results{ transition:none; } }
 
     .reveal{ opacity:0; transform:translateY(6px); filter:blur(2px); transition:opacity .7s var(--ease), transform .7s var(--ease), filter .7s var(--ease); }
     .reveal.in{ opacity:1; transform:none; filter:none; }
@@ -137,6 +191,7 @@
           <li><button type="button" data-song="runaway">Runaway<span class="eq"><i></i><i></i><i></i></span></button></li>
           <li><button type="button" data-song="preacher" class="on">To You With Love<span class="eq"><i></i><i></i><i></i></span></button></li>
         </ul>
+        <div class="sugg reveal" id="sugg"></div>
       </div>
     </section>
   </main>
@@ -170,6 +225,99 @@
     setInterval(()=>{const m=mixer();const on=!!(m&&Object.keys(m.voices).length);document.querySelector('.songs').classList.toggle('playing',on);
       reset.classList.toggle('show',!!(m&&m.viewMoved&&m.viewMoved()))},120);
 
+
+    /* ---------- song suggestions: stored by /api/suggestions, songs come from Apple's catalogue ---------- */
+    (function(){
+      const root=document.getElementById('sugg'); if(!root) return;
+      const KEYNAME='bw-sugg-name';
+      let songs=[], open=false, big=false, fresh=null, picked=null, noteTimer;
+      let myName=''; try{ myName=localStorage.getItem(KEYNAME)||''; }catch(_){}
+      const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+      const nameOf=s=>s.names&&s.names[0]?s.names[0]:'Anonymous';
+      const who=s=>esc(nameOf(s))+(s.n>1?' <span>+'+(s.n-1)+'</span>':'');
+      const ICON='<svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.4"/><path d="m11 11 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+
+      async function load(){ try{ const r=await fetch('/api/suggestions'); if(r.ok){ songs=(await r.json()).songs||[]; } }catch(_){} draw(); }
+
+      /* Apple's public search (no key); a script callback works from any page */
+      const BAD=/karaoke|originally performed|tribute|in the style of|backing track|made famous|cover version|8-bit|lullaby/i, cache=new Map();
+      function search(term){
+        const k=term.toLowerCase(); if(cache.has(k)) return Promise.resolve(cache.get(k));
+        return new Promise(res=>{
+          const cb='it'+Math.random().toString(36).slice(2), sc=document.createElement('script');
+          const done=l=>{ delete window[cb]; sc.remove(); cache.set(k,l); res(l); };
+          window[cb]=j=>{ const seen=new Set(), out=[];
+            for(const x of j.results||[]){ if(BAD.test(x.trackName+' '+x.artistName+' '+(x.collectionName||''))) continue;
+              const sig=(x.trackName+'|'+x.artistName).toLowerCase(); if(seen.has(sig)) continue; seen.add(sig);
+              out.push({id:x.trackId,title:x.trackName,artist:x.artistName,year:(x.releaseDate||'').slice(0,4),art:x.artworkUrl100}); if(out.length===5) break; }
+            done(out); };
+          sc.onerror=()=>done([]); setTimeout(()=>window[cb]&&done([]),8000);
+          sc.src='https://itunes.apple.com/search?media=music&entity=song&limit=20&term='+encodeURIComponent(term)+'&callback='+cb;
+          document.head.appendChild(sc);
+        });
+      }
+      const mark=(t,q)=>{ const i=t.toLowerCase().indexOf(q.toLowerCase()); return i<0?esc(t):esc(t.slice(0,i))+'<b>'+esc(t.slice(i,i+q.length))+'</b>'+esc(t.slice(i+q.length)); };
+
+      function draw(){
+        const n=songs.length;
+        root.innerHTML=`<div class="head ${open?'open':''}" role="button" tabindex="0" aria-expanded="${open}" ${n?'':'hidden'}>
+            <span class="stack">${songs.slice(0,4).map(s=>`<img src="${esc(s.art)}" alt="">`).join('')}</span>
+            <span>${n} ${n===1?'song':'songs'} suggested</span><span class="tog"><span class="when-closed">View list</span><span class="when-open">Hide list</span></span></div>
+          <div class="search">${picked?`<div class="pick"><img src="${esc(picked.art)}" alt=""><span class="t"><p>${esc(picked.title)}</p><p>${esc(picked.artist)} · ${esc(picked.year)}</p></span><button class="x" type="button">Change</button></div>
+            <form class="who" autocomplete="off"><input name="who" placeholder="Your name (optional)" maxlength="24" aria-label="Your name" value="${esc(myName)}"><button class="send" type="submit">Add</button></form>`
+            :`<label class="field">${ICON}<input placeholder="Suggest a song" aria-label="Search for a song" autocomplete="off" spellcheck="false"></label><ul class="results" role="listbox"></ul>`}</div>
+          <p class="note"></p>
+          <div class="drawer ${open?'open':''}"><div><div class="win ${big?'big':''}"><ul class="list">${songs.map(s=>`<li class="${s.id===fresh?'enter':''}"><img class="art" src="${esc(s.art)}" alt="" loading="lazy"><span class="t">${esc(s.title)} <span>${esc(s.artist)}</span></span><span class="m">${who(s)}</span></li>`).join('')}</ul></div>
+            ${n>5?`<button class="more" type="button">${big?'Show less':'Show more'}</button>`:''}</div></div>`;
+        const head=root.querySelector('.head'), drawer=root.querySelector('.drawer'), win=root.querySelector('.win'), more=root.querySelector('.more');
+        const flip=()=>{ open=!open; head.classList.toggle('open',open); head.setAttribute('aria-expanded',open); drawer.classList.toggle('open',open);
+          if(!open&&big){ big=false; win.classList.remove('big'); win.scrollTop=0; if(more) more.textContent='Show more'; } };
+        head.onclick=flip; head.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); flip(); } };
+        if(more) more.onclick=()=>{ big=!big; if(!big) win.scrollTo({top:0,behavior:'smooth'}); win.classList.toggle('big',big); more.textContent=big?'Show less':'Show more'; };
+        picked?wirePick():wireSearch();
+      }
+      function note(html){ const el=root.querySelector('.note'); el.innerHTML=html; el.style.opacity=1; clearTimeout(noteTimer); noteTimer=setTimeout(()=>el.style.opacity=0,4500); }
+      async function add(song,name){
+        let j;
+        try{ const r=await fetch('/api/suggestions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:song.id,name})}); j=await r.json(); if(!r.ok) throw new Error(j.error||''); }
+        catch(e){ draw(); note(esc(e.message&&e.message.length<80?e.message:'That didn’t save. Try again in a moment.')); return; }
+        songs=[j.song,...songs.filter(s=>s.id!==j.song.id)]; fresh=j.song.id; open=true; draw();
+        const thanks=name?'Thanks '+esc(name)+'. ':'';
+        note(j.existed?`${thanks}${j.song.n} people want ${esc(j.song.title)} now. <button type="button" data-undo>Undo</button>`:`${thanks}${esc(j.song.title)} is on the list. <button type="button" data-undo>Undo</button>`);
+        root.querySelector('[data-undo]').onclick=async()=>{
+          try{ await fetch('/api/suggestions',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({undo:j.undo})}); }catch(_){}
+          fresh=null; await load(); note('Removed.');
+        };
+      }
+      function wirePick(){
+        const f=root.querySelector('.who'), input=f.who;
+        root.querySelector('.pick .x').onclick=()=>{ picked=null; draw(); root.querySelector('.field input').focus(); };
+        f.onsubmit=e=>{ e.preventDefault(); const name=input.value.replace(/[<>]/g,'').trim().slice(0,24); myName=name; try{ localStorage.setItem(KEYNAME,name); }catch(_){} const song=picked; picked=null; add(song,name); };
+        input.onkeydown=e=>{ if(e.key==='Escape'){ picked=null; draw(); } };
+        requestAnimationFrame(()=>{ input.focus(); input.select(); });
+      }
+      function wireSearch(){
+        const box=root.querySelector('.search'), input=box.querySelector('input'), out=box.querySelector('.results');
+        let items=[], on=-1, timer, seq=0;
+        const close=()=>{ out.classList.remove('show'); on=-1; };
+        const paint=q=>{
+          out.innerHTML=items.length?items.map((s,i)=>`<li role="option" class="${i===on?'on':''}" data-i="${i}"><img src="${esc(s.art)}" alt=""><span class="t"><p>${mark(s.title,q)}</p><p>${esc(s.artist)} · ${esc(s.year)}</p></span></li>`).join(''):'<li class="none">No songs found</li>';
+          out.classList.add('show');
+          out.querySelectorAll('li[data-i]').forEach(li=>{ li.onmousedown=e=>{ e.preventDefault(); pick(+li.dataset.i); }; li.onmousemove=()=>{ if(on!==+li.dataset.i){ on=+li.dataset.i; paint(q); } }; });
+        };
+        const pick=i=>{ const s=items[i]; if(!s) return; close(); picked=s; draw(); };
+        input.oninput=()=>{ const q=input.value.trim(); clearTimeout(timer); if(q.length<2){ close(); return; }
+          timer=setTimeout(async()=>{ const my=++seq; const r=await search(q); if(my!==seq||input.value.trim()!==q) return; items=r; on=r.length?0:-1; paint(q); },220); };
+        input.onkeydown=e=>{ if(!out.classList.contains('show')) return;
+          if(e.key==='ArrowDown'){ e.preventDefault(); on=Math.min(items.length-1,on+1); paint(input.value.trim()); }
+          else if(e.key==='ArrowUp'){ e.preventDefault(); on=Math.max(0,on-1); paint(input.value.trim()); }
+          else if(e.key==='Enter'){ e.preventDefault(); pick(on); }
+          else if(e.key==='Escape') close(); };
+        input.onblur=()=>setTimeout(close,120);
+        input.onfocus=()=>{ if(input.value.trim().length>=2&&items.length) paint(input.value.trim()); };
+      }
+      draw(); load();
+    })();
   </script>
   <script src="bw-nav.js" defer></script>
   <script src="bw-footer.js" defer></script>
