@@ -796,7 +796,7 @@
     .tcs-isl {
       left: 224px; top: 162px; width: 218.4px; height: 61px; border-radius: 30.5px; background: #030303; overflow: hidden;
       font-family: 'DM Sans', 'Geist RF', sans-serif; font-size: 16px; line-height: 1.2; letter-spacing: 0;
-      transition: left 900ms var(--tcs-spring), width 900ms var(--tcs-spring), height 900ms var(--tcs-spring), border-radius 900ms var(--tcs-spring);
+      transition: left 900ms var(--tcs-spring), top 900ms var(--tcs-spring), width 900ms var(--tcs-spring), height 900ms var(--tcs-spring), border-radius 900ms var(--tcs-spring);
     }
     .tcs-row {
       position: absolute; left: 24px; top: 63px; height: 38px; display: flex; align-items: center; gap: 12px; white-space: nowrap;
@@ -806,20 +806,21 @@
     .tcs-row svg { flex: none; }
     .tcs-row b { display: block; font-weight: 600; color: #fafafa; }
     .tcs-row span { display: block; font-weight: 500; color: #7c7c7c; }
-    .tcs-cam { left: 224px; top: 162px; width: 219px; height: 61px; z-index: 2; pointer-events: none; }
-    .is-open .tcs-isl { left: 133px; width: 400px; height: 119px; border-radius: 37px; }
-    /* View button sits 16px in from the island's corner, so its radius is concentric: 37 - 16 = 21 */
+    .tcs-cam { left: 224px; top: 162px; width: 219px; height: 61px; z-index: 2; pointer-events: none; transition: top 900ms var(--tcs-spring); }
+    .is-open .tcs-cam { top: 133px; }
+    .is-open .tcs-isl { left: 133px; top: 133px; width: 400px; height: 119px; border-radius: 37px; }
+    /* View button: 24px from the side (same as the icon), 16px from the bottom */
     .tcs-btn {
-      position: absolute; right: 16px; bottom: 16px; height: 42px; padding: 0 26px; border-radius: 21px;
+      position: absolute; right: 24px; bottom: 16px; height: 42px; padding: 0 26px; border-radius: 21px;
       display: flex; align-items: center; background: rgba(255,255,255,0.15); color: #fafafa; font-weight: 600; font-size: 16px;
       opacity: 0; filter: blur(6px); transform: scale(0.94); transform-origin: 100% 50%;
       transition: opacity 320ms var(--ease-soft), filter 420ms var(--ease-soft), transform 900ms var(--tcs-spring);
     }
     .is-open .tcs-btn { opacity: 1; filter: none; transform: none; transition-delay: 220ms; }
     .is-open .tcs-row { opacity: 1; filter: none; transform: none; transition-delay: 160ms; }
-    .tcs-outline { left: 127px; top: 156px; width: 412px; height: 131px; border: 1px dashed #c2410c; border-radius: 43px; opacity: 0; }
-    .tcs-note { font-size: 11px; line-height: 14px; color: #c2410c; white-space: nowrap; letter-spacing: 0; opacity: 0; }
-    .tcs-note b { position: absolute; background: rgba(194,65,12,0.6); }
+    .tcs-outline { left: 127px; top: 127px; width: 412px; height: 131px; opacity: 0; overflow: visible; }
+    .tcs-note { font-size: 11px; line-height: 14px; font-weight: 500; color: #0000ff; text-align: center; letter-spacing: 0; opacity: 0; }
+    .tcs-note b { position: absolute; background: #0000ff; }
     .is-on .tcs-outline, .is-on .tcs-note { opacity: 1; }
     .is-on .tcs-note { transition-delay: 120ms; }
 
@@ -920,6 +921,19 @@
       .e-msheet a.is-on { color: rgba(42,38,34,0.88); }
       .e-msheet a.is-on::before { background: rgba(42,38,34,0.88); }
     }
+    /* Lesson 03: hero grid, handwritten notes write in on toggle */
+    .tcs-crit img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+    .tcs-crit-notes { opacity: 0; clip-path: inset(0 100% 0 0); transition: opacity 150ms cubic-bezier(0.55, 0, 1, 0.45), clip-path 0s linear 150ms; }
+    .tcs-crit.is-on .tcs-crit-notes { opacity: 1; clip-path: inset(0 0 0 0); transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), clip-path 480ms cubic-bezier(0.65, 0, 0.35, 1); }
+    @media (prefers-reduced-motion: reduce) { .tcs-crit-notes { clip-path: none !important; } }
+    /* Lesson 01: moodboard → presented board. Old steps out (ease-in), new settles in after it (ease-out) */
+    #tcsTaste .tcs-pile { left: 0; top: 0; width: 666px; height: 385px; transform-origin: 50% 50%;
+      transition: opacity 250ms cubic-bezier(0.23, 1, 0.32, 1) 100ms, transform 300ms cubic-bezier(0.23, 1, 0.32, 1) 100ms; }
+    #tcsTaste.is-on .tcs-pile { opacity: 0; transform: scale(0.98); transition: opacity 150ms cubic-bezier(0.55, 0, 1, 0.45), transform 150ms cubic-bezier(0.55, 0, 1, 0.45); }
+    #tcsTaste .tcs-board { left: 235px; top: 28.5px; width: 196px; height: 328px; opacity: 0; transform: translateY(6px) scale(0.98);
+      transition: opacity 150ms cubic-bezier(0.55, 0, 1, 0.45), transform 150ms cubic-bezier(0.55, 0, 1, 0.45); }
+    #tcsTaste.is-on .tcs-board { opacity: 1; transform: none;
+      transition: opacity 250ms cubic-bezier(0.23, 1, 0.32, 1) 120ms, transform 300ms cubic-bezier(0.23, 1, 0.32, 1) 120ms; }
   </style>
 </head>
 <body class="echo-body">
@@ -957,9 +971,9 @@
     <section class="row is-section rf-section" id="section-taste" data-nav="Leaning on my taste">
       <p class="e-label">Lesson 01</p>
       <div class="e-media">
-        <div class="tcs-panel" id="tcsTaste" role="button" tabindex="0" aria-pressed="false" aria-label="Inspiration pile. Click to see the board I brought to the call.">
+        <div class="tcs-panel" id="tcsTaste" role="button" tabindex="0" aria-pressed="false" aria-label="My messy moodboard. Click to see the board I presented.">
         <div class="tcs-inner"></div>
-        <span class="tcs-hint" data-a="See what I brought" data-b="Back to the pile">See what I brought</span>
+        <span class="tcs-hint" data-a="See what I presented" data-b="Back to the moodboard">See what I presented</span>
       </div>
       </div>
       <div class="e-body">
@@ -975,10 +989,9 @@
       <div class="e-media">
         <div class="tcs-panel" id="tcsWine" role="button" tabindex="0" aria-pressed="false" aria-label="The Dynamic Island opens into a claim confirmation. Click to see what I used to say about it.">
         <div class="tcs-inner">
-          <div class="tcs-abs tcs-outline"></div>
+          <svg class="tcs-abs tcs-outline" viewBox="0 0 412 131" aria-hidden="true"><rect x="1" y="1" width="410" height="129" rx="42" fill="none" stroke="#0000ff" stroke-width="2" stroke-dasharray="10 10"/></svg>
           <div class="tcs-abs tcs-isl"><div class="tcs-row"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M19.5967 1.7998C23.2415 1.79991 26.1971 4.75458 26.1973 8.39941C26.1973 10.762 24.9542 12.8328 23.0879 13.999C24.9544 15.1649 26.1971 17.2369 26.1973 19.5996C26.1971 23.2445 23.2416 26.2001 19.5967 26.2002C17.234 26.2001 15.162 24.9574 13.9961 23.0908C12.8299 24.9571 10.7591 26.2002 8.39648 26.2002C4.75167 26.2 1.79701 23.2444 1.79688 19.5996C1.79701 17.237 3.03905 15.1649 4.90527 13.999C3.03933 12.8328 1.79688 10.7619 1.79688 8.39941C1.79709 4.75464 4.75172 1.80002 8.39648 1.7998C10.759 1.7998 12.8299 3.04226 13.9961 4.9082C15.162 3.04197 17.2341 1.79994 19.5967 1.7998ZM8.39648 15C5.85628 15.0002 3.79709 17.0594 3.79688 19.5996C3.79701 22.1399 5.85624 24.2 8.39648 24.2002C10.9369 24.2002 12.9969 22.14 12.9971 19.5996C12.9969 17.0593 10.9369 15 8.39648 15ZM19.5967 15C17.0565 15.0002 14.9973 17.0594 14.9971 19.5996C14.9972 22.1399 17.0564 24.2 19.5967 24.2002C22.137 24.2001 24.1971 22.1399 24.1973 19.5996C24.1971 17.0593 22.137 15.0001 19.5967 15ZM13.9961 11.8916C13.4631 12.7444 12.7414 13.466 11.8887 13.999C12.7417 14.5319 13.463 15.2546 13.9961 16.1074C14.5291 15.2544 15.2515 14.5321 16.1045 13.999C15.2517 13.4659 14.529 12.7446 13.9961 11.8916ZM8.39648 3.7998C5.85628 3.80002 3.79709 5.85921 3.79688 8.39941C3.79688 10.9398 5.85615 12.9998 8.39648 13C10.937 13 12.9971 10.9399 12.9971 8.39941C12.9969 5.85908 10.9369 3.7998 8.39648 3.7998ZM19.5967 3.7998C17.0565 3.80002 14.9973 5.85921 14.9971 8.39941C14.9971 10.9398 17.0563 12.9998 19.5967 13C22.1371 12.9999 24.1973 10.9399 24.1973 8.39941C24.1971 5.85915 22.137 3.79991 19.5967 3.7998Z" fill="#FAFAFA"/></svg><div><b>Claim Successful</b><span>Added to Your Collection</span></div></div><span class="tcs-btn">View</span></div>
           <svg class="tcs-abs tcs-cam" viewBox="0 0 219 61" fill="none" aria-hidden="true"><circle cx="184.219" cy="30.7367" r="18.9301" fill="#0E0B0F"/><circle cx="184.22" cy="30.736" r="10.5167" fill="#161424"/><circle cx="184.224" cy="30.7368" r="6.31003" fill="#0F0F2A"/><circle cx="184.228" cy="28.6331" r="2.10334" fill="#393752"/></svg>
-          <div class="tcs-abs tcs-note" style="left:0;top:0"><b style="left:133px;top:298px;width:24px;height:1px"></b><b style="left:133px;top:294px;width:1px;height:9px"></b><b style="left:156px;top:294px;width:1px;height:9px"></b></div>
         </div>
         <span class="tcs-hint" data-a="Show my notes" data-b="Hide my notes">Show my notes</span>
       </div>
@@ -993,9 +1006,11 @@
     <section class="row is-section rf-section" id="section-care" data-nav="What it means to care">
       <p class="e-label">Lesson 03</p>
       <div class="e-media">
-        <div class="tcs-panel" id="tcsCare" role="button" tabindex="0" aria-pressed="false" aria-label="Twenty hero explorations. Click to see the one that shipped.">
+        <div class="tcs-panel tcs-crit" id="tcsCare" role="button" tabindex="0" aria-pressed="false" aria-label="Twenty hero explorations for the Maestro Exhibits homepage. Click to see my handwritten notes on each.">
         <div class="tcs-inner"></div>
-        <span class="tcs-hint" data-a="Show what shipped" data-b="Show all 20">Show what shipped</span>
+        <img class="tcs-crit-base" src="VIDEO%20ASSETS/TCS/tcs-heroes-grid.webp" width="1998" height="1155" loading="lazy" alt="">
+        <img class="tcs-crit-notes" src="VIDEO%20ASSETS/TCS/tcs-heroes-notes.webp" width="1998" height="1155" loading="lazy" alt="">
+        <span class="tcs-hint" data-a="Show my notes" data-b="Hide my notes">Show my notes</span>
       </div>
       </div>
       <div class="e-body">
@@ -1610,37 +1625,38 @@
     const PILE = [[161,136,37,38],[141,47,59,38],[184,23,102,64],[32,28,83,52],[190,130,79,50],[176,78,54,60],[230,120,59.58,51],[72,81,60,58],[100,117,61,63],[22,131,82,42],[12,80,75,47],[230,85,67,35],[106,24,64,35],[92,54,59,37],[108,75,69,60]];
     const PICKED = { 14: [490.92,43.93,88.06,55.95], 15: [402.02,149.23,88.06,56.65], 2: [491.02,149.23,88.06,56.24] };
     const taste = document.querySelector('#tcsTaste .tcs-inner');
-    taste.innerHTML = `<div class="tcs-abs" data-r="bg" style="background:#bababa"></div>` +
-      tile('', 'tcs-board').replace('tcs-tile', 'tcs-tile tcs-board') +
-      PILE.map((_, i) => tile('', 'tcs-pile-' + String(i + 1).padStart(2, '0')).replace('class="', `data-p="${i + 1}" class="`)).join('');
+    /* Taste: the messy moodboard, then the board I presented (a simple swap, nothing flies) */
+    taste.innerHTML = `<div class="tcs-abs tcs-pile"><div class="tcs-abs" data-r="bg" style="background:#bababa"></div>` +
+      PILE.map((_, i) => tile('', 'tcs-pile-' + String(i + 1).padStart(2, '0')).replace('class="', `data-p="${i + 1}" class="`)).join('') + `</div>` +
+      tile('', 'tcs-board').replace('tcs-tile', 'tcs-tile tcs-board');
     const place = (el, x, y, w, h, o) => { el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.opacity = o; };
-    function layoutTaste(on) {
-      const s = on ? 1 : 1.25, ox = on ? 34 : 140, oy = on ? 91 : 65.5;
+    (() => {
+      const s = 1.25, ox = 140, oy = 65.5;
       place(taste.querySelector('[data-r=bg]'), ox, oy, 309 * s, 203 * s, 1);
-      place(taste.querySelector('.tcs-board'), on ? 393 : 433, 35, 196, 328, on ? 1 : 0);
-      taste.querySelectorAll('[data-p]').forEach(el => {
-        const i = +el.dataset.p, [x, y, w, h] = PILE[i - 1], slot = PICKED[i];
-        el.style.zIndex = on && slot ? 5 : '';
-        if (on && slot) place(el, ...slot, 1);
-        else place(el, ox + x * s, oy + y * s, w * s, h * s, on ? 0.35 : 1);
-      });
-    }
+      taste.querySelectorAll('[data-p]').forEach(el => { const [x, y, w, h] = PILE[+el.dataset.p - 1]; place(el, ox + x * s, oy + y * s, w * s, h * s, 1); });
+    })();
+    function layoutTaste() {} /* state lives in CSS (.is-on) */
 
     /* Wine: notes I used to say out loud */
-    const NOTES = [['24px padding',61,291,[0,0,0,0]],['Our Collection icon, not a checkmark, to build affordance',40,344,[131,-85,1,81]],['Copy shows the action, then where it goes',345,344,[5,-79,1,75]]];
-    document.querySelector('#tcsWine .tcs-inner').insertAdjacentHTML('beforeend', NOTES.map(([t, x, y, l]) =>
-      `<div class="tcs-abs tcs-note" style="left:${x}px;top:${y}px">${t}<b style="left:${l[0]}px;top:${l[1]}px;width:${l[2]}px;height:${l[3]}px"></b></div>`).join(''));
+    const NOTES = [
+      ['Copy shows the action,<br>then where it goes', 151, 59, 147, [[224, 100, 2, 83]]],
+      ['Our Collection icon, not a<br>checkmark, to build affordance', 83, 300, 177, [[170, 231, 2, 62]]],
+      ['Consistent<br>Padding', 539, 203, 79, [[509, 214, 24, 2], [509, 210, 2, 9], [531, 210, 2, 9]]],
+    ];
+    document.querySelector('#tcsWine .tcs-inner').insertAdjacentHTML('beforeend', NOTES.map(([t, x, y, w, lines]) =>
+      `<div class="tcs-abs tcs-note" style="left:0;top:0;width:666px;height:385px;pointer-events:none"><span style="position:absolute;left:${x}px;top:${y}px;width:${w}px">${t}</span>` +
+      lines.map(([lx, ly, lw, lh]) => `<b style="left:${lx}px;top:${ly}px;width:${lw}px;height:${lh}px"></b>`).join('') + `</div>`).join(''));
 
     /* Care: 20 hero directions → the one that shipped (FINALLLLL = #14) */
     const HERO_COLS = [95.4, 193.72, 292.05, 390.53, 488.86], HERO_ROWS = [44.49, 113.37, 182.24, 251.12], FINAL = 14;
-    const care = document.querySelector('#tcsCare .tcs-inner');
+    const care = null; /* Care is now a static grid with a notes layer (CSS) */
     let heroes = '';
     HERO_COLS.forEach((x, c) => HERO_ROWS.forEach((y, r) => {
       const n = c * 4 + r + 1;
       heroes += tile('', 'tcs-hero-' + String(n).padStart(2, '0')).replace('class="', `data-h="${n}" style="left:${x}px;top:${y}px;width:81.8px;height:52.3px" class="`);
     }));
-    care.innerHTML = heroes + `<div class="tcs-abs tcs-ring" style="left:${HERO_COLS[3] - 4}px;top:${HERO_ROWS[1] - 4}px;width:89.8px;height:60.3px"></div>`;
-    function layoutCare(on) { care.querySelectorAll('[data-h]').forEach(el => { el.style.opacity = on && +el.dataset.h !== FINAL ? 0.15 : 1; }); }
+    if (care) care.innerHTML = heroes + `<div class="tcs-abs tcs-ring" style="left:${HERO_COLS[3] - 4}px;top:${HERO_ROWS[1] - 4}px;width:89.8px;height:60.3px"></div>`;
+    function layoutCare(on) { if (care) care.querySelectorAll('[data-h]').forEach(el => { el.style.opacity = on && +el.dataset.h !== FINAL ? 0.15 : 1; }); }
 
     /* Shared: scale stage to column, toggle on click / Enter / Space */
     /* Wine: the island expands into the toast once the panel scrolls into view */
