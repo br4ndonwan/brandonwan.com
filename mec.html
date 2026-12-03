@@ -881,8 +881,9 @@
     .e-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
     .e-grid2 figure { margin: 0; }
     .e-grid2 video { background: #f7f7f7; }
+    .e-grid2 > img, .e-grid2 > video, .e-grid2 > figure > img, .e-grid2 > figure > video { display: block; width: 100%; height: auto; aspect-ratio: var(--ar, auto); object-fit: cover; }
     .e-cap b { font-weight: 400; color: var(--ink); }
-    .mec-card { display: grid; grid-template-columns: 216px 1fr; aspect-ratio: 666 / 380; background: #f7f7f7; overflow: hidden; font-size: 14px; line-height: 1.4; letter-spacing: 0.02em; }
+    .mec-card { display: grid; grid-template-columns: 264px 1fr; aspect-ratio: 666 / 380; background: #f7f7f7; overflow: hidden; font-size: 14px; line-height: 1.4; letter-spacing: 0.02em; }
     .mec-card-text { padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
     .mec-card-t { color: var(--ink); }
     .mec-card-d { color: var(--faint); margin-top: 8px !important; }
@@ -896,7 +897,7 @@
     }
 
     /* ── Phone: sticky top bar with Back + current section (tap for the list) ── */
-    .e-mbar { display: none; }
+    .e-mbar, .e-msheet { display: none; }
     @media (max-width: 900px) {
       .echo { font-size: 15px; }
       .echo .e-back { display: none; }
@@ -911,7 +912,7 @@
       .e-mbar button { color: rgba(42,38,34,0.88); }
       .e-mbar button svg { transition: transform .35s cubic-bezier(.22,1,.36,1); color: rgba(42,38,34,0.36); }
       .e-mbar.is-open button svg { transform: rotate(180deg); }
-      .e-msheet { position: fixed; z-index: 49; top: 52px; left: 0; right: 0; padding: 8px 20px 24px; background: rgba(254,254,254,0.96);
+      .e-msheet { display: block; position: fixed; z-index: 49; top: 52px; left: 0; right: 0; padding: 8px 20px 24px; background: rgba(254,254,254,0.96);
         backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 12px 24px rgba(0,0,0,0.05);
         font-family: 'Geist RF', 'Geist', -apple-system, sans-serif; font-size: 15px; line-height: 1.4; letter-spacing: 0.02em;
         opacity: 0; transform: translateY(-8px); pointer-events: none; transition: opacity .2s, transform .35s cubic-bezier(.22,1,.36,1); }
@@ -923,6 +924,11 @@
     }
     .echo .e-hero.e-hero-motion { padding-top: 0; background: none; aspect-ratio: 16 / 9; overflow: hidden; }
     .e-hero-motion video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  
+    /* From Problem down: the copy leads, its visual follows underneath (the intro keeps media first) */
+    .echo .row.is-section > .e-body { grid-row: 1; margin-top: 0; }
+    .echo .row.is-section > .e-media, .echo .row.is-section > .e-side { grid-row: 2; margin-top: 40px; }
+    .echo .row.is-section > .e-body > p:first-child { margin-top: 0; }
   </style>
 </head>
 <body class="echo-body">
@@ -944,16 +950,15 @@
 
     <header class="row">
       <a class="e-label e-back" href="/">Back</a>
-      <div class="e-media e-hero e-hero-motion rf-reveal"><video autoplay loop muted playsinline preload="auto" poster="VIDEO%20ASSETS/MEC/mec-cover-motion-poster-v3.jpg" aria-label="Joining an event in the MEC app"><source src="VIDEO%20ASSETS/MEC/mec-cover-motion-v3.mp4" type="video/mp4"></video></div>
+      <div class="e-media e-hero e-hero-motion rf-reveal"><video autoplay loop muted playsinline preload="auto" poster="VIDEO%20ASSETS/MEC/mec-cover-motion-poster-v4.jpg" aria-label="Joining an event in the MEC app"><source src="VIDEO%20ASSETS/MEC/mec-cover-motion-v4.mp4" type="video/mp4"></video></div>
       <div class="e-body">
         <h1>MEC Events</h1>
         <p>Turning shoppers back into a community.</p>
         <p>MEC started as a co-op owned by its members. In 2020 it was sold to a U.S. private equity firm, breaking 50 years of trust. Now back in Canadian hands, MEC is working to win its community back.</p>
         <div class="e-facts">
-          <p><span class="e-faint">Timeline</span>February 2026 (3 days)</p>
-          <p><span class="e-faint">Role</span>UX Designer</p>
-          <p><span class="e-faint">Team</span>Janel Co, Hazel Hau, Sarah Luong</p>
-          <p><span class="e-faint">My contributions</span>UI/UX design, visual design, prototype, UX research</p>
+          <p><span class="e-faint">Timeline</span>September - November 2025</p>
+          <p><span class="e-faint">Role</span>Product Designer</p>
+          <p><span class="e-faint">Team</span>Hazel Hau, Jay Ho, Evalina Liu, Sarah Luong, Caleigh Quan</p>
         </div>
       </div>
     </header>
@@ -961,13 +966,13 @@
     <section class="row is-section rf-section" id="section-problem" data-group="Problem" data-short="Problem" data-nav="Problem">
       <p class="e-label">Problem</p>
       <div class="e-media">
-        <img class="rf-reveal" src="VIDEO%20ASSETS/MEC/cs-footer-card.png" width="1440" height="846" loading="lazy" alt="Wireframe of MEC's landing page: deals, brands, banners and blog fill the page, and Events is a single link in the footer">
+        <img class="rf-reveal" src="VIDEO%20ASSETS/MEC/cs-research-reddit-f7.jpg" width="1440" height="802" loading="lazy" alt="Reddit comment from a former MEC co-op member: They're still dead to me. Not sure I'll ever get over the absolute betrayal of selling the co-op to a US private equity firm with no input from members. I'd rather they failed completely. The brand is toxic.">
       </div>
       <div class="e-body">
         <p class="e-eyebrow">Problem</p>
-        <h2>MEC was built on community, then lost it. How do we bring it back?</h2>
-        <p>They're Canada's leading outdoor retailer, but did you know they host community events? Neither did 19 of the 20 customers we interviewed.</p>
-        <p>Events are core to MEC's identity, but they're hard to find and even harder to join.</p>
+        <h2>MEC is rebuilding its community through events, but nobody is showing up</h2>
+        <p>Community is one of MEC's core pillars, and it hasn't been the same since the sale. Events are how MEC plans to bring it back.</p>
+        <p>The problem is that most people don't know the events exist. 19 of the 20 customers we interviewed had never heard of one.</p>
       </div>
     </section>
 
@@ -984,19 +989,8 @@
       </div>
     </section>
 
-    <section class="row is-section rf-section" id="section-research" data-group="Research" data-short="Research" data-nav="Research">
-      <p class="e-label">Research</p>
-      <div class="e-media">
-        <img class="rf-reveal" src="VIDEO%20ASSETS/MEC/cs-research-reddit-f7.jpg" width="1440" height="802" loading="lazy" alt="Reddit comment from a former MEC co-op member: They're still dead to me. Not sure I'll ever get over the absolute betrayal of selling the co-op to a US private equity firm with no input from members. I'd rather they failed completely. The brand is toxic.">
-      </div>
-      <div class="e-body">
-        <p class="e-eyebrow">Research</p>
-        <h2>MEC has a community problem, not a product problem</h2>
-        <p>We talked to staff, customers and stakeholders, then read through reviews and Reddit threads. The frustration wasn't about the gear. It was about the sale, and longtime members still felt betrayed.</p>
-      </div>
-    </section>
 
-    <section class="row is-section rf-section is-split" id="section-findings" data-group="Research" data-short="Findings" data-nav="Findings">
+    <section class="row is-section rf-section is-split" id="section-research" data-group="Research" data-short="Research" data-nav="Research">
       <p class="e-label">Research</p>
       <div class="e-side"><ol class="e-index" aria-label="Slides"></ol></div>
       <div class="e-media">
@@ -1004,21 +998,21 @@
         <div class="rf-track" tabindex="0" aria-label="Three research themes">
           <figure class="rf-slide"><div class="mec-card">
             <div class="mec-card-text">
-              <span class="mec-card-num">1</span>
+              <span class="mec-card-num">01</span>
               <div><p class="mec-card-t">Fragmented discovery</p><p class="mec-card-d">Events were spread across the website, Instagram and third-party sites, with no single place to trust.</p></div>
             </div>
             <div class="mec-card-art"><svg viewBox="0 0 648 478" role="img" aria-label="Scattered tiles floating outside a half-filled grid"><rect x="205.0" y="161.0" width="73.28" height="73.28" rx="7.63" fill="none" stroke="#000" stroke-opacity="0.6" stroke-width="0.9" stroke-dasharray="3 3"/><rect x="287.2" y="161.0" width="73.28" height="73.28" rx="7.63" fill="none" stroke="#000" stroke-opacity="0.6" stroke-width="0.9" stroke-dasharray="3 3"/><rect x="369.4" y="161.0" width="73.28" height="73.28" rx="7.63" fill="none" stroke="#000" stroke-opacity="0.6" stroke-width="0.9" stroke-dasharray="3 3"/><rect x="205.0" y="243.2" width="73.28" height="73.28" rx="7.63" fill="none" stroke="#000" stroke-opacity="0.6" stroke-width="0.9" stroke-dasharray="3 3"/><rect x="287.2" y="243.2" width="73.28" height="73.28" rx="7.63" fill="none" stroke="#000" stroke-opacity="0.6" stroke-width="0.9" stroke-dasharray="3 3"/><rect x="369.4" y="243.2" width="73.28" height="73.28" rx="7.63" fill="none" stroke="#000" stroke-opacity="0.6" stroke-width="0.9" stroke-dasharray="3 3"/><rect x="287.2" y="161.0" width="73.28" height="73.28" rx="7.63" fill="#006631"></rect><rect x="205.0" y="243.2" width="73.28" height="73.28" rx="7.63" fill="#006631"></rect><rect x="287.2" y="243.2" width="73.28" height="73.28" rx="7.63" fill="#006631"></rect><rect x="69.0" y="108.0" width="73.28" height="73.28" rx="7.63" fill="#006631"><animateTransform attributeName="transform" type="translate" values="0 0;2 -6;0 0" keyTimes="0;0.5;1" dur="5.6s" begin="0s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/></rect><rect x="465.0" y="61.0" width="73.28" height="73.28" rx="7.63" fill="#006631"><animateTransform attributeName="transform" type="translate" values="0 0;-2 -5;0 0" keyTimes="0;0.5;1" dur="6.4s" begin="-2.1s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/></rect><rect x="465.0" y="355.0" width="73.28" height="73.28" rx="7.63" fill="#006631"><animateTransform attributeName="transform" type="translate" values="0 0;2 6;0 0" keyTimes="0;0.5;1" dur="7.1s" begin="-4.3s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/></rect></svg></div>
           </div><figcaption>Fragmented discovery</figcaption></figure>
           <figure class="rf-slide"><div class="mec-card">
             <div class="mec-card-text">
-              <span class="mec-card-num">2</span>
+              <span class="mec-card-num">02</span>
               <div><p class="mec-card-t">Lack of clarity</p><p class="mec-card-d">Listings rarely said what gear, skill level or host to expect, so people hesitated to sign up.</p></div>
             </div>
             <div class="mec-card-art"><svg viewBox="0 0 648 478" role="img" aria-label="A full grid where half the tiles are too faint to make out"><rect x="205.0" y="161.0" width="73.28" height="73.28" rx="7.63" fill="none" stroke="#000" stroke-opacity="0.6" stroke-width="0.9" stroke-dasharray="3 3"/><rect x="287.2" y="161.0" width="73.28" height="73.28" rx="7.63" fill="none" stroke="#000" stroke-opacity="0.6" stroke-width="0.9" stroke-dasharray="3 3"/><rect x="369.4" y="161.0" width="73.28" height="73.28" rx="7.63" fill="none" stroke="#000" stroke-opacity="0.6" stroke-width="0.9" stroke-dasharray="3 3"/><rect x="205.0" y="243.2" width="73.28" height="73.28" rx="7.63" fill="none" stroke="#000" stroke-opacity="0.6" stroke-width="0.9" stroke-dasharray="3 3"/><rect x="287.2" y="243.2" width="73.28" height="73.28" rx="7.63" fill="none" stroke="#000" stroke-opacity="0.6" stroke-width="0.9" stroke-dasharray="3 3"/><rect x="369.4" y="243.2" width="73.28" height="73.28" rx="7.63" fill="none" stroke="#000" stroke-opacity="0.6" stroke-width="0.9" stroke-dasharray="3 3"/><rect x="287.2" y="161.0" width="73.28" height="73.28" rx="7.63" fill="#006631"/><rect x="205.0" y="243.2" width="73.28" height="73.28" rx="7.63" fill="#006631"/><rect x="287.2" y="243.2" width="73.28" height="73.28" rx="7.63" fill="#006631"/><rect x="205.0" y="161.0" width="73.28" height="73.28" rx="7.63" fill="#006631" opacity="0.12"><animate attributeName="opacity" values="0.1;0.32;0.1" keyTimes="0;0.5;1" dur="5.6s" begin="0s" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" repeatCount="indefinite"/></rect><rect x="369.4" y="161.0" width="73.28" height="73.28" rx="7.63" fill="#006631" opacity="0.12"><animate attributeName="opacity" values="0.1;0.32;0.1" keyTimes="0;0.5;1" dur="6.4s" begin="-2.1s" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" repeatCount="indefinite"/></rect><rect x="369.4" y="243.2" width="73.28" height="73.28" rx="7.63" fill="#006631" opacity="0.12"><animate attributeName="opacity" values="0.1;0.32;0.1" keyTimes="0;0.5;1" dur="7.1s" begin="-4.3s" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" repeatCount="indefinite"/></rect></svg></div>
           </div><figcaption>Lack of clarity</figcaption></figure>
           <figure class="rf-slide"><div class="mec-card">
             <div class="mec-card-text">
-              <span class="mec-card-num">3</span>
+              <span class="mec-card-num">03</span>
               <div><p class="mec-card-t">Disconnected from community</p><p class="mec-card-d">Events weren't tied to membership or community, so members had no reason to return and MEC had no way to measure engagement.</p></div>
             </div>
             <div class="mec-card-art"><svg viewBox="0 0 648 478" role="img" aria-label="A circle orbits the community circle and keeps trying to merge, but bounces off each time" data-orbit><path class="mec-orbit-mem" d="M233.7 238.5 a89.8 89.8 0 1 0 179.6 0 a89.8 89.8 0 1 0 -179.6 0" fill="none" stroke="#8A8A8A" stroke-width="1"/><ellipse class="mec-orbit-blob" cx="143" cy="250" rx="48" ry="48" fill="#006631"/></svg></div>
@@ -1032,15 +1026,16 @@
         </div>
       </div>
       <div class="e-body">
-        <h2>Why events go unnoticed</h2>
-        <p>Three themes kept coming up.</p>
+        <p class="e-eyebrow">Research</p>
+        <h2>Why events weren't reaching people</h2>
+        <p>We talked to staff, customers and stakeholders to understand why so few people were finding or joining events. The same three themes kept coming up.</p>
       </div>
     </section>
 
     <section class="row is-section rf-section" id="section-journey" data-group="Research" data-short="Journey map" data-nav="Journey map">
       <p class="e-label">Research</p>
       <div class="e-media">
-        <img class="rf-reveal" src="VIDEO%20ASSETS/MEC/cs-journey-chart-v2.png" width="1440" height="778" loading="lazy" alt="Jesse's mood across the journey: excited while discovering, dropping to a low when the event he picks is already over, rising as he finds one and signs up, high when he joins, then an empty gap after the event because there is no follow-up">
+        <img class="rf-reveal" src="VIDEO%20ASSETS/MEC/cs-journey-chart-v3.png" width="1440" height="778" loading="lazy" alt="Jesse's mood across the journey: excited while discovering, dropping to a low when the event he picks is already over, rising as he finds one and signs up, high when he joins, then an empty gap after the event because there is no follow-up">
       </div>
       <div class="e-body">
         <h2>It wasn't just hard to find, it was hard to care about</h2>
@@ -1068,7 +1063,7 @@
     <section class="row is-section rf-section" id="section-workshop" data-group="Ideation" data-short="Workshop" data-nav="Workshop">
       <p class="e-label">Ideation</p>
       <div class="e-media">
-        <img class="rf-reveal" src="VIDEO%20ASSETS/MEC/cs-workshop.jpg" width="1440" height="976" loading="lazy" alt="Co-design workshop board on a laptop: a participant's event card exercise beside the Trail Rookie persona for Jesse">
+        <img class="rf-reveal" src="VIDEO%20ASSETS/MEC/cs-workshop-f7.jpg" width="1440" height="976" loading="lazy" alt="Co-design workshop board on a laptop: a participant's event card exercise beside the Trail Rookie persona for Jesse">
       </div>
       <div class="e-body">
         <h2>We brought MEC into the room</h2>
@@ -1080,9 +1075,9 @@
     <section class="row is-section rf-section" id="section-find" data-group="Design Decision" data-short="Find and join" data-nav="Find and join">
       <p class="e-label">Design Decision</p>
       <div class="e-media">
-        <div class="e-grid2">
-          <figure><video class="rf-reveal" src="MEC/discover-web-f7.mp4" width="838" height="1074" autoplay muted loop playsinline preload="metadata" aria-label="Screen recording: scrolling the Discover screen, swiping through new events and filtering by category"></video><figcaption class="e-cap"><b>Discover events</b><br>Filter by location, skill level and activity.</figcaption></figure>
-          <figure><video class="rf-reveal" src="MEC/information-web-f7.mp4" width="866" height="1074" autoplay muted loop playsinline preload="metadata" aria-label="Screen recording of the Trail's End Campfire event page"></video><figcaption class="e-cap"><b>Event details</b><br>Know the gear, skill level and host before you sign up.</figcaption></figure>
+        <div class="e-grid2" style="--ar: 852 / 1074">
+          <figure><video class="rf-reveal" src="MEC/discover-v5.mp4" width="1278" height="1610" autoplay muted loop playsinline preload="metadata" aria-label="Discover screen: filtering events by skill level"></video><figcaption class="e-cap"><b>Discover events</b><br>Filter by location, skill level and activity.</figcaption></figure>
+          <figure><video class="rf-reveal" src="MEC/details-v5.mp4" width="1278" height="1610" autoplay muted loop playsinline preload="metadata" aria-label="Trail's End Campfire event page: browsing details and reserving a spot"></video><figcaption class="e-cap"><b>Event details</b><br>Know the gear, skill level and host before you sign up.</figcaption></figure>
         </div>
       </div>
       <div class="e-body">
@@ -1096,8 +1091,8 @@
     <section class="row is-section rf-section" id="section-community" data-group="Design Decision" data-short="Community" data-nav="Community">
       <p class="e-label">Design Decision</p>
       <div class="e-media">
-        <div class="e-grid2">
-          <figure><video class="rf-reveal" src="MEC/community-web-f7.mp4" width="846" height="1074" autoplay muted loop playsinline preload="metadata" aria-label="Screen recording of the event's community space"></video><figcaption class="e-cap"><b>Community spaces</b><br>Meet other attendees before the event starts.</figcaption></figure>
+        <div class="e-grid2" style="--ar: 852 / 1074">
+          <figure><video class="rf-reveal" src="MEC/community-v5.mp4" width="1278" height="1610" autoplay muted loop playsinline preload="metadata" aria-label="After reserving, the community sheet opens the event community, then the profile with earned badges"></video><figcaption class="e-cap"><b>Community spaces</b><br>Meet other attendees before the event starts.</figcaption></figure>
         </div>
       </div>
       <div class="e-body">
@@ -1110,9 +1105,9 @@
     <section class="row is-section rf-section" id="section-rewards" data-group="Design Decision" data-short="Rewards" data-nav="Rewards">
       <p class="e-label">Design Decision</p>
       <div class="e-media">
-        <div class="e-grid2">
-          <video class="rf-reveal" src="MEC/badge-collect.mp4" width="1032" height="852" autoplay muted loop playsinline preload="metadata" aria-label="Badge progress card: a third badge pops into place, the progress arc fills and the count goes from 2 to 3 badges"></video>
-          <img class="rf-reveal" src="VIDEO%20ASSETS/MEC/cs-reframe-badge.jpg" width="688" height="569" loading="lazy" alt="Fire Safety Badge detail screen showing the event earned, date earned, total owners and category">
+        <div class="e-grid2" style="--ar: 688 / 569">
+          <video class="rf-reveal" src="MEC/badge-collect-f7.mp4" width="1032" height="852" autoplay muted loop playsinline preload="metadata" aria-label="Badge progress card: a third badge pops into place, the progress arc fills and the count goes from 2 to 3 badges"></video>
+          <img class="rf-reveal" src="VIDEO%20ASSETS/MEC/cs-reframe-badge-f7.jpg" width="688" height="569" loading="lazy" alt="Fire Safety Badge detail screen showing the event earned, date earned, total owners and category">
         </div>
       </div>
       <div class="e-body">

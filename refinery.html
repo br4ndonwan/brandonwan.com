@@ -874,7 +874,7 @@
     .echo .row.is-section > .e-label { display: none; }
 
     /* ── Phone: sticky top bar with Back + current section (tap for the list) ── */
-    .e-mbar { display: none; }
+    .e-mbar, .e-msheet { display: none; }
     @media (max-width: 900px) {
       .echo { font-size: 15px; }
       .echo .e-back { display: none; }
@@ -889,7 +889,7 @@
       .e-mbar button { color: rgba(42,38,34,0.88); }
       .e-mbar button svg { transition: transform .35s cubic-bezier(.22,1,.36,1); color: rgba(42,38,34,0.36); }
       .e-mbar.is-open button svg { transform: rotate(180deg); }
-      .e-msheet { position: fixed; z-index: 49; top: 52px; left: 0; right: 0; padding: 8px 20px 24px; background: rgba(254,254,254,0.96);
+      .e-msheet { display: block; position: fixed; z-index: 49; top: 52px; left: 0; right: 0; padding: 8px 20px 24px; background: rgba(254,254,254,0.96);
         backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 12px 24px rgba(0,0,0,0.05);
         font-family: 'Geist RF', 'Geist', -apple-system, sans-serif; font-size: 15px; line-height: 1.4; letter-spacing: 0.02em;
         opacity: 0; transform: translateY(-8px); pointer-events: none; transition: opacity .2s, transform .35s cubic-bezier(.22,1,.36,1); }
