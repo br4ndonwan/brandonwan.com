@@ -924,7 +924,7 @@
     /* Lesson 03: hero grid, handwritten notes write in on toggle */
     .tcs-crit img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
     .tcs-crit-notes { opacity: 0; clip-path: inset(0 100% 0 0); transition: opacity 150ms cubic-bezier(0.55, 0, 1, 0.45), clip-path 0s linear 150ms; }
-    .tcs-crit.is-on .tcs-crit-notes { opacity: 1; clip-path: inset(0 0 0 0); transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), clip-path 480ms cubic-bezier(0.65, 0, 0.35, 1); }
+    .tcs-crit.is-on .tcs-crit-notes { opacity: 1; clip-path: inset(0 0 0 0); transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), clip-path 260ms cubic-bezier(0.77, 0, 0.175, 1); }
     @media (prefers-reduced-motion: reduce) { .tcs-crit-notes { clip-path: none !important; } }
     /* Lesson 01: moodboard → presented board. Old steps out (ease-in), new settles in after it (ease-out) */
     #tcsTaste .tcs-pile, #tcsTaste .tcs-board { left: 0; top: 0; width: 666px; height: 385px; display: block; }
@@ -935,13 +935,13 @@
     /* Panel switch: carousel-sized, iOS 26 capsule shape. Press = a tiny scale-down; the knob only moves on release */
     .tcs-switch { appearance: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
       position: relative; display: block; width: 38px; height: 20px; margin: 16px auto 0; border-radius: 10px;
-      background: #dedede; transition: background-color 200ms cubic-bezier(0.23, 1, 0.32, 1), transform 100ms cubic-bezier(0.23, 1, 0.32, 1); }
+      background: #dedede; transition: background-color 200ms cubic-bezier(0.23, 1, 0.32, 1), transform 150ms cubic-bezier(0.23, 1, 0.32, 1); }
     .tcs-switch::after { content: ''; position: absolute; inset: -12px -10px; } /* bigger touch target */
     .tcs-switch:focus-visible { outline: 2px solid #566370; outline-offset: 3px; }
-    .tcs-switch:active { transform: scale(0.96); }
+    .tcs-switch:active { transform: scale(0.98); }
     .tcs-switch-knob { position: absolute; left: 2px; top: 2px; width: 22px; height: 16px; border-radius: 8px; background: #fff;
       box-shadow: 0 0 0 0.5px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.12);
-      transition: transform 240ms cubic-bezier(0.65, 0, 0.35, 1); }
+      transition: transform 220ms cubic-bezier(0.77, 0, 0.175, 1); }
     .tcs-switch.is-on { background: #737373; }
     .tcs-switch.is-on .tcs-switch-knob { transform: translateX(12px); }
     @media (prefers-reduced-motion: reduce) { .tcs-switch, .tcs-switch-knob { transition: none !important; } }
