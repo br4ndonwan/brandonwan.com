@@ -12,6 +12,7 @@
   ITEMS.forEach(function (it, i) { if (it[2].test(path)) active = i; });
   if (/^\/?$|\/$/.test(path)) active = 0;
 
+  var mobileOnly = !!(document.currentScript && document.currentScript.hasAttribute('data-mobile-only'));
   var css = document.createElement('style');
   css.textContent =
     '.nav-wrapper,.mobile-nav-pill,.mobile-nav-overlay{display:none!important}' +
@@ -24,31 +25,30 @@
     '.bw-nav a.is-on{color:#000}' +
     '.bw-nav i{position:absolute;z-index:0;top:5px;left:0;height:32px;border-radius:10px;background:#fff;' +
       'transition:transform .3s cubic-bezier(.22,1,.36,1),width .3s cubic-bezier(.22,1,.36,1)}' +
-    /* Phones: the nav joins the footer stack. It sits in the page right above the footer, sticks to the
-       bottom of the screen while you scroll, and settles onto the stack at the end (after pdepablo.com).
-       Same pills as the footer: 40px tall on phones, 10px corners, 8px gaps, same side margins. */
+    /* Phones: the same nav as desktop (one frosted bar, white pill that slides), but as wide as the footer.
+       It sits in the page right above the footer, sticks to the bottom of the screen while you scroll,
+       and settles flush onto the footer stack at the end (after pdepablo.com). 40px tall like the footer pills. */
+    '.bw-nav.bw-mobile-only:not(.is-dock){display:none}' +
     '@media (max-width:640px){' +
       'html,body{overflow-x:clip}' + /* nothing may widen the page, or the phone zooms out and the dock drifts */
       '.bw-nav.is-dock{position:sticky;left:auto;top:auto;bottom:calc(24px + env(safe-area-inset-bottom));transform:none;' +
-        'display:flex;gap:8px;margin:80px 0 0;padding:0 clamp(20px,3.333vw,48px);border-radius:0;background:none;' +
-        'backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}' +
-      '.bw-nav.is-dock i{display:none}' +
-      '.bw-nav.is-dock a{pointer-events:auto;flex:1 1 auto;justify-content:flex-start;height:40px;padding:0 12px;border-radius:10px;' +
-        'font-size:13px;letter-spacing:.01em;color:rgba(0,0,0,.4);background:rgba(247,247,247,.93);' +
-        'backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);' +
-        'transition:background-color .2s cubic-bezier(.23,1,.32,1),color .2s cubic-bezier(.23,1,.32,1),transform .15s cubic-bezier(.23,1,.32,1)}' +
+        'margin:80px clamp(20px,3.333vw,48px) 0;padding:4px;border-radius:10px;' +
+        'background:rgba(242,242,242,.94);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4)}' +
+      '.bw-nav.is-dock a{flex:1 1 0;min-width:0;height:32px;padding:0 4px;color:rgba(0,0,0,.4);transition:color .2s cubic-bezier(.23,1,.32,1),transform .15s cubic-bezier(.23,1,.32,1)}' +
       '.bw-nav.is-dock a:hover{color:rgba(0,0,0,.4)}' +
-      '.bw-nav.is-dock a.is-on{color:#0a0a0a;background:rgba(240,240,240,.96)}' +
+      '.bw-nav.is-dock a.is-on{color:#000}' +
       '.bw-nav.is-dock a:active{transform:scale(.98)}' +
+      '.bw-nav.is-dock i{top:4px;border-radius:7px;box-shadow:0 1px 2px rgba(0,0,0,.05)}' +
       '.bw-nav.is-dock + .bw-footer,.bw-nav.is-dock + #bw-footer{margin-top:8px!important}' +
       '.bw-docked body::after{display:none!important}' + /* no white fade at the bottom: the dock reads on its own */
     '}' +
+    '@media (max-width:360px){.bw-nav.is-dock a{font-size:13px}}' +
     '';
   document.head.appendChild(css);
 
   function mount() {
     var nav = document.createElement('nav');
-    nav.className = 'bw-nav'; nav.setAttribute('aria-label', 'Site');
+    nav.className = 'bw-nav' + (mobileOnly ? ' bw-mobile-only' : ''); nav.setAttribute('aria-label', 'Site');
     var ind = document.createElement('i'); nav.appendChild(ind);
     var links = ITEMS.map(function (it, i) {
       var a = document.createElement('a');
@@ -130,7 +130,9 @@
       a.addEventListener('click', function (e) {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
         e.preventDefault();
-        if (i === active) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
+        var here = location.pathname.replace(/index(\.html)?$/, '').replace(/\.html$/, '');
+        var there = new URL(a.href).pathname.replace(/index(\.html)?$/, '').replace(/\.html$/, '');
+        if (i === active && here === there) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
         leaving = home;
         links[active].classList.remove('is-on'); a.classList.add('is-on'); active = i;
         place(i);
