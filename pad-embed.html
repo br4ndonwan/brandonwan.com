@@ -148,7 +148,7 @@ function canvasTex(w, h, draw) {
 /* ---------- sounds: timestamps measured from The Moments - To You With Love (the Preacher Man sample) ---------- */
 const PITCH = Math.pow(2, 3/12); let RATE = PITCH;  // RATE drops to 1 for a visitor's own sample;    // +3 semitones (C major -> Eb major, ~68 -> ~81 BPM), sped up like a record
 const BANKS = {
- A:{title:'PREACHER MAN', bpm:'80 BPM', info:'Pads 1-16  CHOPS', sounds:{
+ A:{title:'TO YOU WITH LOVE', bpm:'80 BPM', info:'Pads 1-16  CHOPS', sounds:{
   1:{name:'CHOP 1', kind:'chop', t:58.4, dur:1.6},    // 0:58.4 - 1:00
   2:{name:'CHOP 2', kind:'chop', t:34.6, dur:10.4},   // 0:34.6 - 0:45
   3:{name:'CHOP 3', kind:'chop', t:27.4, dur:3.6},    // 0:27.4 - 0:31
@@ -170,7 +170,7 @@ const BANKS = {
  }},
  /* Runaway: the intro piano on pads 1-8 (Salamander Grand Piano by Alexander Holm, CC BY 3.0), the drop
     (0:38.57, 22.29 s of the master) on pad 9 and "Look at ya" three times on pad 10. Files in ABOUT/runaway/ */
- B:{title:'RUNAWAY', bpm:'86 BPM', info:'1-8 PIANO  9 DROP  10 VOCAL', sounds:{
+ B:{title:'RUNAWAY', bpm:'86 BPM', info:'1-8 PIANO  9 DROP  10-11 VOCALS', sounds:{
   1:{name:'E5',  kind:'piano', s:'Ds5', shift:1,  midi:76},
   2:{name:'D#5', kind:'piano', s:'Ds5', shift:0,  midi:75},
   3:{name:'C#5', kind:'piano', s:'C5',  shift:1,  midi:73},
@@ -181,6 +181,7 @@ const BANKS = {
   8:{name:'A5',  kind:'piano', s:'A5',  shift:0,  midi:81},
   9:{name:'DROP',  kind:'drop'},
   10:{name:'VOCAL', kind:'vocal'},
+  11:{name:'VOX 2', kind:'vocal2'},
  }},
  C:{title:'BANK C', bpm:'', info:'', sounds:{}},
  D:{title:'BANK D', bpm:'', info:'', sounds:{}},
@@ -407,9 +408,6 @@ button(1233, 600, 64, 30, MAT.btn, 0.13, 0.05, 'NEXT SEQ');
 button(1355, 600, 64, 30, MAT.btn, 0.13, 0.05, 'TRACK MUTE');
 [0,1,2,3].forEach(i => {
   const btn = button(1477 + i*122.7, 603, 64, 30, MAT.btn, 0.13, 0.05, 'BANK ' + 'ABCD'[i]);
-  // the buttons are tiny on the About page, so the whole column (letter, light and button) presses it
-  const hit = new THREE.Mesh(new THREE.BoxGeometry(110*S, 0.3, 90*S), new THREE.MeshBasicMaterial({visible:false}));
-  put(hit, 1477 + i*122.7, 585); hit.userData = {proxy:btn}; pressables.push(hit);
 });
 
 // LEDs
@@ -447,8 +445,8 @@ padRows.forEach((row, r) => row.forEach((n, ci) => {
   pressables.push(p); pads[n] = p;
 }));
 
-/* pad banks: A = Preacher Man, B = Runaway. An empty pad sits a little lower in its well and a shade
-   lighter, takes no press and shows no pointer, so it reads as switched off without shouting about it */
+/* pad banks: A = To You With Love, B = Runaway. An empty pad sits a little lower in its well and a shade
+   lighter, so it reads as switched off; tapping one cuts whatever is playing */
 const padEmpty = lin('#67645f');
 function refreshPads() {
   pads.forEach((p, n) => {
@@ -461,6 +459,8 @@ function refreshPads() {
 }
 function setBank(k) {
   if (!BANKS[k]) return;
+  if (k === bank) return;
+  Object.keys(voices).forEach(choke);              // cut anything still sounding from the other song
   bank = k; SOUNDS = BANKS[k].sounds; buffers = BANKS[k].bufs;
   bankLed.position.x = U(1477 + 'ABCD'.indexOf(k)*122.7);
   redrawDeck(); refreshPads();
@@ -556,7 +556,7 @@ function drawLCD(big, l1 = '', l2 = '') {
   c.fillRect(30, 280, w - 60, 3);
   lcdTex.needsUpdate = true;
 }
-drawLCD('PREACHER MAN', 'Pads 1-16  CHOPS', 'Tap a pad to play');
+drawLCD('TO YOU WITH LOVE', 'Pads 1-16  CHOPS', 'Tap a pad to play');
 const lcdMat = new THREE.MeshStandardMaterial({map:lcdTex, emissiveMap:lcdTex, emissive:0xffffff, emissiveIntensity:0.04, roughness:0.8});
 const lcd = new THREE.Mesh(new THREE.PlaneGeometry((HW - 140*S)*0.7, (hLen - 0.04)*0.52), lcdMat);
 lcd.rotation.x = -Math.PI/2; lcd.position.set(0, 0.002, (hLen - 0.04)*(0.54 - 0.5)); hTop.add(lcd);
@@ -638,8 +638,27 @@ function centreView() {
   camera.lookAt(controls.target);
 }
 camera.position.set(0, 19, 10);
-window.addEventListener('resize', fit);
-fit();
+let viewTouched = false, viewTween = null;
+window.addEventListener('resize', () => { fit(); if (!viewTouched) controls.saveState(); });
+fit(); controls.saveState();
+controls.addEventListener('start', () => { viewTouched = true; viewTween = null; });
+const viewMoved = () => viewTouched && camera.position.distanceTo(controls.position0) > 0.05;
+/* back to the opening view: one smooth arc around the machine, then the controls forget any spin */
+function resetView() {
+  if (!viewMoved()) return;
+  const t0 = controls.target.clone(), o0 = camera.position.clone().sub(t0);
+  const t1 = controls.target0.clone(), o1 = controls.position0.clone().sub(t1);
+  const q = new THREE.Quaternion().setFromUnitVectors(o0.clone().normalize(), o1.clone().normalize());
+  const ease = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3)/2;
+  viewTween = {start: performance.now(), dur: 520, step(now) {
+    const k = Math.min(1, (now - this.start)/this.dur), e = ease(k);
+    const dir = o0.clone().normalize().applyQuaternion(new THREE.Quaternion().slerp(q, e));
+    controls.target.lerpVectors(t0, t1, e);
+    camera.position.copy(controls.target).addScaledVector(dir, THREE.MathUtils.lerp(o0.length(), o1.length(), e));
+    camera.lookAt(controls.target);
+    if (k === 1) { viewTween = null; controls.reset(); viewTouched = false; }
+  }};
+}
 
 /* ---------- press interaction (visual only, ready for audio) ---------- */
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
@@ -650,14 +669,15 @@ function pick(e) {
   const r = renderer.domElement.getBoundingClientRect();
   ptr.set((e.clientX - r.left)/r.width*2 - 1, -(e.clientY - r.top)/r.height*2 + 1);
   ray.setFromCamera(ptr, camera);
-  const hits = ray.intersectObjects(pressables, false);
-  const o = hits.length ? hits[0].object : null;
-  return o && o.userData.proxy ? o.userData.proxy : o;
+  // only the pads can be pressed; the song, volume, stop and view controls live on the page beside it
+  const hits = ray.intersectObjects(pads.filter(Boolean), false);
+  return hits.length ? hits[0].object : null;
 }
 const padPress = lin('#3a3633'), padBase = MAT.pad.color.clone();
 function down(obj) {
   const pad = obj.userData.pad, nm = obj.userData.name;
-  if (pad && obj.userData.empty) return;          // an empty pad stays put: nothing to play
+  // an empty pad has nothing to play, so it cuts whatever is sounding (a short, shallow press)
+  if (pad && obj.userData.empty) { obj.userData.target = obj.userData.base - 0.03; obj.userData.isDown = true; stopAll(); return; }
   obj.userData.target = obj.userData.base - obj.userData.press;
   obj.userData.isDown = true;
   if (pad) trigger(pad);
@@ -673,7 +693,7 @@ renderer.domElement.addEventListener('pointerdown', e => {
   controls.autoRotate = false; clearTimeout(idleTimer);
   hint.classList.add('off');
   unlockAudio();
-  const k = pickKnob(e);
+  const k = null;
   if (k) { controls.enabled = false; knobDrag = {id:e.pointerId, y:e.clientY, v:volume}; return; }
   const o = pick(e);
   if (o) { controls.enabled = false; held.set(e.pointerId, o); down(o); }
@@ -681,7 +701,7 @@ renderer.domElement.addEventListener('pointerdown', e => {
 renderer.domElement.addEventListener('pointermove', e => {
   if (e.pointerType === 'mouse' && !knobDrag) {
     const o = held.size ? null : pick(e);
-    renderer.domElement.style.cursor = o && !o.userData.empty ? 'pointer' : '';
+    renderer.domElement.style.cursor = o ? 'pointer' : '';
   }
   if (!knobDrag || e.pointerId !== knobDrag.id) return;
   setVolume(knobDrag.v + (knobDrag.y - e.clientY)/160);
@@ -833,7 +853,7 @@ function trigger(pad) {
   }
   voices[pad] = {srcs, gain:g};
   const where = snd.kind === 'chop' ? (RATE === 1 ? 'CHOP' : 'CHOP  +3 semitones') : snd.kind === 'piano' ? 'SALAMANDER GRAND PIANO' :
-                snd.kind === 'drop' ? 'BEAT  0:38 drop, 8 bars' : snd.kind === 'vocal2' ? 'VOCAL 2  your clip' : 'VOCAL  x3, like the song';
+                snd.kind === 'drop' ? 'BEAT  0:38 drop, 8 bars' : snd.kind === 'vocal2' ? 'LADIES AND GENTLEMEN' : 'VOCAL  x3, like the song';
   drawLCD(label + '  ' + snd.name, where, snd.kind === 'piano' ? '' : dur.toFixed(1) + ' s');
 }
 
@@ -990,7 +1010,7 @@ async function loadFromUrl(url, name) {
 }
 async function backToDefault() {
   RATE = PITCH; visitorName = '';
-  drawLCD('PREACHER MAN', 'Pads 1-16  CHOPS', 'Tap a pad to play');
+  drawLCD('TO YOU WITH LOVE', 'Pads 1-16  CHOPS', 'Tap a pad to play');
   await fromSite();
 }
 /* bank B: Runaway's piano notes, drop and vocal, kept in ABOUT/runaway/ */
@@ -1000,6 +1020,7 @@ async function loadRunaway() {
   ['C5', 'Ds5', 'A5', 'C6', 'Ds6'].forEach(n => get('piano-' + n + '.mp3').then(b => pianoBufs[n] = b).catch(() => {}));
   get('runaway-drop.mp3').then(b => BANKS.B.bufs[9] = b).catch(() => {});
   get('runaway-look-at-ya.mp3').then(b => BANKS.B.bufs[10] = b).catch(() => {});
+  get('runaway-ladies-and-gentlemen.mp3').then(b => BANKS.B.bufs[11] = b).catch(() => {});
 }
 /* the site version: load the song file kept next to the page (ABOUT/pad-song.mp3, .m4a or .wav) */
 async function fromSite() {
@@ -1047,14 +1068,14 @@ function tick() {
   for (const o of pressables) {
     const t = o.userData.target;
     if (t !== undefined) o.position.y += (t - o.position.y) * Math.min(1, dt*28);
-    if (o.userData.pad) o.userData.mat.color.lerp(o.userData.isDown ? padPress : o.userData.empty ? padEmpty : padBase, Math.min(1, dt*(o.userData.isDown ? 30 : 10)));
+    if (o.userData.pad) o.userData.mat.color.lerp(o.userData.empty ? padEmpty : o.userData.isDown ? padPress : padBase, Math.min(1, dt*(o.userData.isDown ? 30 : 10)));
   }
-  controls.update();
+  if (viewTween) viewTween.step(performance.now()); else controls.update();
   placeLabels();
   renderer.render(scene, camera);
   requestAnimationFrame(tick);
 }
-window.mixer = {scene, camera, controls, pads, pressables, trigger, buffers, handleFiles, loadVisitor, loadFromUrl, backToDefault, drawLCD, get voices() { return voices; }};
+window.mixer = {setBank, stopAll, setVolume, get volume() { return volume; }, resetView, viewMoved, scene, camera, controls, pads, pressables, trigger, buffers, handleFiles, loadVisitor, loadFromUrl, backToDefault, drawLCD, get voices() { return voices; }};
 document.getElementById('load').remove();
 tick();
 }

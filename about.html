@@ -62,6 +62,14 @@
     @keyframes eq{ from{ height:2px } to{ height:10px } }
     .note{ color:var(--faint); }
 
+    /* Reset Rotation: a quiet pill under the machine, in the footer's pill style. Faint until the machine has been turned */
+    .mpc-wrap{ display:flex; flex-direction:column; align-items:center; }
+    .reset{ margin-top:28px; height:32px; padding:0 12px; border-radius:10px; background:rgba(242,242,242,.7); color:var(--faint); font-size:13px; letter-spacing:.01em;
+      transition:color .2s var(--ease), background-color .2s var(--ease), scale .15s var(--ease); }
+    .reset.show{ color:var(--ink); }
+    .reset.show:hover{ background:#f2f2f2; }
+    .reset:active{ scale:.98; }
+
     .rec-toggle{ text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:2px; transition:color .2s var(--ease); }
     .rec-toggle:hover{ color:#000; }
     .rec{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .45s var(--ease); margin-top:0 !important; }
@@ -118,24 +126,17 @@
 
     <section class="row">
       <div class="pic reveal">
-        <div class="mpc"><iframe src="pad-embed.html" title="A 3D sampler you can turn and tap" allowtransparency="true"></iframe></div>
+        <div class="mpc-wrap">
+          <div class="mpc"><iframe src="pad-embed.html" title="A 3D sampler you can turn and tap" allowtransparency="true"></iframe></div>
+          <button type="button" class="reset">Reset Rotation</button>
+        </div>
       </div>
       <div class="txt txt2">
-        <p class="reveal">Everybody has a little gimmick on their portfolio, right?<br>Give this MPC a try and pick a sample to flip.</p>
+        <p class="reveal">Everybody has a little gimmick on their portfolio, right?<br>Have fun with this MPC I built. I'll be slowly adding more tracks to chop up, so feel free to leave suggestions.</p>
         <ul class="songs reveal">
           <li><button type="button" data-song="runaway">Runaway<span class="eq"><i></i><i></i><i></i></span></button></li>
-          <li><button type="button" data-song="preacher" class="on">Preacher Man<span class="eq"><i></i><i></i><i></i></span></button></li>
+          <li><button type="button" data-song="preacher" class="on">To You With Love<span class="eq"><i></i><i></i><i></i></span></button></li>
         </ul>
-        <div class="reveal">
-          <button type="button" class="rec-toggle" aria-expanded="false">Leave any recommendations</button>
-          <div class="rec"><div>
-            <form autocomplete="off">
-              <input name="song" placeholder="Song and artist" required maxlength="120" aria-label="Song and artist">
-              <button class="send" type="submit">Send</button>
-            </form>
-            <p class="sent" hidden>Thank you, it's on the list.</p>
-          </div></div>
-        </div>
       </div>
     </section>
   </main>
@@ -149,36 +150,26 @@
     const frame=document.querySelector('.mpc iframe');
     const mixer=()=>frame.contentWindow&&frame.contentWindow.mixer;
 
-    /* the samples: Preacher Man uses its hand-picked chops, any other song is chopped automatically */
+    /* each song is a pad bank on the MPC: A = To You With Love (the Preacher Man sample), B = Runaway */
     const SONGS={
-      preacher:{ name:'Preacher Man' },
-      runaway:{ name:'Runaway', url:'ABOUT/samples/runaway.mp3' },
+      preacher:{ name:'To You With Love', bank:'A' },
+      runaway:{ name:'Runaway', bank:'B' },
     };
     const btns=[...document.querySelectorAll('.songs button')];
     btns.forEach(b=>b.addEventListener('click',async()=>{
       if(b.classList.contains('on')||!mixer())return;
       const s=SONGS[b.dataset.song];
       btns.forEach(x=>x.classList.toggle('on',x===b));
-      try{ s.url ? await mixer().loadFromUrl(s.url,s.name) : await mixer().backToDefault(); }
-      catch(e){ mixer().drawLCD(s.name.toUpperCase(),'Sample not added yet',''); }
+      mixer().setBank(s.bank);
     }));
-    // the little bars move while a pad is sounding
-    setInterval(()=>{const m=mixer();const on=!!(m&&Object.keys(m.voices).length);document.querySelector('.songs').classList.toggle('playing',on)},120);
 
-    /* Where recommendations go. Paste a form endpoint here (for example a free Formspree form) and they
-       arrive by email without leaving the page. Left empty, Send opens a prefilled email instead. */
-    const RECS_ENDPOINT='';
-    const RECS_EMAIL='hello@brandonwan.ca';
-    const tog=document.querySelector('.rec-toggle'), rec=document.querySelector('.rec'), form=rec.querySelector('form'), sent=rec.querySelector('.sent');
-    tog.onclick=()=>{const o=!rec.classList.contains('open');rec.classList.toggle('open',o);tog.setAttribute('aria-expanded',o);if(o)setTimeout(()=>form.song.focus(),200)};
-    form.onsubmit=async e=>{
-      e.preventDefault(); const song=form.song.value.trim(); if(!song)return;
-      if(RECS_ENDPOINT){ try{ await fetch(RECS_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({song})}); }catch(_){} }
-      else location.href='mailto:'+RECS_EMAIL+'?subject='+encodeURIComponent('Song recommendation')+'&body='+encodeURIComponent(song);
-      mixer()&&mixer().drawLCD('THANK YOU',song.toUpperCase().slice(0,26),'Added to the list');
-      form.reset(); sent.hidden=false; requestAnimationFrame(()=>sent.classList.add('in'));
-      setTimeout(()=>sent.classList.remove('in'),3200);
-    };
+    const reset=document.querySelector('.reset');
+    reset.onclick=()=>mixer()&&mixer().resetView();
+    // the little bars move while a pad is sounding
+    // and Reset view only shows once the machine has been turned
+    setInterval(()=>{const m=mixer();const on=!!(m&&Object.keys(m.voices).length);document.querySelector('.songs').classList.toggle('playing',on);
+      reset.classList.toggle('show',!!(m&&m.viewMoved&&m.viewMoved()))},120);
+
   </script>
   <script src="bw-nav.js" defer></script>
   <script src="bw-footer.js" defer></script>
