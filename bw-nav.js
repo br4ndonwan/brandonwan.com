@@ -48,7 +48,9 @@
     }
     // The indicator carries over between pages: the last page saves where it was,
     // this page starts it there and slides it home, so the nav reads as one continuous piece.
-    var KEY = 'bw-nav-from', from = null;
+    var KEY = 'bw-nav-from';
+    function arrive() {
+    var from = null;
     try { from = JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.removeItem(KEY); } catch (_) {}
     if (from && Date.now() - from.t < 4000 && from.i !== active && links[from.i]) {
       ind.style.transition = 'none';
@@ -64,6 +66,10 @@
       place(active, true);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(active, true); });
     }
+    }
+    // a page that was pre-rendered on hover is shown the moment you click, so start the slide then
+    if (document.prerendering) { place(active, true); document.addEventListener('prerenderingchange', arrive, { once: true }); }
+    else arrive();
     addEventListener('resize', function () { place(active, true); });
 
     var leaving = -1;

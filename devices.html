@@ -8,6 +8,7 @@
 <html lang="en">
 <head>
   <script src="gate.js"></script>
+  <script src="bw-speed.js"></script>
 
   <meta charset="UTF-8"/>
   <meta name="theme-color" content="#ffffff">
@@ -131,8 +132,8 @@
       transition: opacity var(--dur-slow) var(--ease-out);
     }
 
-    @font-face { font-family: 'Geist'; src: url('fonts/Geist-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-    @font-face { font-family: 'Geist'; src: url('fonts/Geist-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+    @font-face { font-family: 'Geist'; src: url('FONT/Geist-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'Geist'; src: url('FONT/Geist-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
     @font-face { font-family: 'Geist'; src: url('fonts/Geist-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 
     /* ── Language toggle: show one of two inline spans based on body class ── */
@@ -2591,7 +2592,7 @@
       box.className = 'preview-box'; box.dataset.idx = i;
       if (item.img) {
         const img = document.createElement('img');
-        img.src = item.img;
+        img.loading = 'lazy'; img.src = item.img;
         img.style.cssText = 'width:100%;height:100%;object-fit:contain;display:block;border-radius:inherit;';
         box.appendChild(img);
       }

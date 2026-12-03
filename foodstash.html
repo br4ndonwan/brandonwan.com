@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <script src="gate.js"></script>
+  <script src="bw-speed.js"></script>
 
   <meta charset="UTF-8" />
   <meta name="theme-color" content="#ffffff">
@@ -55,13 +56,13 @@
 
     @font-face {
       font-family: 'Geist';
-      src: url('fonts/Geist-Regular.woff2') format('woff2');
+      src: url('FONT/Geist-Regular.woff2') format('woff2');
       font-weight: 400;
       font-style: normal;
     }
     @font-face {
       font-family: 'Geist';
-      src: url('fonts/Geist-Medium.woff2') format('woff2');
+      src: url('FONT/Geist-Medium.woff2') format('woff2');
       font-weight: 500;
       font-style: normal;
     }
@@ -1059,7 +1060,7 @@
   <!-- Mobile nav overlay -->
   <div class="mobile-nav-overlay" id="mobileNavOverlay">
     <span class="mobile-nav-link" onclick="mobileNavigate('/')" style="align-items:center; position:sticky; top:0; background:#fff; z-index:10; margin-left:-28px; margin-right:-28px; padding: 52px 28px 20px;">
-      <img class="mobile-nav-thumb" src="pfp.png" alt="" style="object-fit:cover;">
+      <img class="mobile-nav-thumb" loading="lazy" src="pfp.png" alt="" style="object-fit:cover;">
       <span style="display:flex; flex-direction:column; gap:2px;">
         <span style="font-size:17px; font-weight:500; color:#1a1a1a; line-height:1.2;">Brandon Wan</span>
         <span style="font-size:13px; font-weight:400; color:#a0a0a0; line-height:1.2;">A Product Designer based in YVR</span>
@@ -1067,15 +1068,15 @@
     </span>
     <p class="mobile-nav-section-label">Work</p>
     <span class="mobile-nav-link is-current" onclick="mobileNavigate('foodstash.html')">
-      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/Foodstash/foodstash_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
+      <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/Foodstash/foodstash_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
       Food Stash
     </span>
     <span class="mobile-nav-link" style="cursor:default;">
-      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/MEC/mec_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
+      <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/MEC/mec_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
       <span style="flex:1; display:flex; justify-content:space-between; align-items:center;">MEC <span style="font-weight:400; color:#c0c0c0;">(Coming Soon)</span></span>
     </span>
     <span class="mobile-nav-link" style="cursor:default;">
-      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/Yeezy/yzy_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
+      <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/Yeezy/yzy_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
       <span style="flex:1; display:flex; justify-content:space-between; align-items:center;">Yeezy <span style="font-weight:400; color:#c0c0c0;">(Coming Soon)</span></span>
     </span>
 
@@ -1087,19 +1088,19 @@
 
     <p class="mobile-nav-section-label">Playground</p>
     <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=posters')">
-      <img class="mobile-nav-thumb" src="NAV/Poster.png" alt="">
+      <img class="mobile-nav-thumb" loading="lazy" src="NAV/Poster.png" alt="">
       Posters
     </span>
     <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=ui')">
-      <img class="mobile-nav-thumb" src="NAV/UI Design.png" alt="">
+      <img class="mobile-nav-thumb" loading="lazy" src="NAV/UI Design.png" alt="">
       UI Design
     </span>
     <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=experimental')">
-      <img class="mobile-nav-thumb" src="NAV/Experimental.png" alt="">
+      <img class="mobile-nav-thumb" loading="lazy" src="NAV/Experimental.png" alt="">
       Experimental
     </span>
     <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=social')">
-      <img class="mobile-nav-thumb" src="NAV/Social Media.png" alt="">
+      <img class="mobile-nav-thumb" loading="lazy" src="NAV/Social Media.png" alt="">
       Social Media
     </span>
   </div>
@@ -1371,7 +1372,7 @@
         box.dataset.idx = i;
         if (item.img) {
           const img = document.createElement('img');
-          img.src = item.img;
+          img.loading = 'lazy'; img.src = item.img;
           img.style.cssText = 'width:100%;height:100%;object-fit:contain;display:block;border-radius:inherit;';
           box.appendChild(img);
         }

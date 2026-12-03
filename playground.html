@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <script src="gate.js"></script>
+  <script src="bw-speed.js"></script>
 
   <meta charset="UTF-8" />
   <meta name="theme-color" content="#ffffff">
@@ -794,7 +795,7 @@
   <!-- Mobile nav overlay -->
   <div class="mobile-nav-overlay" id="mobileNavOverlay">
     <span class="mobile-nav-link" onclick="mobileNavigate('/')" style="align-items:center; position:sticky; top:0; background:#fff; z-index:10; margin-left:-28px; margin-right:-28px; padding: 52px 28px 20px;">
-      <img class="mobile-nav-thumb" src="pfp.png" alt="" style="object-fit:cover;">
+      <img class="mobile-nav-thumb" loading="lazy" src="pfp.png" alt="" style="object-fit:cover;">
       <span style="display:flex; flex-direction:column; gap:2px;">
         <span style="font-size:17px; font-weight:500; color:#1a1a1a; line-height:1.2;">Brandon Wan</span>
         <span style="font-size:13px; font-weight:400; color:#a0a0a0; line-height:1.2;">A Product Designer based in YVR</span>
@@ -802,15 +803,15 @@
     </span>
     <p class="mobile-nav-section-label">Work</p>
     <span class="mobile-nav-link" onclick="mobileNavigate('foodstash.html')">
-      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/Foodstash/foodstash_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
+      <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/Foodstash/foodstash_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
       Food Stash
     </span>
     <span class="mobile-nav-link" style="cursor:default;">
-      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/MEC/mec_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
+      <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/MEC/mec_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
       <span style="flex:1; display:flex; justify-content:space-between; align-items:center;">MEC <span style="font-weight:400; color:#c0c0c0;">(Coming Soon)</span></span>
     </span>
     <span class="mobile-nav-link" style="cursor:default;">
-      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/Yeezy/yzy_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
+      <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/Yeezy/yzy_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
       <span style="flex:1; display:flex; justify-content:space-between; align-items:center;">Yeezy <span style="font-weight:400; color:#c0c0c0;">(Coming Soon)</span></span>
     </span>
 
@@ -822,19 +823,19 @@
 
     <p class="mobile-nav-section-label">Playground</p>
     <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=posters')">
-      <img class="mobile-nav-thumb" src="NAV/Poster.png" alt="">
+      <img class="mobile-nav-thumb" loading="lazy" src="NAV/Poster.png" alt="">
       Posters
     </span>
     <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=ui')">
-      <img class="mobile-nav-thumb" src="NAV/UI Design.png" alt="">
+      <img class="mobile-nav-thumb" loading="lazy" src="NAV/UI Design.png" alt="">
       UI Design
     </span>
     <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=experimental')">
-      <img class="mobile-nav-thumb" src="NAV/Experimental.png" alt="">
+      <img class="mobile-nav-thumb" loading="lazy" src="NAV/Experimental.png" alt="">
       Experimental
     </span>
     <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=social')">
-      <img class="mobile-nav-thumb" src="NAV/Social Media.png" alt="">
+      <img class="mobile-nav-thumb" loading="lazy" src="NAV/Social Media.png" alt="">
       Social Media
     </span>
   </div>
@@ -976,6 +977,20 @@
       });
     }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
 
+    // Real sizes of every piece, so each card holds its shape before the media arrives (no jumping, and only what's on screen loads)
+    const DIMS = {"Executive Team.jpg":[1289,818],"FROSH.jpg":[1200,761],"Nourish.jpg":[1200,1486],"Valentine.jpg":[1200,1486],"Boardgame.jpg":[1200,761],"Saddest truth.jpg":[1200,1215],"p 2.jpg":[1200,608],"test 1.jpg":[1200,612],"bonzenfan.jpg":[1200,793],"trying touch design.mov":[1120,728],"packky 1.jpg":[1200,1256],"Chapter 16.jpg":[1200,791],"Frame 319.jpg":[1200,857],"[ ]GRADING_AD2.jpg":[1200,784],"[ ]GRADING_AD1.jpg":[1200,783],"SIGMA.jpg":[1200,935],"xgrey.mp4":[860,1080],"UGLYGOD.mp4":[720,900],"X.mp4":[720,720],"MILEAGE.mp4":[720,900],"CARTISKEPT.mp4":[720,900],"riot.mp4":[720,378],"PERI.jpg":[1200,675],"STEM.mp4":[808,1080],"SPOTIFY.mp4":[1120,1640],"Duotang.mp4":[1120,1482],"JIRACHI3.mp4":[1120,786],"MEC EXPLORATION.jpg":[1200,937],"TRANSLINK.mp4":[1120,1468],"READER.mp4":[1120,1570],"IPOD.mp4":[1120,1426],"AUS.mp4":[1120,1440],"MIRROIR.jpg":[1200,779],"JIRACHI2.jpg":[1200,779],"JIRACHI.jpg":[1200,779],"[ ].jpg":[1200,937],"SPOTIFY.jpg":[1200,937],"POMODORO.jpg":[1200,634],"BLOOM.jpg":[1200,634],"archive.jpg":[1200,832],"ACNE STUDIO.jpg":[1200,937],"Discogs.jpg":[1200,937],"daisuke.jpg":[574,804],"ysts.jpg":[574,804],"loose.jpg":[574,804],"baby_blue2.jpg":[575,805],"baby_blue.jpg":[575,804],"love.jpg":[575,804],"bsoas.jpg":[574,804],"lotp.jpg":[574,804],"06_rooney.jpg":[574,804],"wolf_in_sheep_skin.jpg":[574,803],"bible.jpg":[574,804],"jennifers_body.jpg":[574,803],"nclb.jpg":[574,804],"horses.jpg":[574,803],"a_girl_is_a_gun.jpg":[573,803],"yullia.jpg":[574,804],"beabadoobee.jpg":[574,804],"lust.jpg":[1236,883],"lust2.jpg":[1236,883],"like_him.jpg":[575,804],"tonight.jpg":[575,804],"opm_babi2.jpg":[1236,883],"opmbabi.jpg":[1235,883],"owto_iwtn.jpg":[574,803],"dbd.jpg":[574,804],"crush.jpg":[574,803],"man_in_the_garden.jpg":[574,804],"ye.jpg":[574,803]};
+    // Videos: a light web copy (same look, sized for the grid) that only loads and plays while on screen
+    function webSrc(folder, name, ext) { return `${folder}/${encodeURIComponent(name.replace(/\.[^.]+$/, '') + '-web.' + ext)}`; }
+    const videoWatch = new IntersectionObserver((entries) => {
+      entries.forEach(({ target: v, isIntersecting }) => {
+        if (isIntersecting) {
+          if (!v.src) { v.poster = v.dataset.poster; v.src = v.dataset.src; v.preload = 'auto'; }
+          const p = v.play(); if (p && p.catch) p.catch(() => {});
+        } else if (!v.paused) v.pause();
+      });
+    }, { rootMargin: '400px 0px' });
+    function watchVideos(root) { (root || document).querySelectorAll('video[data-src]').forEach(v => videoWatch.observe(v)); }
+
     function createCard(p) {
       const card = document.createElement('div');
       card.className = 'card';
@@ -983,9 +998,11 @@
       const folder = p.tags.includes('ui') ? 'UI IMGS' : p.tags.includes('experimental') ? 'Experimental' : p.tags.includes('social') ? 'Social Media' : 'Posters';
       const src = `${folder}/${encodeURIComponent(p.img)}`;
       const isVideo = p.img.match(/\.(mp4|webm|mov)$/i);
+      const d = DIMS[p.img];
+      const size = d ? ` width="${d[0]}" height="${d[1]}" style="aspect-ratio:${d[0]}/${d[1]}"` : '';
       const media = isVideo
-        ? `<video class="card-image" src="${src}" autoplay loop muted playsinline></video>`
-        : `<img class="card-image" src="${src}" alt="${p.title}" loading="lazy" />`;
+        ? `<video class="card-image" data-src="${webSrc(folder, p.img, 'mp4')}" data-poster="${webSrc(folder, p.img, 'jpg')}"${size} loop muted playsinline preload="none"></video>`
+        : `<img class="card-image" src="${src}" alt="${p.title}"${size} loading="lazy" decoding="async" />`;
       card.innerHTML = `
         <div class="card-meta-top">
           <span class="card-title">${p.title}</span>
@@ -1056,8 +1073,10 @@
         currentFilter === 'all' || p.tags.includes(currentFilter)
       );
       currentVisible = getSorted(filtered);
+      videoWatch.disconnect();
       currentCards   = currentVisible.map(p => createCard(p));
       distributeCards(currentCards, cols);
+      watchVideos(wrap);
       currentCards.forEach(card => observer.observe(card));
 
       // Re-balance whenever any card changes height (image/video loaded)
@@ -1191,7 +1210,7 @@
         box.dataset.idx = i;
         if (item.img) {
           const img = document.createElement('img');
-          img.src = item.img;
+          img.loading = 'lazy'; img.src = item.img;
           img.style.cssText = 'width:100%;height:100%;object-fit:contain;display:block;border-radius:inherit;';
           box.appendChild(img);
         }

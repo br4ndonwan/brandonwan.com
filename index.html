@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <script src="gate.js"></script>
+  <script src="bw-speed.js"></script>
 
   <meta charset="UTF-8" />
   <meta name="theme-color" content="#ffffff" id="themeColor">
@@ -916,7 +917,7 @@
   <!-- Mobile nav overlay -->
   <div class="mobile-nav-overlay" id="mobileNavOverlay">
     <span class="mobile-nav-link is-current" onclick="mobileNavigate('/')" style="align-items:center; position:sticky; top:0; background:#fff; z-index:10; margin-left:-28px; margin-right:-28px; padding: 52px 28px 20px;">
-      <img class="mobile-nav-thumb" src="pfp.png" alt="" style="object-fit:cover;">
+      <img class="mobile-nav-thumb" loading="lazy" src="pfp.png" alt="" style="object-fit:cover;">
       <span style="display:flex; flex-direction:column; gap:2px;">
         <span style="font-size:17px; font-weight:500; color:#1a1a1a; line-height:1.2;">Brandon Wan</span>
         <span style="font-size:13px; font-weight:400; color:#a0a0a0; line-height:1.2;">A Product Designer based in YVR</span>
@@ -924,23 +925,23 @@
     </span>
     <p class="mobile-nav-section-label">Work</p>
     <span class="mobile-nav-link" onclick="mobileNavigate('foodstash.html')">
-      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/Foodstash/foodstash_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
+      <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/Foodstash/foodstash_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
       Food Stash
     </span>
     <span class="mobile-nav-link" onclick="mobileNavigate('mec.html')">
-      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/MEC/mec_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
+      <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/MEC/mec_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
       MEC
     </span>
     <span class="mobile-nav-link" onclick="mobileNavigate('refinery.html')">
-      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/Refinery/cover.jpg" alt="" style="object-fit:cover; background:#000;">
+      <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/Refinery/cover.jpg" alt="" style="object-fit:cover; background:#000;">
       Refinery
     </span>
     <span class="mobile-nav-link" onclick="mobileNavigate('tcs.html')">
-      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/TCS/tcs-cover.jpg" alt="" style="object-fit:cover; background:#191919;">
+      <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/TCS/tcs-cover.jpg" alt="" style="object-fit:cover; background:#191919;">
       The Creative Solution
     </span>
     <span class="mobile-nav-link" style="cursor:default;">
-      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/Yeezy/yzy_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
+      <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/Yeezy/yzy_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
       <span style="flex:1; display:flex; justify-content:space-between; align-items:center;">Yeezy <span style="font-weight:400; color:#c0c0c0;">(Coming Soon)</span></span>
     </span>
 
@@ -952,19 +953,19 @@
 
     <p class="mobile-nav-section-label">Playground</p>
     <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=posters')">
-      <img class="mobile-nav-thumb" src="NAV/Poster.png" alt="">
+      <img class="mobile-nav-thumb" loading="lazy" src="NAV/Poster.png" alt="">
       Posters
     </span>
     <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=ui')">
-      <img class="mobile-nav-thumb" src="NAV/UI Design.png" alt="">
+      <img class="mobile-nav-thumb" loading="lazy" src="NAV/UI Design.png" alt="">
       UI Design
     </span>
     <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=experimental')">
-      <img class="mobile-nav-thumb" src="NAV/Experimental.png" alt="">
+      <img class="mobile-nav-thumb" loading="lazy" src="NAV/Experimental.png" alt="">
       Experimental
     </span>
     <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=social')">
-      <img class="mobile-nav-thumb" src="NAV/Social Media.png" alt="">
+      <img class="mobile-nav-thumb" loading="lazy" src="NAV/Social Media.png" alt="">
       Social Media
     </span>
   </div>
@@ -1133,7 +1134,7 @@
         box.dataset.idx = i;
         if (item.img) {
           const img = document.createElement('img');
-          img.src = item.img;
+          img.loading = 'lazy'; img.src = item.img;
           img.style.cssText = 'width:100%;height:100%;object-fit:contain;display:block;border-radius:inherit;';
           box.appendChild(img);
         }
@@ -1279,7 +1280,7 @@
     <div id="showreelBackdrop"></div>
     <button id="showreelClose">Close</button>
     <div id="showreelInner">
-      <video id="showreelVideo" src="SHOWREEL.mp4" preload="metadata" playsinline muted loop></video>
+      <video id="showreelVideo" src="SHOWREEL.mp4" preload="none" playsinline muted loop></video>
       <button id="showreelMute" title="Toggle mute">
         <!-- Muted icon (shown when muted) -->
         <svg id="iconMuted" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
