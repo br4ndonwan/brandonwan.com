@@ -2,678 +2,183 @@
 <html lang="en">
 <head>
   <script src="gate.js"></script>
-
   <meta charset="UTF-8"/>
-  <meta name="theme-color" content="#ffffff">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <meta name="apple-mobile-web-app-capable" content="yes"/>
-  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
-  <title>Brandon Wan</title>
+  <title>About · Brandon Wan</title>
   <link rel="icon" type="image/png" href="pfp.png">
   <style>
-    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-    #page-overlay {
-      position: fixed; inset: 0;
-      background: #ffffff;
-      z-index: 9990; opacity: 1;
-      pointer-events: none; transition: opacity 0.09s ease;
+    @font-face { font-family:'Geist'; src:url('FONT/Geist-Regular.woff2') format('woff2'); font-weight:400; }
+    @font-face { font-family:'Geist'; src:url('FONT/Geist-Medium.woff2') format('woff2'); font-weight:500; }
+    *{ box-sizing:border-box; margin:0; padding:0; }
+    body{ background:#fefefe; min-height:100vh; display:flex; flex-direction:column; -webkit-font-smoothing:antialiased; }
+    a{ color:inherit; }
+    button{ appearance:none; border:0; background:none; font:inherit; letter-spacing:inherit; color:inherit; cursor:pointer; text-align:left; }
+
+    /* Same grid as the case studies: 12 columns, 24px gutters, one 14px size.
+       Pictures live in columns 3-5, text starts at column 7 (Figma "About — new (Dec 2)"). */
+    .echo{
+      --ink:rgba(42,38,34,.88); --faint:rgba(42,38,34,.36); --ease:cubic-bezier(.22,1,.36,1);
+      --pad:clamp(20px,3.333vw,48px);
+      flex:1; display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; align-content:start;
+      padding:298px var(--pad) 200px; color:var(--ink);
+      font-family:'Geist',-apple-system,sans-serif; font-size:14px; line-height:1.4; letter-spacing:.02em;
     }
+    .row{ grid-column:1 / -1; display:grid; grid-template-columns:subgrid; align-items:start; }
+    .row + .row{ margin-top:220px; }
+    .echo p{ margin:0; }
 
-    @font-face { font-family:'Geist'; src:url('fonts/Geist-Regular.woff2') format('woff2'); font-weight:400; }
-    @font-face { font-family:'Geist'; src:url('fonts/Geist-Medium.woff2')  format('woff2'); font-weight:500; }
-    @font-face { font-family:'Geist'; src:url('fonts/Geist-SemiBold.woff2') format('woff2'); font-weight:600; }
-    @font-face {
-      font-family: 'Homemade Apple';
-      src: url('FONT/HomemadeApple-Regular.ttf') format('truetype');
-      font-weight: 400; font-style: normal;
+    .pic{ grid-column:3 / span 3; }
+    .txt{ grid-column:7 / span 4; max-width:400px; padding-top:8px; }
+    .echo .txt > * + *{ margin-top:14px; }
+    .txt ul{ list-style:none; margin-top:0 !important; }
+    .txt li{ position:relative; padding-left:19px; }
+    .txt li::before{ content:'•'; position:absolute; left:7px; }
+    .txt a{ text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:2px; transition:color .2s var(--ease); }
+    .txt a:hover{ color:#000; }
+
+    /* two photos side by side, filling columns 3-5 edge to edge */
+    .photos{ display:grid; grid-template-columns:129fr 115fr; gap:14px; align-items:start; }
+    .photos img{ display:block; width:100%; height:auto; background:#f2f2f2; }
+
+    /* the MPC: its body (not the iframe) is sized to the exact same edges as the photos.
+       Measured from the 3D scene: at an 800x600 viewport the machine sits in x 137-663, y 128-489. */
+    .mpc{ position:relative; width:100%; aspect-ratio:526/361; }
+    .mpc iframe{ position:absolute; border:0; background:transparent;
+      left:-26.046%; top:-35.457%; width:152.091%; height:166.205%; }
+
+    /* row 2 text: the flip list and recommendations */
+    .txt2{ padding-top:0; }
+    .echo .txt2 > * + *{ margin-top:31px; }
+    .songs li{ padding:0; } .songs li::before{ content:none; }
+    .songs li + li{ margin-top:2px; }
+    .songs button{ color:var(--faint); transition:color .2s var(--ease); display:inline-flex; align-items:center; gap:8px; }
+    .songs button:hover, .songs button.on{ color:var(--ink); }
+    .songs .eq{ display:inline-flex; gap:2px; align-items:flex-end; height:10px; width:12px; opacity:0; transition:opacity .2s; }
+    .songs button.on .eq{ opacity:1; }
+    .eq i{ display:block; width:2px; height:3px; background:currentColor; border-radius:1px; }
+    .playing .eq i{ animation:eq .9s var(--ease) infinite alternate; }
+    .playing .eq i:nth-child(2){ animation-delay:-.3s; } .playing .eq i:nth-child(3){ animation-delay:-.6s; }
+    @keyframes eq{ from{ height:2px } to{ height:10px } }
+    .note{ color:var(--faint); }
+
+    .rec-toggle{ text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:2px; transition:color .2s var(--ease); }
+    .rec-toggle:hover{ color:#000; }
+    .rec{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .45s var(--ease); margin-top:0 !important; }
+    .rec.open{ grid-template-rows:1fr; }
+    .rec > div{ overflow:hidden; }
+    .rec form{ display:flex; gap:8px; align-items:center; padding-top:12px; }
+    .rec input{ flex:1; min-width:0; appearance:none; border:0; border-bottom:1px solid rgba(42,38,34,.14); background:none; padding:6px 0; border-radius:0;
+      font:inherit; letter-spacing:inherit; color:var(--ink); outline:none; transition:border-color .2s var(--ease); }
+    .rec input::placeholder{ color:var(--faint); }
+    .rec input:focus{ border-color:rgba(42,38,34,.5); }
+    .rec .send{ height:30px; padding:0 12px; border-radius:10px; background:#f2f2f2; transition:background .2s var(--ease); }
+    .rec .send:hover{ background:#eaeaea; }
+    .sent{ color:var(--faint); padding-top:10px; opacity:0; transition:opacity .4s var(--ease); }
+    .sent.in{ opacity:1; }
+
+    .reveal{ opacity:0; transform:translateY(6px); filter:blur(2px); transition:opacity .7s var(--ease), transform .7s var(--ease), filter .7s var(--ease); }
+    .reveal.in{ opacity:1; transform:none; filter:none; }
+
+    @media (max-width:1100px){
+      .pic{ grid-column:2 / span 4; } .txt{ grid-column:7 / span 5; }
     }
-
-    body {
-      font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
-      background: #FFFFFF;
+    @media (max-width:760px){
+      .echo{ grid-template-columns:minmax(0,1fr); padding:104px 20px 140px; font-size:15px; }
+      .row{ grid-template-columns:minmax(0,1fr); }
+      .pic, .txt{ grid-column:1; }
+      .pic{ width:min(100%,340px); }
+      .txt{ padding-top:32px; }
+      .row + .row{ margin-top:120px; }
     }
-    #landing {
-      min-height: 100vh;
-      display: flex; align-items: center; justify-content: center;
-      padding: 60px 24px 100px;
-    }
-
-    .landing-inner {
-      width: 100%;
-      max-width: 380px;
-      display: flex; flex-direction: column; gap: 0;
-    }
-
-    .landing-photo {
-      width: 100%;
-      aspect-ratio: 295 / 287;
-      overflow: hidden;
-      border-radius: 4px;
-      background: #ddd;
-      margin-bottom: 17px;
-    }
-    .landing-photo img {
-      width: 100%; height: 100%;
-      object-fit: cover; object-position: center top;
-      display: block;
-    }
-
-    .landing-sig {
-      font-family: 'Homemade Apple', cursive;
-      font-size: 24px;
-      color: blue;
-      letter-spacing: -0.02em;
-      line-height: 1.3;
-      margin-bottom: 18px;
-    }
-
-    .landing-body {
-      display: flex; flex-direction: column; gap: 18px;
-      font-size: 14px; font-weight: 500;
-      letter-spacing: -0.02em; color: #000;
-      line-height: 1.5;
-    }
-
-    .landing-link {
-      color: blue; text-decoration: underline;
-      cursor: pointer;
-      font-size: 14px; font-weight: 500;
-    }
-    .landing-link:hover { opacity: 0.7; }
-
-    /* ══════════════════════════════
-       FLOATING NAV
-    ══════════════════════════════ */
-    .nav-wrapper {
-      position: fixed; bottom: 32px; left: 50%;
-      transform: translateX(-50%); z-index: 1000; width: fit-content;
-    }
-    .nav-card {
-      background: #fff; border-radius: 6px;
-      box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 20px rgba(0,0,0,.10), 0 0 0 .5px rgba(0,0,0,.05);
-      overflow: hidden; width: fit-content;
-    }
-    .nav-dropdown { height: 0; overflow: hidden; }
-    .nav-dropdown-inner { width: 254px; margin: 0 auto; padding: 18px 0 28px; position: relative; }
-    .dropdown-list { display: flex; flex-direction: column; gap: 4px; width: 84px; }
-    .dropdown-item {
-      font-size: 14px; font-weight: 400; color: rgba(78,78,78,.72);
-      cursor: pointer; padding: 2px 0; white-space: nowrap;
-      transform: translateX(0); user-select: none;
-      transition: transform .4s cubic-bezier(.34,1.6,.64,1), opacity .2s ease, color .15s ease;
-    }
-    .dropdown-item.item-hovered { transform: translateX(3px); color: rgba(78,78,78,1); opacity: 1 !important; }
-    .dropdown-list.has-hover .dropdown-item:not(.item-hovered) { opacity: .35; }
-    .preview-container {
-      position: absolute; left: 182px; top: 18px;
-      width: 64px; height: 64px; border-radius: 5px; overflow: hidden;
-    }
-    .preview-box {
-      position: absolute; width: 64px; height: 64px; left: 0; top: 0;
-      opacity: 0; transform: scale(1.06) translateY(4px);
-      transition: opacity .28s cubic-bezier(.4,0,.2,1), transform .42s cubic-bezier(.34,1.2,.64,1);
-      will-change: opacity, transform;
-    }
-    .preview-box.is-active  { opacity: 1; transform: scale(1) translateY(0); }
-    .preview-box.is-leaving { opacity: 0; transform: scale(.97) translateY(-2px); transition: opacity .18s cubic-bezier(.4,0,1,1), transform .22s cubic-bezier(.4,0,1,1); }
-    .nav-bar { display: flex; align-items: center; padding: 2px 6px; gap: 4px; }
-    .nav-item {
-      padding: 10px 16px; font-size: 14px; font-weight: 400; color: #4e4e4e;
-      cursor: pointer; display: flex; align-items: center; gap: 2px;
-      white-space: nowrap; user-select: none;
-      transition: background .2s ease; -webkit-tap-highlight-color: transparent;
-    }
-    #btn-work { border-radius: 24px; } #btn-about { border-radius: 30px; } #btn-playground { border-radius: 36px; }
-    .nav-item.is-active { background: #e9e9e9; }
-    .chevron { width: 10px; height: 10px; flex-shrink: 0; opacity: .6; transition: transform .35s cubic-bezier(.34,1.4,.64,1); }
-    .nav-item.is-active .chevron { transform: rotate(180deg); }
-
-    /* ══════════════════════════════
-       MOBILE RESPONSIVE
-    ══════════════════════════════ */
-    @media (max-width: 768px) {
-
-      #landing {
-        align-items: flex-start;
-        justify-content: flex-start;
-        padding: 48px 24px 120px;
-      }
-
-      .landing-inner {
-        width: 100%;
-        max-width: 100%;
-      }
-
-      .landing-sig { font-size: 20px; }
-
-      .landing-body { font-size: 14px; }
-
-    }
-
-    /* ══════════════════════════════
-       MOBILE NAV OVERLAY
-    ══════════════════════════════ */
-    .mobile-nav-pill { display: none; }
-    .mobile-nav-overlay { display: none; }
-    .mobile-nav-close { display: none; }
-
-    @media (max-width: 768px) {
-      .nav-wrapper { display: none; }
-
-      .mobile-nav-pill {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        position: fixed;
-        bottom: 28px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 1001;
-        background: #fff;
-        border-radius: 10px;
-        padding: 12px 28px;
-        font-size: 14px;
-        color: #4e4e4e;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 4px 20px rgba(0,0,0,0.10), 0 0 0 0.5px rgba(0,0,0,0.05);
-        cursor: pointer;
-        user-select: none;
-        -webkit-tap-highlight-color: transparent;
-        white-space: nowrap;
-      }
-
-      @keyframes navItemIn {
-        from { opacity: 0; transform: translateY(22px); }
-        to   { opacity: 1; transform: translateY(0); }
-      }
-
-      .mobile-nav-overlay {
-        display: flex;
-        flex-direction: column;
-        position: fixed;
-        inset: 0;
-        background: #fff;
-        z-index: 2000;
-        padding: 0 28px 120px;
-        overflow-y: auto;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.18s ease;
-      }
-      .mobile-nav-overlay.is-open {
-        opacity: 1;
-        pointer-events: all;
-      }
-      /* Stagger children bottom-up when overlay opens */
-      .mobile-nav-overlay.is-open > * {
-        animation: navItemIn 0.45s cubic-bezier(0.25, 1, 0.4, 1) both;
-      }
-      .mobile-nav-overlay.is-open > *:nth-last-child(1)  { animation-delay: 0ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(2)  { animation-delay: 45ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(3)  { animation-delay: 85ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(4)  { animation-delay: 120ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(5)  { animation-delay: 150ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(6)  { animation-delay: 178ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(7)  { animation-delay: 203ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(8)  { animation-delay: 225ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(9)  { animation-delay: 244ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(10) { animation-delay: 260ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(11) { animation-delay: 274ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(12) { animation-delay: 286ms; }
-
-      .mobile-nav-section-label {
-        font-size: 11px;
-        color: #a4a7ae;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        margin: 32px 0 8px;
-      }
-      .mobile-nav-section-label:first-child { margin-top: 0; }
-
-      .mobile-nav-link {
-        font-size: 17px;
-        font-weight: 500;
-        color: #1a1a1a;
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 10px 0;
-        border-bottom: 1px solid #f0f0f0;
-        cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
-        text-decoration: none;
-        letter-spacing: -0.01em;
-      }
-      .mobile-nav-link.is-current { color: #b0b0b0; }
-
-      .mobile-nav-sub {
-        font-size: 17px;
-        font-weight: 400;
-        color: #1a1a1a;
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 10px 0;
-        border-bottom: 1px solid #f0f0f0;
-        cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
-        letter-spacing: -0.01em;
-      }
-      .mobile-nav-sub:last-child { border-bottom: none; }
-      .mobile-nav-sub.is-current { color: #b0b0b0; }
-
-      .mobile-nav-thumb {
-        width: 52px;
-        height: 52px;
-        border-radius: 10px;
-        object-fit: cover;
-        flex-shrink: 0;
-        background: #f0f0f0;
-
-      }
-
-      .mobile-nav-close {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        position: fixed;
-        bottom: 28px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 2001;
-        background: #fff;
-        border-radius: 10px;
-        padding: 12px 28px;
-        font-size: 14px;
-        color: #4e4e4e;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 4px 20px rgba(0,0,0,0.10), 0 0 0 0.5px rgba(0,0,0,0.05);
-        cursor: pointer;
-        user-select: none;
-        white-space: nowrap;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.2s ease;
-      }
-      .mobile-nav-close.is-open {
-        opacity: 1;
-        pointer-events: all;
-      }
-
-      /* Bottom fade */
-      body::after {
-        content: "";
-        position: fixed;
-        bottom: 0; left: 0; right: 0;
-        height: 60px;
-        background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.6));
-        pointer-events: none;
-        z-index: 999;
-      }
-    }
-
-    /* ── Footer ── */
-    .site-footer {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      padding: 28px 16px 28px;
-      margin-top: 80px;
-      border-top: 1px solid #ebebeb;
-    }
-    .footer-right-group {
-      display: flex;
-      gap: 48px;
-      align-items: flex-start;
-    }
-    .footer-col {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    .footer-col--social { gap: 4px; }
-    .footer-col--resume { align-items: flex-end; }
-    .footer-label {
-      font-size: 13px;
-      font-weight: 400;
-      color: #1a1a1a;
-      margin-bottom: 2px;
-    }
-    .footer-muted {
-      font-size: 13px;
-      font-weight: 400;
-      color: #a0a0a0;
-    }
-    .footer-email-wrap {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .footer-copy-btn {
-      background: none;
-      border: none;
-      padding: 0;
-      cursor: pointer;
-      color: #c0c0c0;
-      display: flex;
-      align-items: center;
-      transition: color 0.15s ease;
-    }
-    .footer-copy-btn:hover { color: #000; }
-    .footer-link {
-      font-size: 13px;
-      font-weight: 400;
-      color: #a0a0a0;
-      text-decoration: none;
-      transition: color 0.15s ease;
-    }
-    .footer-link:hover { color: #000; }
-    @media (max-width: 640px) {
-      .site-footer { flex-wrap: wrap; gap: 28px; }
-      .footer-col--resume { align-items: flex-start; }
-    }
-
-    /* ── Page entrance ── */
-    @keyframes pageFade { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes contentRise { from { transform: translateY(24px); } to { transform: translateY(0); } }
-    body { animation: pageFade 2.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
-  
-    /* Room for the top nav */
-    #landing { padding-top: 112px; }
-    @media (max-width: 768px) { #landing { padding-top: 92px; } }
   </style>
 </head>
 <body>
+  <main class="echo">
+    <section class="row">
+      <div class="pic photos reveal">
+        <img src="ABOUT/about-stage.jpg" width="516" height="774" alt="Brandon speaking on stage">
+        <img src="ABOUT/about-phone.jpg" width="460" height="616" alt="Brandon's phone with wired earphones and a DAC">
+      </div>
+      <div class="txt">
+        <p class="reveal">I'm Brandon, an Interactive Arts and Technology student at Simon Fraser University.</p>
+        <p class="reveal">My dream is for people to experience my work the way they experience music. The warm hug of a Sinatra Christmas song on a frosty winter night. The almost arrogant confidence of a Yeezus-era Kanye track, the kind that makes you feel like you can do anything.</p>
+        <div class="reveal">
+          <p>Outside of design I'm:</p>
+          <ul>
+            <li>Getting rolled in 500 Elo chess</li>
+            <li>Eating a fish fillet</li>
+            <li>Watching the Canucks tank for Dupont</li>
+          </ul>
+        </div>
+        <p class="reveal">Want to work together or just say hi?<br>Find me on <a href="https://linkedin.com/in/brandontywan" target="_blank" rel="noopener">LinkedIn</a>, <a href="https://x.com/br4ndonwan" target="_blank" rel="noopener">Twitter</a>, or by <a href="mailto:hello@brandonwan.ca">email</a>.</p>
+      </div>
+    </section>
 
-<div id="page-overlay"></div>
-
-<div id="landing">
-  <div class="landing-inner">
-    <div class="landing-photo">
-      <img src="ABOUT/ME.png" alt="Brandon Wan">
-    </div>
-    <div class="landing-sig">Brandon W</div>
-    <div class="landing-body">
-      <p>I'm a 4th year Interactive Arts and Technology student at Simon Fraser University.</p>
-      <p>Good design isn't just how something works, it's how it feels. I specialize in making technical products clear, fast, and intentional.</p>
-      <div>
-        <p>Outside of design I'm:</p>
-        <ul style="margin-top:4px; padding-left:18px; display:flex; flex-direction:column; gap:2px;">
-          <li>Exploring AI tools that can fit into my rotation</li>
-          <li>Watching the Canucks tank for McKenna</li>
-          <li>Listening to Ye, Nine Vicious, and Jim Legxacy</li>
-          <li>Chasing the best bowl of Pho in Vancouver</li>
+    <section class="row">
+      <div class="pic reveal">
+        <div class="mpc"><iframe src="pad-embed.html" title="A 3D sampler you can turn and tap" allowtransparency="true"></iframe></div>
+      </div>
+      <div class="txt txt2">
+        <p class="reveal">Everybody has a little gimmick on their portfolio, right?<br>Give this MPC a try and pick a sample to flip.</p>
+        <ul class="songs reveal">
+          <li><button type="button" data-song="runaway">Runaway<span class="eq"><i></i><i></i><i></i></span></button></li>
+          <li><button type="button" data-song="preacher" class="on">Preacher Man<span class="eq"><i></i><i></i><i></i></span></button></li>
         </ul>
+        <div class="reveal">
+          <button type="button" class="rec-toggle" aria-expanded="false">Leave any recommendations</button>
+          <div class="rec"><div>
+            <form autocomplete="off">
+              <input name="song" placeholder="Song and artist" required maxlength="120" aria-label="Song and artist">
+              <button class="send" type="submit">Send</button>
+            </form>
+            <p class="sent" hidden>Thank you, it's on the list.</p>
+          </div></div>
+        </div>
       </div>
-      <div>
-        <p>Want to work together or just say hi?</p>
-        <p>Find me on <a class="landing-link" href="https://linkedin.com/in/brandontywan" target="_blank">LinkedIn</a>, <a class="landing-link" href="https://x.com/br4ndonwan" target="_blank">Twitter</a>, or shoot me an <a class="landing-link" href="mailto:hello@brandonwan.ca">email</a></p>
-      </div>
-      <p>I'd love to connect.</p>
-    </div>
-  </div>
+    </section>
+  </main>
+  <footer id="bw-footer"></footer>
 
-  <!-- temp link -->
-  <div style="position:fixed; bottom:80px; right:24px; z-index:5000;">
-    <a href="devices.html" style="font-size:12px; color:#a0a0a0; text-decoration:none; background:#fff; border:1px solid #e8e8e8; border-radius:6px; padding:6px 10px;">Devices →</a>
-  </div>
+  <script>
+    const els=[...document.querySelectorAll('.reveal')];
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
+    els.forEach((el,i)=>{el.style.transitionDelay=Math.min(i,4)*80+'ms';io.observe(el)});
 
-</div>
+    const frame=document.querySelector('.mpc iframe');
+    const mixer=()=>frame.contentWindow&&frame.contentWindow.mixer;
 
-<!-- ══ Floating Nav ══ -->
-<div class="nav-wrapper">
-  <div class="nav-card" id="navCard">
-    <div class="nav-dropdown" id="navDropdown">
-      <div class="nav-dropdown-inner">
-        <div class="dropdown-list"     id="dropdownList"></div>
-        <div class="preview-container" id="previewContainer"></div>
-      </div>
-    </div>
-    <div class="nav-bar">
-      <div class="nav-item" id="btn-work">Work
-        <svg class="chevron" viewBox="0 0 10 10" fill="none"><path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </div>
-      <div class="nav-item" id="btn-about">About</div>
-      <div class="nav-item" id="btn-playground">Playground
-        <svg class="chevron" viewBox="0 0 10 10" fill="none"><path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </div>
-    </div>
-  </div>
-</div>
+    /* the samples: Preacher Man uses its hand-picked chops, any other song is chopped automatically */
+    const SONGS={
+      preacher:{ name:'Preacher Man' },
+      runaway:{ name:'Runaway', url:'ABOUT/samples/runaway.mp3' },
+    };
+    const btns=[...document.querySelectorAll('.songs button')];
+    btns.forEach(b=>b.addEventListener('click',async()=>{
+      if(b.classList.contains('on')||!mixer())return;
+      const s=SONGS[b.dataset.song];
+      btns.forEach(x=>x.classList.toggle('on',x===b));
+      try{ s.url ? await mixer().loadFromUrl(s.url,s.name) : await mixer().backToDefault(); }
+      catch(e){ mixer().drawLCD(s.name.toUpperCase(),'Sample not added yet',''); }
+    }));
+    // the little bars move while a pad is sounding
+    setInterval(()=>{const m=mixer();const on=!!(m&&Object.keys(m.voices).length);document.querySelector('.songs').classList.toggle('playing',on)},120);
 
-  <!-- Mobile nav pill -->
-  <div class="mobile-nav-pill" id="mobileNavPill">
-    About
-    <svg width="14" height="10" viewBox="0 0 14 10" fill="none">
-      <path d="M1 1h12M1 5h12M1 9h12" stroke="#4e4e4e" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>
-  </div>
-
-  <!-- Mobile nav overlay -->
-  <div class="mobile-nav-overlay" id="mobileNavOverlay">
-    <span class="mobile-nav-link" onclick="mobileNavigate('index.html')" style="align-items:center; position:sticky; top:0; background:#fff; z-index:10; margin-left:-28px; margin-right:-28px; padding: 52px 28px 20px;">
-      <img class="mobile-nav-thumb" src="pfp.png" alt="" style="object-fit:cover;">
-      <span style="display:flex; flex-direction:column; gap:2px;">
-        <span style="font-size:17px; font-weight:500; color:#1a1a1a; line-height:1.2;">Brandon Wan</span>
-        <span style="font-size:13px; font-weight:400; color:#a0a0a0; line-height:1.2;">A Product Designer based in YVR</span>
-      </span>
-    </span>
-    <p class="mobile-nav-section-label">Work</p>
-    <span class="mobile-nav-link" onclick="mobileNavigate('foodstash.html')">
-      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/Foodstash/foodstash_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
-      Food Stash
-    </span>
-    <span class="mobile-nav-link" style="cursor:default;">
-      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/MEC/mec_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
-      <span style="flex:1; display:flex; justify-content:space-between; align-items:center;">MEC <span style="font-weight:400; color:#c0c0c0;">(Coming Soon)</span></span>
-    </span>
-    <span class="mobile-nav-link" style="cursor:default;">
-      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/Yeezy/yzy_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
-      <span style="flex:1; display:flex; justify-content:space-between; align-items:center;">Yeezy <span style="font-weight:400; color:#c0c0c0;">(Coming Soon)</span></span>
-    </span>
-
-    <p class="mobile-nav-section-label">About</p>
-    <span class="mobile-nav-link is-current" onclick="mobileNavigate('about.html')">
-      <div class="mobile-nav-thumb" style="background:#0000FF; flex-shrink:0;"></div>
-      About
-    </span>
-
-    <p class="mobile-nav-section-label">Playground</p>
-    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=posters')">
-      <img class="mobile-nav-thumb" src="NAV/Poster.png" alt="">
-      Posters
-    </span>
-    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=ui')">
-      <img class="mobile-nav-thumb" src="NAV/UI Design.png" alt="">
-      UI Design
-    </span>
-    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=experimental')">
-      <img class="mobile-nav-thumb" src="NAV/Experimental.png" alt="">
-      Experimental
-    </span>
-    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=social')">
-      <img class="mobile-nav-thumb" src="NAV/Social Media.png" alt="">
-      Social Media
-    </span>
-  </div>
-
-  <!-- Mobile close pill -->
-  <div class="mobile-nav-close" id="mobileNavClose">
-    About
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-      <path d="M1 1l10 10M11 1L1 11" stroke="#4e4e4e" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>
-  </div>
-
-<script>
-  // Footer local time
-  function updateFooterTime() {
-    const el = document.getElementById('footerTime');
-    if (!el) return;
-    const now = new Date();
-    const h = String(now.getHours()).padStart(2, '0');
-    const m = String(now.getMinutes()).padStart(2, '0');
-    const s = String(now.getSeconds()).padStart(2, '0');
-    const offset = -now.getTimezoneOffset() / 60;
-    const tz = 'PST';
-    el.textContent = `${h}:${m}:${s} ${tz}`;
-  }
-  updateFooterTime();
-  setInterval(updateFooterTime, 1000);
-
-  function copyEmail(btn) {
-    navigator.clipboard.writeText('hello@brandonwan.ca').then(() => {
-      btn.classList.add('copied');
-      const original = btn.innerHTML;
-      btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 13 13" fill="none"><polyline points="2,7 5,10 11,3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      setTimeout(() => { btn.innerHTML = original; btn.classList.remove('copied'); }, 1800);
-    });
-  }
-
-  // ── Page fade ──
-  const overlay = document.getElementById('page-overlay');
-  overlay.style.transition = 'opacity 1.5s ease';
-  requestAnimationFrame(() => requestAnimationFrame(() => { overlay.style.opacity = '0'; }));
-
-  function navigateTo(url) {
-    overlay.style.transition = 'opacity 0.09s ease';
-    overlay.style.pointerEvents = 'all';
-    overlay.style.opacity = '1';
-    setTimeout(() => { window.location.href = url; }, 90);
-  }
-
-
-  // ══ Floating Nav ══
-  const MENUS = {
-    work: [
-      { label: 'Food Stash', url: 'foodstash.html', img: 'VIDEO%20ASSETS/Foodstash/foodstash_logo.png' },
-      { label: 'MEC', comingSoon: true, img: 'VIDEO%20ASSETS/MEC/mec_logo.png' },
-      { label: 'Yeezy', comingSoon: true, img: 'VIDEO%20ASSETS/Yeezy/yzy_logo.png' },
-    ],
-    playground: [
-      { label: 'Posters',      url: 'playground.html?filter=posters',     img: 'NAV/Poster.png'       },
-      { label: 'UI Design',    url: 'playground.html?filter=ui',           img: 'NAV/UI Design.png'    },
-      { label: 'Experimental', url: 'playground.html?filter=experimental', img: 'NAV/Experimental.png' },
-      { label: 'Social Media', url: 'playground.html?filter=social',       img: 'NAV/Social Media.png' },
-    ],
-  };
-
-  let openKey = null, activeBox = null, closeTimer = null;
-  const dropdown = document.getElementById('navDropdown');
-  const list     = document.getElementById('dropdownList');
-  const previews = document.getElementById('previewContainer');
-  const navCard  = document.getElementById('navCard');
-
-  function build(key) {
-    list.innerHTML = ''; previews.innerHTML = ''; activeBox = null;
-    MENUS[key].forEach((item, i) => {
-      const el = document.createElement('div');
-      el.className = 'dropdown-item';
-      el.innerHTML = item.comingSoon
-        ? `${item.label} <span style="font-weight:400; color:#c0c0c0;">(Coming Soon)</span>`
-        : item.label;
-      el.dataset.idx = i;
-      el.addEventListener('mouseenter', () => {
-        list.classList.add('has-hover');
-        list.querySelectorAll('.dropdown-item').forEach(d => d.classList.remove('item-hovered'));
-        el.classList.add('item-hovered'); showBox(i);
-      });
-      el.addEventListener('mouseleave', () => el.classList.remove('item-hovered'));
-      if (item.url) el.addEventListener('click', () => navigateTo(item.url));
-      list.appendChild(el);
-      const box = document.createElement('div');
-      box.className = 'preview-box'; box.dataset.idx = i;
-      if (item.img) {
-        const img = document.createElement('img');
-        img.src = item.img;
-        img.style.cssText = 'width:100%;height:100%;object-fit:contain;display:block;border-radius:inherit;';
-        box.appendChild(img);
-      }
-      previews.appendChild(box);
-    });
-    list.addEventListener('mouseleave', () => {
-      list.classList.remove('has-hover');
-      list.querySelectorAll('.dropdown-item').forEach(d => d.classList.remove('item-hovered'));
-      hideBox();
-    });
-  }
-
-  function showBox(idx) {
-    const t = previews.querySelector(`[data-idx="${idx}"]`);
-    if (!t || activeBox === t) return;
-    const switching = !!activeBox;
-    if (activeBox) { activeBox.classList.remove('is-active', 'no-anim'); activeBox.classList.add('is-leaving'); const p=activeBox; setTimeout(()=>p.classList.remove('is-leaving'),250); }
-    t.classList.remove('is-leaving');
-    if (switching) t.classList.add('no-anim');
-    t.classList.add('is-active'); activeBox = t;
-  }
-  function hideBox() {
-    if (!activeBox) return;
-    activeBox.classList.remove('is-active'); activeBox.classList.add('is-leaving');
-    const p = activeBox; setTimeout(() => p.classList.remove('is-leaving'), 250); activeBox = null;
-  }
-  function openDropdown(key, btn) {
-    if (openKey === key) return;
-    const cH = dropdown.offsetHeight; build(key);
-    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('is-active'));
-    btn.classList.add('is-active');
-    dropdown.style.transition = 'none'; dropdown.style.height = 'auto';
-    const tH = dropdown.scrollHeight;
-    dropdown.style.height = (openKey !== null ? cH : 0) + 'px';
-    dropdown.getBoundingClientRect();
-    dropdown.style.transition = openKey !== null ? 'height .35s cubic-bezier(.34,1.2,.64,1)' : 'height .45s cubic-bezier(.34,1.25,.64,1)';
-    dropdown.style.height = tH + 'px'; openKey = key;
-  }
-  function closeDropdown() {
-    if (openKey === null) return;
-    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('is-active'));
-    hideBox(); dropdown.style.transition = 'height .18s cubic-bezier(.4,0,1,1)';
-    dropdown.style.height = '0px'; openKey = null;
-  }
-
-  navCard.addEventListener('mouseleave', () => { closeTimer = setTimeout(closeDropdown, 120); });
-  navCard.addEventListener('mouseenter', () => { clearTimeout(closeTimer); });
-
-  const btnWork       = document.getElementById('btn-work');
-  const btnPlayground = document.getElementById('btn-playground');
-  const btnAbout      = document.getElementById('btn-about');
-
-  btnWork.addEventListener('mouseenter',       () => { clearTimeout(closeTimer); openDropdown('work', btnWork); });
-  btnWork.addEventListener('click',            () => navigateTo('index.html'));
-  btnPlayground.addEventListener('mouseenter', () => { clearTimeout(closeTimer); openDropdown('playground', btnPlayground); });
-  btnPlayground.addEventListener('click',      () => navigateTo('playground.html'));
-  btnAbout.addEventListener('mouseenter',      () => { clearTimeout(closeTimer); closeDropdown(); });
-  btnAbout.addEventListener('click',           () => navigateTo('about.html'));
-
-    // ── Mobile nav overlay ──
-    const mobileNavPill    = document.getElementById('mobileNavPill');
-    const mobileNavOverlay = document.getElementById('mobileNavOverlay');
-    const mobileNavClose   = document.getElementById('mobileNavClose');
-
-    function openMobileNav() {
-      mobileNavOverlay.classList.add('is-open');
-      mobileNavClose.classList.add('is-open');
-      mobileNavPill.style.opacity = '0';
-      mobileNavPill.style.pointerEvents = 'none';
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closeMobileNav() {
-      mobileNavOverlay.classList.remove('is-open');
-      mobileNavClose.classList.remove('is-open');
-      mobileNavPill.style.opacity = '1';
-      mobileNavPill.style.pointerEvents = 'auto';
-      document.body.style.overflow = '';
-    }
-
-    function mobileNavigate(url) {
-      closeMobileNav();
-      setTimeout(() => navigateTo(url), 80);
-    }
-
-    if (mobileNavPill)  mobileNavPill.addEventListener('click', openMobileNav);
-    if (mobileNavClose) mobileNavClose.addEventListener('click', closeMobileNav);
-</script>
-
+    /* Where recommendations go. Paste a form endpoint here (for example a free Formspree form) and they
+       arrive by email without leaving the page. Left empty, Send opens a prefilled email instead. */
+    const RECS_ENDPOINT='';
+    const RECS_EMAIL='hello@brandonwan.ca';
+    const tog=document.querySelector('.rec-toggle'), rec=document.querySelector('.rec'), form=rec.querySelector('form'), sent=rec.querySelector('.sent');
+    tog.onclick=()=>{const o=!rec.classList.contains('open');rec.classList.toggle('open',o);tog.setAttribute('aria-expanded',o);if(o)setTimeout(()=>form.song.focus(),200)};
+    form.onsubmit=async e=>{
+      e.preventDefault(); const song=form.song.value.trim(); if(!song)return;
+      if(RECS_ENDPOINT){ try{ await fetch(RECS_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({song})}); }catch(_){} }
+      else location.href='mailto:'+RECS_EMAIL+'?subject='+encodeURIComponent('Song recommendation')+'&body='+encodeURIComponent(song);
+      mixer()&&mixer().drawLCD('THANK YOU',song.toUpperCase().slice(0,26),'Added to the list');
+      form.reset(); sent.hidden=false; requestAnimationFrame(()=>sent.classList.add('in'));
+      setTimeout(()=>sent.classList.remove('in'),3200);
+    };
+  </script>
   <script src="bw-nav.js" defer></script>
-<script src="bw-footer.js" defer></script>
+  <script src="bw-footer.js" defer></script>
 </body>
 </html>

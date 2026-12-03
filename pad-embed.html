@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preacher Man Pad (embed)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet product render, studio-white, object-first
+   IDEA: a product photo turntable — one machine on a seamless white sweep
+   PICTURE: the drum machine itself, centred, real materials, soft contact shadow
+   COLOUR and TYPE: pure white ground; machine greys, blue, red, orange accents; Inter labels
+   LAYOUT: full-bleed canvas, one small caption at the bottom */
+html,body{margin:0;height:100%;background:#fff;overflow:hidden}
+body:focus{outline:none}
+#stage{position:fixed;inset:0;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+.hint{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;font:500 13px/1.3 Inter,system-ui,sans-serif;color:#8a8d91;pointer-events:none;transition:opacity .6s}
+.hint.off{opacity:0}
+.panel{position:fixed;left:50%;top:18px;transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;width:max-content;max-width:calc(100vw - 24px);padding:10px 12px 10px 14px;background:#f4f2ee;border:1px solid #e2ded7;border-radius:14px;font:500 13px/1.35 Inter,system-ui,sans-serif;color:#45474b}
+.panel p{margin:0;max-width:34ch}
+.panel.done{display:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:4px 9px;border-radius:99px;background:#e7e3dc;color:#6b6d71;white-space:nowrap}
+.chip.ok{background:#2f3a33;color:#eef3ea}
+#pick{font:600 13px Inter,system-ui,sans-serif;min-height:36px;padding:0 14px;border-radius:10px;border:0;background:#25344f;color:#fff;cursor:pointer}
+#pick:focus-visible{outline:2px solid #df8f63;outline-offset:2px}
+.dropzone{position:fixed;inset:12px;border:2px dashed #9a958c;border-radius:20px;display:none;place-items:center;font:600 18px Inter,system-ui,sans-serif;color:#55575b;background:rgba(255,255,255,.7);pointer-events:none}
+body.drag .dropzone{display:grid}
+.credit{position:fixed;right:12px;bottom:10px;font:500 11px Inter,system-ui,sans-serif;color:#a4a6aa;text-decoration:none}
+@media(max-width:700px){.credit{display:none}}
+.lab{position:fixed;left:0;top:50%;transform:translate(-50%,-50%);font:700 20px/1 Inter,"SF Pro Display",-apple-system,system-ui,sans-serif;letter-spacing:-0.02em;color:#0000ff;white-space:nowrap;pointer-events:none;transition:opacity .25s}
+.load{position:fixed;inset:0;display:grid;place-items:center;font:500 14px Inter,system-ui,sans-serif;color:#9a9da1}
+/* embed on the About page: just the object, no loader UI, page scroll stays free */
+html,body{background:transparent!important}
+#stage{touch-action:pan-y!important}
+.panel,.dropzone,.credit,.hint,.lab{display:none!important}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="load" id="load"></div>
+<div id="hint" hidden></div>
+<div class="lab" id="labL" hidden></div>
+<div class="lab" id="labR" hidden></div>
+<div class="panel" id="panel">
+  <div class="chips" id="chips"></div>
+  <p id="msg"></p>
+  <button id="pick" type="button">Choose audio files</button>
+  <input id="file" type="file" accept="audio/*,video/mp4,.wav,.mp3,.mp4,.m4a,.aif,.aiff" multiple hidden>
+</div>
+<div class="dropzone">Drop to load your sounds</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+{
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0xffffff, 0);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.NoToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
+camera.position.set(0, 16, 19);
+
+if (THREE.RoomEnvironment) {
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+}
+scene.add(new THREE.AmbientLight(0xffffff, 0.34));
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb8b8b8, 0.2));
+const fill = new THREE.DirectionalLight(0xffffff, 0.12); fill.position.set(0, 6, 20); scene.add(fill);
+const sun = new THREE.DirectionalLight(0xffffff, 0.22);
+sun.position.set(0, 22, 6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left:-12, right:12, top:12, bottom:-12, near:1, far:50});
+sun.shadow.radius = 12;
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({opacity:0.08}));
+ground.rotation.x = -Math.PI/2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+/* ---------- helpers ---------- */
+const lin = h => new THREE.Color(h).convertSRGBToLinear();
+const M = (hex, rough=0.55, metal=0, extra={}) => new THREE.MeshStandardMaterial(Object.assign({color:lin(hex), roughness:Math.max(rough, 0.7), metalness:metal, envMapIntensity:0.18}, extra));
+const MAT = {
+  body: M('#c9c6c0', 0.62),
+  dark: M('#2b2c2e', 0.5),
+  black: M('#161718', 0.45),
+  btn: M('#dcd6cf', 0.45),
+  blue: M('#25344f', 0.4),
+  red: M('#7d3531', 0.45),
+  orange: M('#df8f63', 0.45),
+  pad: M('#58534f', 0.95),
+  knobBase: M('#3a3b3e', 0.4, 0.2),
+  knobRed: M('#b9504c', 0.35),
+  knobWhite: M('#e2ded8', 0.35),
+  rear: M('#1c1d1f', 0.6),
+  metal: M('#9a9c9f', 0.3, 0.8),
+  led: new THREE.MeshStandardMaterial({color:0x2ee86a, emissive:0x22ff66, emissiveIntensity:1.4}),
+  bottom: M('#6b675f', 0.8, 0.3),
+};
+
+function rrShape(w, d, r) {
+  const s = new THREE.Shape(), x = -w/2, y = -d/2;
+  r = Math.min(r, w/2, d/2);
+  s.moveTo(x+r, y); s.lineTo(x+w-r, y); s.quadraticCurveTo(x+w, y, x+w, y+r);
+  s.lineTo(x+w, y+d-r); s.quadraticCurveTo(x+w, y+d, x+w-r, y+d);
+  s.lineTo(x+r, y+d); s.quadraticCurveTo(x, y+d, x, y+d-r);
+  s.lineTo(x, y+r); s.quadraticCurveTo(x, y, x+r, y);
+  return s;
+}
+/* rounded box sitting on y=0, centred in x/z */
+function rbox(w, h, d, r, b, mat) {
+  b = Math.min(b, h/2.2);
+  const g = new THREE.ExtrudeGeometry(rrShape(w-2*b, d-2*b, Math.max(r-b, 0.001)),
+    {depth:Math.max(h-2*b, 0.001), bevelEnabled:true, bevelThickness:b, bevelSize:b, bevelSegments:3, curveSegments:6});
+  g.rotateX(-Math.PI/2); g.translate(0, b, 0);
+  const m = new THREE.Mesh(g, mat);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+function cyl(r, h, mat, seg=40, rTop) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rTop ?? r, r, h, seg), mat);
+  m.position.y = h/2; m.castShadow = true; m.receiveShadow = true;
+  const g = new THREE.Group(); g.add(m); return g;
+}
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.encoding = THREE.sRGBEncoding;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+
+/* ---------- sounds: timestamps measured from the RUNAWAY master ---------- */
+const PITCH = Math.pow(2, 3/12); let RATE = PITCH;  // RATE drops to 1 for a visitor's own sample;    // +3 semitones (C major -> Eb major, ~68 -> ~81 BPM), sped up like a record
+const SOUNDS = {
+  1:{name:'CHOP 1', kind:'chop', t:58.4, dur:1.6},    // 0:58.4 - 1:00
+  2:{name:'CHOP 2', kind:'chop', t:34.6, dur:10.4},   // 0:34.6 - 0:45
+  3:{name:'CHOP 3', kind:'chop', t:27.4, dur:3.6},    // 0:27.4 - 0:31
+  4:{name:'CHOP 4', kind:'chop', t:45.4, dur:12.6},   // 0:45.4 - 0:58
+  5:{name:'CHOP 5', kind:'chop', t:29.2, dur:1.8},    // 0:29.2 - 0:31
+  6:{name:'CHOP 6', kind:'chop', t:41.5, dur:4.0},    // 0:41.5 - 0:45.5
+  7:{name:'CHOP 7', kind:'chop', t:37.7, dur:7.3},    // 0:37.7 - 0:45
+  8:{name:'CHOP 8', kind:'chop', t:43.3, dur:1.7},    // 0:43.3 - 0:45
+};
+const PIANO = {};
+const EMBED = {};   /*EMBED*/
+const VOCAL_START = 0.08;          // skip the lead-in so the first consonant hits on the tap
+const ECHO_TIME = 0.6905;          // measured in the song: repeats land 0.69 s apart
+const PIANO_HOLD = 1.1, PIANO_RELEASE = 0.35;
+
+/* ---------- body ---------- */
+const W = 13.5;                       // width (x)
+const FRONT = 5, REAR = -5;           // z extents
+const machine = new THREE.Group();
+scene.add(machine);
+
+// side profile (z, y): front lip, sloped deck rising to the rear, chamfered back
+const prof = [[5,0.12],[5,1.3],[4.9,1.45],[4.5,1.45],[4.45,1.6],[-4.55,2.55],[-5,2.15],[-5,0.12]];
+const pShape = new THREE.Shape();
+prof.forEach(([z,y],i) => i ? pShape.lineTo(-z, y) : pShape.moveTo(-z, y));
+const bb = 0.08;
+const bodyGeo = new THREE.ExtrudeGeometry(pShape, {depth:W-2*bb, bevelEnabled:true, bevelThickness:bb, bevelSize:bb*0.6, bevelSegments:3});
+bodyGeo.rotateY(Math.PI/2);
+bodyGeo.translate(-(W-2*bb)/2, 0, 0);
+const body = new THREE.Mesh(bodyGeo, MAT.body);
+body.castShadow = true; body.receiveShadow = true;
+machine.add(body);
+
+// bottom plate + feet
+const plate = new THREE.Mesh(new THREE.BoxGeometry(W-0.3, 0.06, 9.7), MAT.bottom);
+plate.position.y = 0.1; machine.add(plate);
+[[-5.3,3.6],[5.3,3.6],[-5.3,-3.6],[5.3,-3.6]].forEach(([x,z]) => {
+  const f = cyl(0.42, 0.14, MAT.black, 32); f.position.set(x, -0.02, z); machine.add(f);
+});
+
+// side screws
+[-1, 1].forEach(sx => [2.6, -2.9].forEach(z => {
+  const s = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.04, 24), MAT.metal);
+  s.rotation.z = Math.PI/2; s.position.set(sx*(W/2+0.02), 0.75, z); machine.add(s);
+}));
+
+/* ---------- front face: disk slot + swoosh ---------- */
+const frontTex = canvasTex(2048, 200, (c, w, h) => {
+  c.fillStyle = '#c9c6c0'; c.fillRect(0, 0, w, h);
+  c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = 4;
+  c.beginPath(); c.moveTo(0, 26); c.lineTo(w, 26); c.stroke();
+  c.strokeStyle = 'rgba(0,0,0,.22)'; c.lineWidth = 5;
+  c.beginPath(); c.moveTo(w*0.5, h); c.bezierCurveTo(w*0.55, h*0.75, w*0.56, h*0.38, w*0.64, h*0.36); c.lineTo(w, h*0.36); c.stroke();
+});
+const front = new THREE.Mesh(new THREE.PlaneGeometry(W-0.2, 1.1), new THREE.MeshStandardMaterial({map:frontTex, roughness:0.75, envMapIntensity:0.18}));
+front.position.set(0, 0.72, FRONT + 0.052); machine.add(front);
+const slot = rbox(2.7, 0.05, 0.46, 0.06, 0.02, MAT.black);
+slot.rotation.x = Math.PI/2; slot.position.set(-4.3, 0.68, FRONT+0.03);
+machine.add(slot);
+const slotLine = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.04, 0.02), MAT.dark);
+slotLine.position.set(-4.35, 0.68, FRONT+0.085); machine.add(slotLine);
+
+/* ---------- rear panel: jacks ---------- */
+const rear = new THREE.Mesh(new THREE.BoxGeometry(W-0.7, 1.45, 0.05), MAT.rear);
+rear.position.set(0, 1.08, REAR - 0.06); machine.add(rear);
+const jack = (x, y, r=0.17) => {
+  const g = new THREE.Group();
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.08, 28), MAT.metal);
+  const hole = new THREE.Mesh(new THREE.CylinderGeometry(r*0.45, r*0.45, 0.1, 20), MAT.black);
+  [ring, hole].forEach(m => { m.rotation.x = Math.PI/2; g.add(m); });
+  g.position.set(x, y, REAR - 0.1); machine.add(g);
+};
+for (let i = 0; i < 5; i++) jack(-5.6 + i*0.55, 1.5);
+for (let i = 0; i < 4; i++) jack(-2.6 + i*0.55, 1.5, 0.2);
+for (let i = 0; i < 9; i++) jack(-5.6 + i*0.55, 0.8, 0.14);
+jack(-0.3, 0.75, 0.24); jack(0.35, 0.75, 0.24);
+const scsi = rbox(1.2, 0.08, 0.3, 0.05, 0.02, MAT.metal); scsi.rotation.x = -Math.PI/2; scsi.position.set(0.0, 1.55, REAR-0.08); machine.add(scsi);
+const iec = rbox(0.9, 0.06, 0.55, 0.08, 0.02, MAT.black); iec.rotation.x = -Math.PI/2; iec.position.set(4.6, 0.82, REAR-0.08); machine.add(iec);
+const pwr = rbox(0.35, 0.1, 0.3, 0.05, 0.02, MAT.dark); pwr.rotation.x = -Math.PI/2; pwr.position.set(4.6, 1.55, REAR-0.08); machine.add(pwr);
+
+/* ---------- sloped control deck ---------- */
+// deck runs from (z 4.45, y 1.6) to (z -4.55, y 2.55)
+const dz = 9, dy = 0.95, DL = Math.hypot(dz, dy), ang = Math.atan2(dy, dz);
+const deck = new THREE.Group();
+deck.position.set(0, (1.6+2.55)/2 + 0.05, (4.45-4.55)/2);
+deck.rotation.x = ang;
+machine.add(deck);
+
+// the concept image's coordinate space: x 75..1985, y 145..1490 maps onto the deck
+const PX = {x0:75, y0:145, w:1910, h:1345};
+const U = x => (x - PX.x0)/PX.w*W - W/2;
+const V = y => (y - PX.y0)/PX.h*DL - DL/2;
+const S = W/PX.w;                     // units per concept pixel
+
+/* printed graphics on the deck */
+const ink = '#2e3033';
+const deckTex = canvasTex(2048, Math.round(2048*PX.h/PX.w), (c, w, h) => {
+  const k = w/PX.w;
+  c.setTransform(k, 0, 0, k, -PX.x0*k, -PX.y0*k);
+  c.fillStyle = '#c9c6c0'; c.fillRect(PX.x0, PX.y0, PX.w, PX.h);
+  const box = (x1,y1,x2,y2,col) => { c.fillStyle = col; c.fillRect(x1,y1,x2-x1,y2-y1); };
+  const T = (s, x, y, size=13, col=ink, align='center', weight=600) => {
+    c.font = `${weight} ${size}px Inter, Helvetica, Arial, sans-serif`;
+    c.fillStyle = col; c.textAlign = align; c.textBaseline = 'middle'; c.fillText(s, x, y);
+  };
+  const pill = (s, x, y, bg='#3d4044', fg='#e8e8e8', wpx) => {
+    c.font = '700 10px Inter, Helvetica, Arial, sans-serif';
+    const tw = wpx || c.measureText(s).width + 12;
+    c.fillStyle = bg; c.fillRect(x - tw/2, y - 8, tw, 16);
+    T(s, x, y+0.5, 10, fg, 'center', 700);
+  };
+  const dot = (x, y, r=3.5, col='#2a2b2d') => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, Math.PI*2); c.fill(); };
+  const line = (x1,y1,x2,y2,col=ink,lw=2) => { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke(); };
+
+  // right-hand panels
+  box(1135, 365, 1942, 648, '#7f8286');
+  box(1183, 405, 1410, 482, '#c6c3be');
+  box(1183, 522, 1408, 606, '#c6c3be');
+  box(1135, 655, 1942, 1445, '#7f8286');
+  // a subtle shadow line to separate panels
+  line(1135, 652, 1942, 652, 'rgba(0,0,0,.12)', 3);
+
+  // F-key labels
+  ['F1','F2','F3','F4','F5','F6'].forEach((s,i) => pill(s, 397 + i*80.6, 534, '#c9cac6', '#55585c', 34));
+
+  // numeric / mode keys
+  const cols = [212, 328, 445], rows = [670, 740, 810, 880];
+  const nums = [['7','8','9'],['4','5','6'],['1','2','3'],['','0','']];
+  const names = [['MIXER','OTHER','MIDI/SYNC'],['SAMPLE','TRIM','PROGRAM'],['SONG','MISC','LOAD'],['','','SAVE']];
+  rows.forEach((y, r) => cols.forEach((x, ci) => {
+    if (nums[r][ci]) T(nums[r][ci], x, y - 26, 12);
+    if (names[r][ci]) pill(names[r][ci], x, y + 24);
+  }));
+  box(178, 845, 248, 903, '#c9cac6'); T('SHIFT', 212, 853, 11, ink, 'center', 700);
+  T('ENTER', 445, 854, 11);
+
+  T('MAIN SCREEN', 640, 633, 12); T('OPEN WINDOW', 828, 633, 12);
+  T('DATA', 735, 718, 12);
+
+  // note variation
+  c.strokeStyle = '#a3a5a7'; c.lineWidth = 2; c.strokeRect(141, 960, 145, 465);
+  box(158, 950, 270, 970, '#c9c6c0'); T('NOTE VARIATION', 213, 960, 11);
+  T('AFTER', 212, 993, 11); dot(212, 1008);
+  pill('ASSIGN', 212, 1072, '#3d4044', '#e8e8e8', 44);
+  line(212, 1128, 212, 1330, '#3b3d40', 10);
+  for (let i = 0; i <= 8; i++) { const y = 1135 + i*24; line(173, y, 196, y, '#9b9da0', 2); line(228, y, 251, y, '#9b9da0', 2); }
+
+  T('TAP TEMPO', 445, 979, 11); T('NOTE REPEAT', 445, 995, 11);
+  T('CURSOR', 733, 1040, 11); pill('DIGIT', 733, 1187, '#c9cac6', '#55585c', 44);
+  T('UNDO SEQ', 387, 1120, 11); dot(388, 1135); T('ERASE', 502, 1135, 11);
+
+  // locate strip
+  line(360, 1222, 590, 1222, '#9b9da0', 2); line(648, 1222, 876, 1222, '#9b9da0', 2); T('LOCATE', 618, 1222, 11);
+  T('<', 388, 1238, 13); T('STEP', 445, 1238, 11); T('>', 502, 1238, 13);
+  T('GOTO', 617, 1238, 11); T('<<', 731, 1240, 13); T('BAR', 788, 1240, 11); T('>>', 845, 1240, 13);
+  line(400, 1300, 860, 1300, '#9b9da0', 2);
+  pill('BEG', 388, 1300, '#9a3d48', '#fff', 46); T('EVENT', 445, 1300, 9, '#9a3d48');
+  pill('-1', 502, 1300, '#9a3d48', '#fff', 46); box(612, 1294, 622, 1306, '#55585c');
+  pill('START', 731, 1300, '#9a3d48', '#fff', 46); pill('END', 845, 1300, '#9a3d48', '#fff', 46);
+
+  // transport labels
+  dot(372, 1349, 4); T('REC', 398, 1349, 11);
+  dot(487, 1349, 4); T('OVER', 515, 1343, 11); T('DUB', 515, 1356, 11);
+  T('STOP', 622, 1349, 11); T('PLAY', 750, 1350, 11);
+  T('PLAY', 858, 1343, 11); T('START', 858, 1356, 11);
+
+  // upper-right panel labels
+  T('FULL LEVEL', 1233, 433, 10); T('16 LEVELS', 1357, 433, 10); dot(1357, 449);
+  T('NEXT SEQ', 1233, 556, 10); dot(1233, 571); T('TRACK MUTE', 1355, 556, 10); dot(1355, 571);
+  T('REC GAIN', 1605, 387, 11); T('MAIN VOLUME', 1790, 387, 11);
+  [1605, 1790].forEach(x => {
+    T('MIN', x-48, 513, 9); T('MAX', x+48, 513, 9);
+    for (let i = 0; i <= 10; i++) { const a = (-225 + i*27) * Math.PI/180; dot(x + Math.cos(a)*66, 455 + Math.sin(a)*66, 2.2, '#4b4e52'); }
+  });
+  line(1450, 541, 1615, 541, '#9b9da0', 2); line(1705, 541, 1875, 541, '#9b9da0', 2); T('PAD BANK', 1660, 541, 11);
+  ['A','B','C','D'].forEach((s,i) => { const x = 1477 + i*122.7; T(s, x, 560, 11); if (i) dot(x, 575); });
+
+  // drum pad labels
+  line(1195, 673, 1500, 673, '#55585c', 2); line(1578, 673, 1882, 673, '#55585c', 2); T('DRUMS', 1538.5, 673, 11, '#1d1f22', 'center', 700);
+  const padRows = [[13,14,15,16],[9,10,11,12],[5,6,7,8],[1,2,3,4]];
+  padRows.forEach((row, r) => row.forEach((n, ci) => {
+    T('PAD ' + n, 1195 + ci*181, 693 + r*180, 10, '#2b2d30', 'left', 700);
+    if (SOUNDS[n]) T(SOUNDS[n].name, 1195 + ci*181 + 150, 693 + r*180, 11, SOUNDS[n].kind === 'piano' ? '#1d1f22' : '#f3efe8', 'right', 700);
+  }));
+
+  // front lip shadow
+  line(PX.x0, PX.y0 + PX.h - 2, PX.x0 + PX.w, PX.y0 + PX.h - 2, 'rgba(0,0,0,.08)', 4);
+});
+const deckFace = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.12, DL - 0.06),
+  new THREE.MeshStandardMaterial({map:deckTex, roughness:0.75, envMapIntensity:0.18}));
+deckFace.rotation.x = -Math.PI/2; deckFace.position.y = 0.003; deckFace.receiveShadow = true;
+deck.add(deckFace);
+
+/* place helper: concept pixel coords -> deck */
+const put = (obj, x, y, lift=0) => { obj.position.set(U(x), lift, V(y)); deck.add(obj); return obj; };
+
+/* ---------- pressable parts ---------- */
+const pressables = [];
+function button(x, y, wpx, dpx, mat, h=0.13, travel=0.06, name='') {
+  const b = rbox(wpx*S, h, dpx*S, 0.06, 0.035, mat);
+  put(b, x, y);
+  b.userData = {press:travel, base:0, name, mat};
+  pressables.push(b);
+  return b;
+}
+
+// F keys
+for (let i = 0; i < 6; i++) button(397 + i*80.6, 556, 52, 28, MAT.btn, 0.12, 0.05, 'F' + (i+1));
+// number pad
+const cols = [212, 328, 445], rows = [670, 740, 810, 880];
+const keyMat = [[1,1,1],[1,1,1],[1,1,1],[0,1,0]];
+rows.forEach((y, r) => cols.forEach((x, ci) => button(x, y, 52, 24, keyMat[r][ci] ? MAT.blue : MAT.btn, 0.12, 0.05, 'key')));
+button(640, 662, 60, 30, MAT.btn, 0.13, 0.05, 'MAIN SCREEN');
+button(828, 662, 60, 30, MAT.orange, 0.13, 0.05, 'OPEN WINDOW');
+button(212, 1038, 60, 30, MAT.btn, 0.13, 0.05, 'AFTER');
+button(445, 1038, 76, 56, MAT.btn, 0.16, 0.06, 'TAP TEMPO');
+button(387, 1165, 60, 30, MAT.btn, 0.13, 0.05, 'UNDO SEQ');
+button(502, 1165, 60, 30, MAT.btn, 0.13, 0.05, 'ERASE');
+[388, 502, 617, 731, 845].forEach(x => button(x, 1270, 60, 30, MAT.btn, 0.13, 0.05, 'LOCATE'));
+const transport = [[388, MAT.red, 'REC'], [505, MAT.red, 'OVERDUB'], [622, MAT.btn, 'STOP'], [740, MAT.btn, 'PLAY'], [858, MAT.btn, 'PLAY START']];
+transport.forEach(([x, m, n]) => button(x, 1398, 76, 56, m, 0.17, 0.07, n));
+button(1233, 478, 64, 30, MAT.btn, 0.13, 0.05, 'FULL LEVEL');
+button(1357, 478, 64, 30, MAT.btn, 0.13, 0.05, '16 LEVELS');
+button(1233, 600, 64, 30, MAT.btn, 0.13, 0.05, 'NEXT SEQ');
+button(1355, 600, 64, 30, MAT.btn, 0.13, 0.05, 'TRACK MUTE');
+[0,1,2,3].forEach(i => button(1477 + i*122.7, 603, 64, 30, MAT.btn, 0.13, 0.05, 'BANK ' + 'ABCD'[i]));
+
+// LEDs
+[[1233, 449], [1477, 575], [732, 1350]].forEach(([x, y]) => {
+  const l = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 10), MAT.led);
+  put(l, x, y, 0.01);
+});
+
+// cursor rocker
+const cur = rbox(160*S, 0.14, 115*S, 0.12, 0.04, MAT.btn);
+put(cur, 733, 1110); cur.userData = {press:0.04, base:0, name:'CURSOR', mat:MAT.btn}; pressables.push(cur);
+const arrowMat = M('#8d9094', 0.5);
+[[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(([ax, ay]) => {
+  const a = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.12, 3), arrowMat);
+  a.rotation.x = -Math.PI/2;
+  a.rotation.z = Math.atan2(-ax, -ay) ;
+  a.scale.set(1, 1, 0.25);
+  a.position.set(ax*0.42, 0.15, ay*0.27);
+  cur.add(a);
+});
+
+// drum pads
+const pads = [];
+const padRows = [[13,14,15,16],[9,10,11,12],[5,6,7,8],[1,2,3,4]];
+padRows.forEach((row, r) => row.forEach((n, ci) => {
+  const x = 1267.5 + ci*181, y = 785 + r*180;
+  const well = rbox(162*S, 0.03, 162*S, 0.08, 0.01, M('#6c6e71', 0.8));
+  put(well, x, y);
+  const m = MAT.pad.clone();
+  const p = rbox(148*S, 0.2, 148*S, 0.09, 0.05, m);
+  put(p, x, y, 0.01);
+  p.userData = {press:0.12, base:0.01, name:'PAD ' + n, mat:m, pad:n};
+  pressables.push(p); pads[n] = p;
+}));
+
+// knobs
+function knob(x, y, capMat) {
+  const g = new THREE.Group();
+  g.add(cyl(0.42, 0.06, MAT.knobBase, 48));
+  const skirt = cyl(0.36, 0.22, MAT.knobBase, 48, 0.33); skirt.position.y = 0.06; g.add(skirt);
+  // grip ridges
+  for (let i = 0; i < 24; i++) {
+    const r = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.2, 0.05), MAT.knobBase);
+    const a = i/24*Math.PI*2; r.position.set(Math.cos(a)*0.35, 0.17, Math.sin(a)*0.35); r.rotation.y = -a; g.add(r);
+  }
+  const cap = cyl(0.27, 0.16, capMat, 48, 0.25); cap.position.y = 0.28; g.add(cap);
+  const mark = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.03, 0.22), MAT.black);
+  mark.position.set(0, 0.45, -0.12); g.add(mark);
+  g.rotation.y = -0.5;
+  g.userData = {knob:true};
+  return put(g, x, y);
+}
+const recGain = knob(1605, 455, MAT.knobRed);
+const mainVol = knob(1790, 455, MAT.knobWhite);
+
+// data wheel
+const wheel = new THREE.Group();
+wheel.add(cyl(130*S, 0.1, MAT.dark, 64));
+const ring = cyl(124*S, 0.1, MAT.black, 64); ring.position.y = 0.1; wheel.add(ring);
+for (let i = 0; i < 16; i++) {
+  const a = i/16*Math.PI*2;
+  const n = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.2), MAT.dark);
+  n.position.set(Math.cos(a)*0.74, 0.21, Math.sin(a)*0.74); n.rotation.y = -a + Math.PI/2; wheel.add(n);
+}
+const hub = cyl(70*S, 0.05, M('#232426', 0.35), 64); hub.position.y = 0.2; wheel.add(hub);
+const dimple = cyl(32*S, 0.1, M('#141516', 0.35), 40); dimple.position.set(0, 0.2, -75*S); wheel.add(dimple);
+put(wheel, 735, 860);
+
+// fader
+const slotM = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.02, 200*S), MAT.black);
+put(slotM, 212, 1230, 0.005);
+const fader = new THREE.Group();
+const fcap = rbox(100*S, 0.32, 62*S, 0.05, 0.04, MAT.btn); fader.add(fcap);
+const stripe = new THREE.Mesh(new THREE.BoxGeometry(100*S + 0.004, 0.035, 0.02), MAT.blue);
+stripe.position.set(0, 0.22, 62*S/2 + 0.001); fader.add(stripe);
+const stem = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.1), MAT.black); stem.position.y = -0.03; fader.add(stem);
+put(fader, 212, 1355);
+fader.userData = {fader:true};
+
+/* ---------- screen housing ---------- */
+const HW = 820*S, HD = 315*S;
+const housing = new THREE.Group();
+put(housing, 600, 312);
+const hShape = new THREE.Shape();
+[[HD/2, 0], [HD/2, 0.28], [-HD/2, 0.62], [-HD/2, 0]].forEach(([z, y], i) => i ? hShape.lineTo(-z, y) : hShape.moveTo(-z, y));
+const hg = new THREE.ExtrudeGeometry(hShape, {depth:HW-0.06, bevelEnabled:true, bevelThickness:0.03, bevelSize:0.025, bevelSegments:2});
+hg.rotateY(Math.PI/2); hg.translate(-(HW-0.06)/2, 0, 0);
+const hMesh = new THREE.Mesh(hg, MAT.black); hMesh.castShadow = true; hMesh.receiveShadow = true; housing.add(hMesh);
+// end blocks
+[-1, 1].forEach(s => {
+  const blk = rbox(70*S, 0.7, HD + 0.04, 0.05, 0.03, MAT.dark);
+  blk.position.set(s*(HW/2 - 35*S), 0, 0); housing.add(blk);
+});
+const hAng = Math.atan2(0.62-0.28, HD), hLen = Math.hypot(HD, 0.34);
+const hTop = new THREE.Group(); hTop.position.set(0, (0.28+0.62)/2 + 0.03, 0); hTop.rotation.x = hAng; housing.add(hTop);
+const bezelTex = canvasTex(1024, Math.round(1024*hLen/(HW - 140*S)), (c, w, h) => {
+  c.fillStyle = '#1c1d1f'; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#2b2c2f'; c.fillRect(w*0.03, h*0.24, w*0.94, h*0.6);
+  c.fillStyle = '#0e0f10'; c.fillRect(w*0.15, h*0.28, w*0.7, h*0.52);
+  c.font = `600 ${Math.round(h*0.05)}px Inter, Helvetica, Arial, sans-serif`;
+  c.fillStyle = '#a7a9ac'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText('INTEGRATED RHYTHM MACHINE  16 BIT DRUM SAMPLER  MIDI SEQUENCER', w/2, h*0.13);
+  c.font = `600 ${Math.round(h*0.055)}px Inter, Helvetica, Arial, sans-serif`;
+  for (let i = 0; i < 6; i++) c.fillText('F' + (i+1), w*(0.21 + i*0.115), h*0.92);
+});
+const bezel = new THREE.Mesh(new THREE.PlaneGeometry(HW - 140*S, hLen - 0.04), new THREE.MeshStandardMaterial({map:bezelTex, roughness:0.4}));
+bezel.rotation.x = -Math.PI/2; hTop.add(bezel);
+
+const lcdCanvas = document.createElement('canvas'); lcdCanvas.width = 1024; lcdCanvas.height = 330;
+const lcdTex = new THREE.CanvasTexture(lcdCanvas); lcdTex.encoding = THREE.sRGBEncoding;
+function drawLCD(big, l1 = '', l2 = '') {
+  const c = lcdCanvas.getContext('2d'), w = 1024, h = 330;
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#aebd96'); g.addColorStop(1, '#9cad84');
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#3c4637'; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+  c.font = '600 34px "Courier New", monospace'; c.fillText('PGM: PREACHER MAN', 18, 44);
+  c.textAlign = 'right'; c.fillText('80 BPM', w - 18, 44);
+  c.textAlign = 'left'; c.fillStyle = '#1f261c'; c.font = '600 92px "Courier New", monospace'; c.fillText(big, 40, 150);
+  c.fillStyle = '#3c4637'; c.font = '600 32px "Courier New", monospace';
+  c.fillText(l1, 40, 228); c.fillText(l2, 40, 266);
+  c.fillRect(30, 280, w - 60, 3);
+  lcdTex.needsUpdate = true;
+}
+drawLCD('PREACHER MAN', 'Pads 1-8  CHOPS  (Z X C V / A S D F)', 'Tap a pad to play');
+const lcdMat = new THREE.MeshStandardMaterial({map:lcdTex, emissiveMap:lcdTex, emissive:0xffffff, emissiveIntensity:0.04, roughness:0.8});
+const lcd = new THREE.Mesh(new THREE.PlaneGeometry((HW - 140*S)*0.7, (hLen - 0.04)*0.52), lcdMat);
+lcd.rotation.x = -Math.PI/2; lcd.position.set(0, 0.002, (hLen - 0.04)*(0.54 - 0.5)); hTop.add(lcd);
+// glass
+const glass = new THREE.Mesh(new THREE.PlaneGeometry((HW - 140*S)*0.94, (hLen - 0.04)*0.6),
+  new THREE.MeshStandardMaterial({color:0xffffff, transparent:true, opacity:0.03, roughness:0.3, metalness:0.1}));
+glass.rotation.x = -Math.PI/2; glass.position.set(0, 0.006, (hLen - 0.04)*0.04); hTop.add(glass);
+
+// headphone jack peg at rear left
+const peg = cyl(0.08, 0.22, MAT.dark, 20); peg.rotation.x = -Math.PI/2; peg.position.set(U(325), 2.25, REAR + 0.02); machine.add(peg);
+
+/* centre the whole machine on the canvas */
+const box3 = new THREE.Box3().setFromObject(machine);
+const ctr = box3.getCenter(new THREE.Vector3());
+machine.position.x -= ctr.x; machine.position.z -= ctr.z;
+const target = new THREE.Vector3(0, 1.1, 0.5);
+
+/* ---------- controls ---------- */
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.target.copy(target);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.enablePan = false;
+controls.minDistance = 9; controls.maxDistance = 45;
+controls.maxPolarAngle = Math.PI*0.62;
+controls.autoRotate = false;
+controls.enableZoom = false;   // wheel scrolls the page instead of zooming
+
+function fit() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w/h;
+  const vfov = camera.fov*Math.PI/180;
+  const needW = 21, needH = 16;   // embed: fill the About page slot                                // opens at roughly the Figma frame's proportions                              // framed size around the machine
+  const dW = needW/2 / (Math.tan(vfov/2)*camera.aspect), dH = needH/2 / Math.tan(vfov/2);
+  const d = Math.max(dW, dH) * 1.05;
+  controls.maxDistance = Math.max(90, d*3);
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  camera.position.copy(controls.target).addScaledVector(dir, d);
+  camera.updateProjectionMatrix();
+  centreView();
+}
+const labL = document.getElementById('labL'), labR = document.getElementById('labR');
+const labBox = new THREE.Box3(), labV = new THREE.Vector3();
+function placeLabels() {
+  labBox.setFromObject(machine);
+  camera.updateMatrixWorld();
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (let i = 0; i < 8; i++) {
+    labV.set(i & 1 ? labBox.max.x : labBox.min.x, i & 2 ? labBox.max.y : labBox.min.y, i & 4 ? labBox.max.z : labBox.min.z).project(camera);
+    x0 = Math.min(x0, labV.x); x1 = Math.max(x1, labV.x); y0 = Math.min(y0, labV.y); y1 = Math.max(y1, labV.y);
+  }
+  const W = innerWidth, H = innerHeight;
+  const left = (x0 + 1)/2*W, right = (x1 + 1)/2*W, midY = (1 - (y0 + y1)/2)/2*H;
+  // proportions taken from the Figma frame: type ~3.6% of the device width, set ~13% of its width away from each side
+  const dw = right - left, fs = Math.max(12, Math.min(44, dw*0.036)), gap = dw*0.13;
+  labL.style.fontSize = labR.style.fontSize = fs + 'px';
+  const wl = labL.offsetWidth, wr = labR.offsetWidth;
+  const cl = left - gap - wl/2, cr = right + gap + wr/2;
+  labL.style.left = cl + 'px'; labR.style.left = cr + 'px';
+  labL.style.top = labR.style.top = midY + 'px';
+  labL.style.opacity = cl - wl/2 > 8 ? 1 : 0; labR.style.opacity = cr + wr/2 < W - 8 ? 1 : 0;
+}
+function centreView() {
+  const bx = new THREE.Box3().setFromObject(machine), v = new THREE.Vector3();
+  for (let k = 0; k < 3; k++) {
+    camera.lookAt(controls.target);
+    camera.updateMatrixWorld();
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (let i = 0; i < 8; i++) {
+      v.set(i & 1 ? bx.max.x : bx.min.x, i & 2 ? bx.max.y : bx.min.y, i & 4 ? bx.max.z : bx.min.z).project(camera);
+      x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
+    }
+    const cx = (x0 + x1)/2, cy = (y0 + y1)/2;
+    const d = camera.position.distanceTo(controls.target), hh = Math.tan(camera.fov*Math.PI/360)*d, hw = hh*camera.aspect;
+    const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+    const shift = right.multiplyScalar(cx*hw).add(up.multiplyScalar(cy*hh));
+    camera.position.add(shift); controls.target.add(shift);
+  }
+  camera.lookAt(controls.target);
+}
+camera.position.set(0, 19, 10);
+window.addEventListener('resize', fit);
+fit();
+
+/* ---------- press interaction (visual only, ready for audio) ---------- */
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+const held = new Map();
+const hint = document.getElementById('hint');
+let idleTimer;
+function pick(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set((e.clientX - r.left)/r.width*2 - 1, -(e.clientY - r.top)/r.height*2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hits = ray.intersectObjects(pressables, false);
+  return hits.length ? hits[0].object : null;
+}
+const padPress = lin('#3a3633'), padBase = MAT.pad.color.clone();
+function down(obj) {
+  obj.userData.target = obj.userData.base - obj.userData.press;
+  const pad = obj.userData.pad, nm = obj.userData.name;
+  obj.userData.isDown = true;
+  if (pad) trigger(pad);
+  else if (nm === 'STOP') stopAll();
+  else if (nm === 'PLAY' || nm === 'PLAY START') trigger(9);
+}
+function up(obj) {
+  obj.userData.isDown = false;
+  obj.userData.target = obj.userData.base;
+}
+renderer.domElement.addEventListener('pointerdown', e => {
+  controls.autoRotate = false; clearTimeout(idleTimer);
+  hint.classList.add('off');
+  unlockAudio();
+  const k = pickKnob(e);
+  if (k) { controls.enabled = false; knobDrag = {id:e.pointerId, y:e.clientY, v:volume}; return; }
+  const o = pick(e);
+  if (o) { controls.enabled = false; held.set(e.pointerId, o); down(o); }
+});
+renderer.domElement.addEventListener('pointermove', e => {
+  if (!knobDrag || e.pointerId !== knobDrag.id) return;
+  setVolume(knobDrag.v + (knobDrag.y - e.clientY)/160);
+});
+const release = e => {
+  if (knobDrag && e.pointerId === knobDrag.id) knobDrag = null;
+  const o = held.get(e.pointerId);
+  if (o) { up(o); held.delete(e.pointerId); }
+  if (!held.size) controls.enabled = true;
+};
+window.addEventListener('pointerup', release);
+window.addEventListener('pointercancel', release);
+
+// keyboard: 4x4 grid of keys -> pads (bottom row = pads 1-4)
+// A3=1 A4=2 B3=3 B4=4 C3=5 C4=6 D3=8 D4=9 (columns A-D left to right, row 3 above row 4)
+// 0 = beat drop, - = vocal, = = vocal 2
+// bottom row A4 B4 C4 D4 = Z X C V, row above A3 B3 C3 D3 = A S D F (number keys still work too)
+const keyMap = {z:1, x:2, c:3, v:4, a:5, s:6, d:7, f:8,
+  '1':5, '2':1, '3':6, '4':2, '5':7, '6':3, '8':8, '9':4};
+const codeMap = {KeyZ:1, KeyX:2, KeyC:3, KeyV:4, KeyA:5, KeyS:6, KeyD:7, KeyF:8,
+  Digit1:5, Digit2:1, Digit3:6, Digit4:2, Digit5:7, Digit6:3, Digit8:8, Digit9:4};
+const keyHeld = new Map();          // physical key -> pad
+const padFor = e => codeMap[e.code] || keyMap[e.key];
+function onKeyDown(e) {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target && e.target.closest && e.target.closest('input,textarea')) return;
+  unlockAudio();
+  if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); stopAll(); return; }
+  const n = padFor(e);
+  if (!n) return;
+  e.preventDefault();
+  const id = e.code || e.key;
+  if (e.repeat || keyHeld.has(id)) return;
+  keyHeld.set(id, n); hint.classList.add('off'); down(pads[n]);
+}
+function onKeyUp(e) {
+  const id = e.code || e.key, n = keyHeld.get(id) || padFor(e);
+  keyHeld.delete(id);
+  if (n) up(pads[n]);
+}
+function releaseAllKeys() { keyHeld.forEach(n => up(pads[n])); keyHeld.clear(); }
+window.addEventListener('keydown', onKeyDown, true);
+window.addEventListener('keyup', onKeyUp, true);
+window.addEventListener('blur', releaseAllKeys);
+document.addEventListener('visibilitychange', releaseAllKeys);
+// make sure the page itself has keyboard focus (click anywhere also gives it focus)
+document.body.tabIndex = -1;
+const grabFocus = () => { try { window.focus(); document.body.focus({preventScroll:true}); } catch (_) {} };
+grabFocus();
+window.addEventListener('pointerdown', grabFocus, true);
+
+/* ---------- audio engine ---------- */
+let actx = null, master = null, volume = 0.8, knobDrag = null;
+const buffers = {};            // pad -> AudioBuffer from the user's files
+const voices = {};             // pad -> {src, gain}
+const loaded = {drop:false, vocal:false, vox2:false};
+function unlockAudio() {
+  if (!actx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    actx = new AC();
+    const comp = actx.createDynamicsCompressor();
+    comp.threshold.value = -8; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
+    master = actx.createGain(); master.gain.value = volume*volume;
+    master.connect(comp); comp.connect(actx.destination);
+    pendingDecode.forEach(f => f()); pendingDecode.length = 0;
+    Object.entries(PIANO).forEach(([k, b64]) => decode(b64ToBuf(b64)).then(b => pianoBufs[k] = b).catch(() => {}));
+  }
+  if (actx.state === 'suspended') actx.resume().catch(() => {});
+}
+function setVolume(v) {
+  volume = Math.min(1, Math.max(0, v));
+  mainVol.rotation.y = 2.356 - volume*4.712;
+  if (master) master.gain.setTargetAtTime(volume*volume, actx.currentTime, 0.02);
+  drawLCD('VOL ' + String(Math.round(volume*100)).padStart(3, ' '), 'MAIN VOLUME', '');
+}
+function choke(pad) {
+  const v = voices[pad]; if (!v || !actx) return;
+  const t = actx.currentTime;
+  v.gain.gain.cancelScheduledValues(t); v.gain.gain.setValueAtTime(v.gain.gain.value, t);
+  v.gain.gain.linearRampToValueAtTime(0, t + 0.025);
+  v.srcs.forEach(s => { try { s.stop(t + 0.03); } catch (_) {} });
+  delete voices[pad];
+}
+function stopAll() {
+  Object.keys(voices).forEach(choke);
+  drawLCD('STOP', 'All sounds stopped', '');
+}
+function synthPiano(midi, out, t) {
+  const f = 440*Math.pow(2, (midi - 69)/12), srcs = [];
+  const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; lp.connect(out);
+  [[1, 0.55], [2, 0.22], [3, 0.1], [4, 0.05], [5, 0.025]].forEach(([h, a]) => {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = f*h*(1 + (h - 1)*0.0007);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(a*0.25, t + 0.35);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6 - h*0.15);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t + 1.7); srcs.push(o);
+  });
+  return srcs;
+}
+function trigger(pad) {
+  const snd = SOUNDS[pad];
+  const label = 'PAD ' + pad;
+  if (!snd) { drawLCD(label, 'Empty pad', ''); return; }
+  unlockAudio(); if (!actx) return;
+  // choke group: a new chop cuts off any chop that is still playing, so they never overlap
+  if (snd.kind === 'chop') Object.keys(voices).forEach(p => { if (SOUNDS[p] && SOUNDS[p].kind === 'chop') choke(p); });
+  choke(pad);
+  const t = actx.currentTime + 0.005, g = actx.createGain(); g.connect(master);
+  let srcs = [], dur;
+  const buf = buffers[pad] || null;
+  if (buf && snd.kind === 'chop') {
+    const src = actx.createBufferSource(); src.buffer = buf; src.playbackRate.value = RATE;
+    src.connect(g); src.start(t); srcs = [src];
+    dur = buf.duration/RATE;
+    g.gain.setValueAtTime(1, t + Math.max(0, dur - 0.03)); g.gain.linearRampToValueAtTime(0, t + dur);
+    src.onended = () => { if (voices[pad] && voices[pad].srcs[0] === src) delete voices[pad]; };
+  } else if (buf && snd.kind === 'vocal') {
+    // three hits in a row, 0.69 s apart, all at the same level, as in the song
+    const src = actx.createBufferSource(); src.buffer = buf; src.connect(g);
+    const off = Math.min(VOCAL_START, buf.duration*0.5);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.004);
+    src.start(t, off); srcs = [src];
+    let prev = src;
+    [1, 1].forEach(level => {
+      const d = actx.createDelay(2); d.delayTime.value = ECHO_TIME;
+      const eg = actx.createGain(); eg.gain.value = level;
+      prev.connect(d); d.connect(eg); eg.connect(g);
+      prev = d;
+    });
+    dur = buf.duration - off + ECHO_TIME*2;
+    const me = srcs;
+    setTimeout(() => { if (voices[pad] && voices[pad].srcs === me) delete voices[pad]; }, (dur + 0.2)*1000);
+  } else if (buf) {
+    const src = actx.createBufferSource(); src.buffer = buf; src.connect(g); src.start(t); srcs = [src];
+    dur = buf.duration;
+    const fade = snd.kind === 'drop' ? 0.4 : 0.12;
+    g.gain.setValueAtTime(1, t + Math.max(0, dur - fade)); g.gain.linearRampToValueAtTime(0, t + dur);
+    src.onended = () => { if (voices[pad] && voices[pad].srcs[0] === src) delete voices[pad]; };
+  } else if (snd.kind === 'piano' && pianoBufs[snd.s]) {
+    const src = actx.createBufferSource(); src.buffer = pianoBufs[snd.s];
+    src.playbackRate.value = Math.pow(2, snd.shift/12); src.connect(g); src.start(t); srcs = [src];
+    // short, tight notes: hold, then a quick release
+    dur = PIANO_HOLD + PIANO_RELEASE;
+    g.gain.setValueAtTime(1, t + PIANO_HOLD); g.gain.linearRampToValueAtTime(0, t + dur);
+    src.stop(t + dur + 0.02);
+  } else if (snd.kind === 'piano') {
+    srcs = synthPiano(snd.midi, g, t); dur = 1.6;
+  } else {
+    drawLCD(label + ' ' + snd.name, 'No sound loaded yet', 'Load To You With Love');
+    return;
+  }
+  voices[pad] = {srcs, gain:g};
+  const where = snd.kind === 'chop' ? (RATE === 1 ? 'CHOP' : 'CHOP  +3 semitones') : snd.kind === 'piano' ? 'GRAND PIANO' :
+                snd.kind === 'drop' ? 'BEAT  0:38 drop, 8 bars' : snd.kind === 'vocal2' ? 'VOCAL 2  your clip' : 'VOCAL  x3, like the song';
+  drawLCD(label + '  ' + snd.name, where, snd.kind === 'piano' ? '' : dur.toFixed(1) + ' s');
+}
+
+/* ---------- loading the user's own audio (kept in this browser only) ---------- */
+const pianoBufs = {};
+function b64ToBuf(b64) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+const pendingDecode = [];
+function decode(bytes) {
+  return new Promise((res, rej) => {
+    const go = () => actx.decodeAudioData(bytes.slice(0), res, rej);
+    if (actx) go(); else pendingDecode.push(go);
+  });
+}
+function wavHeader(fmt, dataLen) {
+  const h = new DataView(new ArrayBuffer(44));
+  const w = (o, str) => { for (let i = 0; i < 4; i++) h.setUint8(o + i, str.charCodeAt(i)); };
+  w(0, 'RIFF'); h.setUint32(4, 36 + dataLen, true); w(8, 'WAVE'); w(12, 'fmt ');
+  h.setUint32(16, 16, true); h.setUint16(20, fmt.tag, true); h.setUint16(22, fmt.ch, true);
+  h.setUint32(24, fmt.sr, true); h.setUint32(28, fmt.sr*fmt.block, true);
+  h.setUint16(32, fmt.block, true); h.setUint16(34, fmt.bits, true); w(36, 'data'); h.setUint32(40, dataLen, true);
+  return new Uint8Array(h.buffer);
+}
+async function parseWav(file) {
+  const head = new DataView(await file.slice(0, 12).arrayBuffer());
+  if (head.byteLength < 12 || head.getUint32(0, false) !== 0x52494646 || head.getUint32(8, false) !== 0x57415645) return null;
+  let pos = 12, fmt = null;
+  while (pos + 8 <= file.size) {
+    const ch = new DataView(await file.slice(pos, pos + 8).arrayBuffer());
+    const id = String.fromCharCode(ch.getUint8(0), ch.getUint8(1), ch.getUint8(2), ch.getUint8(3));
+    const size = ch.getUint32(4, true);
+    if (id === 'fmt ') {
+      const f = new DataView(await file.slice(pos + 8, pos + 8 + Math.min(size, 40)).arrayBuffer());
+      let tag = f.getUint16(0, true);
+      if (tag === 0xFFFE && size >= 26) tag = f.getUint16(24, true);
+      fmt = {tag, ch:f.getUint16(2, true), sr:f.getUint32(4, true), block:f.getUint16(12, true), bits:f.getUint16(14, true)};
+    } else if (id === 'data' && fmt) {
+      return {fmt, start:pos + 8, size};
+    }
+    pos += 8 + size + (size & 1);
+  }
+  return null;
+}
+async function wavSlice(file, info, t0, dur) {
+  const {fmt, start, size} = info;
+  const a = start + Math.floor(Math.max(0, t0)*fmt.sr)*fmt.block;
+  const b = Math.min(start + size, a + Math.floor(dur*fmt.sr)*fmt.block);
+  const data = new Uint8Array(await file.slice(a, b).arrayBuffer());
+  const out = new Uint8Array(44 + data.length); out.set(wavHeader(fmt, data.length)); out.set(data, 44);
+  return out.buffer;
+}
+function bufferToWav(buf) {
+  const ch = buf.numberOfChannels, n = buf.length, data = new DataView(new ArrayBuffer(n*ch*2));
+  const chans = [...Array(ch)].map((_, i) => buf.getChannelData(i));
+  for (let i = 0, o = 0; i < n; i++) for (let c = 0; c < ch; c++, o += 2) data.setInt16(o, Math.max(-1, Math.min(1, chans[c][i]))*32767, true);
+  const out = new Uint8Array(44 + data.byteLength);
+  out.set(wavHeader({tag:1, ch, sr:buf.sampleRate, block:ch*2, bits:16}, data.byteLength)); out.set(new Uint8Array(data.buffer), 44);
+  return out.buffer;
+}
+function sliceBuffer(buf, t0, dur) {
+  const a = Math.floor(t0*buf.sampleRate), n = Math.min(buf.length - a, Math.floor(dur*buf.sampleRate));
+  const out = actx.createBuffer(buf.numberOfChannels, Math.max(1, n), buf.sampleRate);
+  for (let c = 0; c < buf.numberOfChannels; c++) out.copyToChannel(buf.getChannelData(c).subarray(a, a + n), c);
+  return out;
+}
+const songRegions = () => [1, 2, 3, 4, 5, 6, 7, 8].map(p => ({pad:p, t:SOUNDS[p].t, dur:SOUNDS[p].dur}));
+
+/* small IndexedDB store so the chopped sounds survive a reload, in this browser only */
+const DB = {
+  open() { return new Promise((res, rej) => { try { const r = indexedDB.open('mixerpad-preacher-v22', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('s'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  } catch (e) { rej(e); } }); },
+  async put(k, v) { try { const db = await this.open(); db.transaction('s', 'readwrite').objectStore('s').put(v, k); } catch (_) {} },
+  async get(k) { try { const db = await this.open(); return await new Promise(res => { const q = db.transaction('s').objectStore('s').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch (_) { return null; } },
+};
+
+async function loadSong(file, persist = true) {
+  status('Chopping ' + file.name + '…');
+  const regions = songRegions();
+  const info = await parseWav(file).catch(() => null);
+  let parts;
+  if (info && (info.fmt.tag === 1 || info.fmt.tag === 3)) {
+    parts = await Promise.all(regions.map(r => wavSlice(file, info, r.t, r.dur)));
+  } else {
+    unlockAudio();
+    const whole = await decode(await file.arrayBuffer());
+    parts = regions.map(r => bufferToWav(sliceBuffer(whole, r.t, r.dur)));
+  }
+  await Promise.all(regions.map(async (r, i) => {
+    buffers[r.pad] = await decode(parts[i]);
+    if (persist) DB.put('pad' + r.pad, parts[i]);
+  }));
+  loaded.drop = true;
+  if (persist) DB.put('songName', file.name);
+}
+async function loadVocal(file, pad) {
+  const bytes = await file.arrayBuffer();
+  buffers[pad] = await decode(bytes);
+  if (pad === 11) loaded.vox2 = true; else loaded.vocal = true;
+  DB.put('pad' + pad, bytes);
+}
+async function handleFiles(list) {
+  const files = [...list].filter(f => /audio|video|wav|mp3|mp4|m4a|aiff?|flac|ogg/i.test(f.type + f.name));
+  if (!files.length) { status('Those don’t look like audio files.'); return; }
+  unlockAudio();
+  try {
+    await loadVisitor(files[0]);
+    status();
+  } catch (err) {
+    status('Couldn’t read that file. Try the WAV or an MP3.');
+  }
+}
+async function restore() {
+  const flag = () => 'drop';
+  [1, 2, 3, 4, 5, 6, 7, 8].forEach(p => { if (EMBED[p]) { buffers[p] = null; decode(b64ToBuf(EMBED[p])).then(b => buffers[p] = b); loaded.drop = true; } });
+  if (loaded.drop) { status(); return; }
+  fromSite(); return;
+  const got = await Promise.all([1, 2, 3, 4, 5, 6, 7, 8].map(async p => [p, await DB.get('pad' + p)]));
+  const jobs = got.filter(([, b]) => b).map(async ([p, b]) => { buffers[p] = await decode(b); });
+  if (!jobs.length) { fromSite(); return; }
+  got.forEach(([p, b]) => { if (b) loaded[flag(p)] = true; });
+  status();
+  Promise.all(jobs).catch(() => {});
+}
+
+/* a visitor's own sample: 8 short chops spread across the song, each nudged onto the nearest hit */
+let visitorName = '';
+async function loadVisitor(file, name) {
+  unlockAudio();
+  visitorName = (name || file.name.replace(/\.[^.]+$/, '')).slice(0, 20).toUpperCase();
+  drawLCD('LOADING', visitorName, 'Chopping into 8 pads');
+  const whole = await decode(await file.arrayBuffer());
+  const sr = whole.sampleRate, ch = whole.getChannelData(0), win = Math.round(sr*0.01), env = [];
+  for (let i = 0; i + win < ch.length; i += win) { let e = 0; for (let j = 0; j < win; j += 4) e += ch[i + j]*ch[i + j]; env.push(e); }
+  const D = whole.duration, len = Math.min(1.8, D/9);
+  for (let k = 0; k < 8; k++) {
+    const ti = Math.round(D*(0.15 + 0.6*k/7)*100); let best = ti, bv = -Infinity;
+    for (let i = Math.max(1, ti - 40); i < Math.min(env.length, ti + 40); i++) { const v = env[i] - env[i - 1]; if (v > bv) { bv = v; best = i; } }
+    const t = Math.max(0, Math.min(D - len, best/100));
+    buffers[k + 1] = await decode(bufferToWav(sliceBuffer(whole, t, len)));
+  }
+  RATE = 1; loaded.drop = true;
+  drawLCD(visitorName, 'Pads 1-8  CHOPS', 'Tap a pad to play');
+}
+/* another song kept on the site, e.g. ABOUT/samples/runaway.mp3, chopped the same way */
+async function loadFromUrl(url, name) {
+  const r = await fetch(url); if (!r.ok) throw new Error('missing ' + url);
+  const blob = await r.blob(); await loadVisitor(new File([blob], url.split('/').pop(), {type: blob.type}), name);
+}
+async function backToDefault() {
+  RATE = PITCH; visitorName = '';
+  drawLCD('PREACHER MAN', 'Pads 1-8  CHOPS  (Z X C V / A S D F)', 'Tap a pad to play');
+  await fromSite();
+}
+/* the site version: load the song file kept next to the page (ABOUT/pad-song.mp3, .m4a or .wav) */
+async function fromSite() {
+  for (const n of ['pad-song.mp3', 'pad-song.m4a', 'pad-song.wav']) {
+    try {
+      const r = await fetch('ABOUT/' + n); if (!r.ok) continue;
+      const blob = await r.blob(); await loadSong(new File([blob], n, {type: blob.type}), false); status(); return;
+    } catch (e) {}
+  }
+}
+/* ---------- loader panel ---------- */
+const panel = document.getElementById('panel'), fileIn = document.getElementById('file');
+function status(msg) {
+  const chip = (ok, txt) => `<span class="chip${ok ? ' ok' : ''}">${ok ? '✓' : '○'} ${txt}</span>`;
+  document.getElementById('chips').innerHTML =
+    chip(loaded.drop, 'Chops');
+  document.getElementById('msg').textContent = msg || (loaded.drop ? 'All sounds loaded.' :
+    'Drop your To You With Love file here to load the chops.');
+  panel.classList.toggle('done', loaded.drop && !msg);
+}
+document.getElementById('pick').addEventListener('click', () => { unlockAudio(); fileIn.click(); });
+fileIn.addEventListener('change', () => { handleFiles(fileIn.files); fileIn.value = ''; });
+window.addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drag'); });
+window.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('drag'); });
+window.addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('drag'); handleFiles(e.dataTransfer.files); });
+status(); restore();
+
+/* knob picking */
+function pickKnob(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set((e.clientX - r.left)/r.width*2 - 1, -(e.clientY - r.top)/r.height*2 + 1);
+  ray.setFromCamera(ptr, camera);
+  return ray.intersectObject(mainVol, true).length ? mainVol : null;
+}
+mainVol.rotation.y = 2.356 - volume*4.712;
+
+/* ---------- loop ---------- */
+const clock = new THREE.Clock();
+function tick() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  for (const o of pressables) {
+    const t = o.userData.target;
+    if (t !== undefined) o.position.y += (t - o.position.y) * Math.min(1, dt*28);
+    if (o.userData.pad) o.userData.mat.color.lerp(o.userData.isDown ? padPress : padBase, Math.min(1, dt*(o.userData.isDown ? 30 : 12)));
+  }
+  controls.update();
+  placeLabels();
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+window.mixer = {scene, camera, controls, pads, pressables, trigger, buffers, handleFiles, loadVisitor, loadFromUrl, backToDefault, drawLCD, get voices() { return voices; }};
+document.getElementById('load').remove();
+tick();
+}
+</script>
+</body>
+</html>
