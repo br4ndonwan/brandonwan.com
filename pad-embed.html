@@ -147,7 +147,8 @@ function canvasTex(w, h, draw) {
 
 /* ---------- sounds: timestamps measured from The Moments - To You With Love (the Preacher Man sample) ---------- */
 const PITCH = Math.pow(2, 3/12); let RATE = PITCH;  // RATE drops to 1 for a visitor's own sample;    // +3 semitones (C major -> Eb major, ~68 -> ~81 BPM), sped up like a record
-const SOUNDS = {
+const BANKS = {
+ A:{title:'PREACHER MAN', bpm:'80 BPM', info:'Pads 1-16  CHOPS', sounds:{
   1:{name:'CHOP 1', kind:'chop', t:58.4, dur:1.6},    // 0:58.4 - 1:00
   2:{name:'CHOP 2', kind:'chop', t:34.6, dur:10.4},   // 0:34.6 - 0:45
   3:{name:'CHOP 3', kind:'chop', t:27.4, dur:3.6},    // 0:27.4 - 0:31
@@ -156,7 +157,36 @@ const SOUNDS = {
   6:{name:'CHOP 6', kind:'chop', t:41.5, dur:4.0},    // 0:41.5 - 0:45.5
   7:{name:'CHOP 7', kind:'chop', t:37.7, dur:7.3},    // 0:37.7 - 0:45
   8:{name:'CHOP 8', kind:'chop', t:43.3, dur:1.7},    // 0:43.3 - 0:45
+  // top two rows: other parts of the song, cut on its bar lines (t = where it is in the song,
+  // at = where it sits in ABOUT/pad-song-b.mp3, which holds just these 8 chops back to back)
+  9:{name:'CHOP 9', kind:'chop', t:2.235, dur:3.672, at:0.0},   // Intro, bar 1 (0:02.2)
+  10:{name:'CHOP 10', kind:'chop', t:9.506, dur:3.616, at:3.922},   // Intro, bar 3 (0:09.5)
+  11:{name:'CHOP 11', kind:'chop', t:14.879, dur:1.822, at:7.788},   // Hit after the intro break (0:14.9)
+  12:{name:'CHOP 12', kind:'chop', t:16.701, dur:3.599, at:9.86},   // Intro, bar 5 (0:16.7)
+  13:{name:'CHOP 13', kind:'chop', t:63.278, dur:3.564, at:13.709},   // Verse bar with vocal (1:03.3)
+  14:{name:'CHOP 14', kind:'chop', t:100.749, dur:1.791, at:17.523},   // New section kicks in (1:40.7)
+  15:{name:'CHOP 15', kind:'chop', t:124.024, dur:3.616, at:19.564},   // Later vocal bar (2:04.0)
+  16:{name:'CHOP 16', kind:'chop', t:177.47, dur:3.521, at:23.43},   // Last bar (2:57.5)
+ }},
+ /* Runaway: the intro piano on pads 1-8 (Salamander Grand Piano by Alexander Holm, CC BY 3.0), the drop
+    (0:38.57, 22.29 s of the master) on pad 9 and "Look at ya" three times on pad 10. Files in ABOUT/runaway/ */
+ B:{title:'RUNAWAY', bpm:'86 BPM', info:'1-8 PIANO  9 DROP  10 VOCAL', sounds:{
+  1:{name:'E5',  kind:'piano', s:'Ds5', shift:1,  midi:76},
+  2:{name:'D#5', kind:'piano', s:'Ds5', shift:0,  midi:75},
+  3:{name:'C#5', kind:'piano', s:'C5',  shift:1,  midi:73},
+  4:{name:'G#5', kind:'piano', s:'A5',  shift:-1, midi:80},
+  5:{name:'E6',  kind:'piano', s:'Ds6', shift:1,  midi:88},
+  6:{name:'D#6', kind:'piano', s:'Ds6', shift:0,  midi:87},
+  7:{name:'C#6', kind:'piano', s:'C6',  shift:1,  midi:85},
+  8:{name:'A5',  kind:'piano', s:'A5',  shift:0,  midi:81},
+  9:{name:'DROP',  kind:'drop'},
+  10:{name:'VOCAL', kind:'vocal'},
+ }},
+ C:{title:'BANK C', bpm:'', info:'', sounds:{}},
+ D:{title:'BANK D', bpm:'', info:'', sounds:{}},
 };
+Object.values(BANKS).forEach(b => b.bufs = {});
+let bank = 'A', SOUNDS = BANKS.A.sounds, buffers = BANKS.A.bufs;
 const PIANO = {};
 const EMBED = {};   /*EMBED*/
 const VOCAL_START = 0.08;          // skip the lead-in so the first consonant hits on the tap
@@ -244,7 +274,7 @@ const S = W/PX.w;                     // units per concept pixel
 
 /* printed graphics on the deck */
 const ink = '#2e3033';
-const deckTex = canvasTex(2048, Math.round(2048*PX.h/PX.w), (c, w, h) => {
+const drawDeck = (c, w, h) => {
   const k = w/PX.w;
   c.setTransform(k, 0, 0, k, -PX.x0*k, -PX.y0*k);
   c.fillStyle = '#c9c6c0'; c.fillRect(PX.x0, PX.y0, PX.w, PX.h);
@@ -323,7 +353,7 @@ const deckTex = canvasTex(2048, Math.round(2048*PX.h/PX.w), (c, w, h) => {
     for (let i = 0; i <= 10; i++) { const a = (-225 + i*27) * Math.PI/180; dot(x + Math.cos(a)*66, 455 + Math.sin(a)*66, 2.2, '#4b4e52'); }
   });
   line(1450, 541, 1615, 541, '#9b9da0', 2); line(1705, 541, 1875, 541, '#9b9da0', 2); T('PAD BANK', 1660, 541, 11);
-  ['A','B','C','D'].forEach((s,i) => { const x = 1477 + i*122.7; T(s, x, 560, 11); if (i) dot(x, 575); });
+  ['A','B','C','D'].forEach((s,i) => { const x = 1477 + i*122.7; T(s, x, 560, 11); dot(x, 575); });
 
   // drum pad labels
   line(1195, 673, 1500, 673, '#55585c', 2); line(1578, 673, 1882, 673, '#55585c', 2); T('DRUMS', 1538.5, 673, 11, '#1d1f22', 'center', 700);
@@ -335,7 +365,9 @@ const deckTex = canvasTex(2048, Math.round(2048*PX.h/PX.w), (c, w, h) => {
 
   // front lip shadow
   line(PX.x0, PX.y0 + PX.h - 2, PX.x0 + PX.w, PX.y0 + PX.h - 2, 'rgba(0,0,0,.08)', 4);
-});
+};
+const deckTex = canvasTex(2048, Math.round(2048*PX.h/PX.w), drawDeck);
+const redrawDeck = () => { const cv = deckTex.image; drawDeck(cv.getContext('2d'), cv.width, cv.height); deckTex.needsUpdate = true; };
 const deckFace = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.12, DL - 0.06),
   new THREE.MeshStandardMaterial({map:deckTex, roughness:0.75, envMapIntensity:0.18}));
 deckFace.rotation.x = -Math.PI/2; deckFace.position.y = 0.003; deckFace.receiveShadow = true;
@@ -376,9 +408,11 @@ button(1355, 600, 64, 30, MAT.btn, 0.13, 0.05, 'TRACK MUTE');
 [0,1,2,3].forEach(i => button(1477 + i*122.7, 603, 64, 30, MAT.btn, 0.13, 0.05, 'BANK ' + 'ABCD'[i]));
 
 // LEDs
+let bankLed;
 [[1233, 449], [1477, 575], [732, 1350]].forEach(([x, y]) => {
   const l = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 10), MAT.led);
   put(l, x, y, 0.01);
+  if (x === 1477) bankLed = l;
 });
 
 // cursor rocker
@@ -407,6 +441,27 @@ padRows.forEach((row, r) => row.forEach((n, ci) => {
   p.userData = {press:0.12, base:0.01, name:'PAD ' + n, mat:m, pad:n};
   pressables.push(p); pads[n] = p;
 }));
+
+/* pad banks: A = Preacher Man, B = Runaway. An empty pad sits a little lower in its well and a shade
+   lighter, takes no press and shows no pointer, so it reads as switched off without shouting about it */
+const padEmpty = lin('#67645f');
+function refreshPads() {
+  pads.forEach((p, n) => {
+    if (!p) return;
+    const empty = !SOUNDS[n];
+    p.userData.empty = empty;
+    p.userData.base = empty ? -0.035 : 0.01;
+    if (!p.userData.isDown) p.userData.target = p.userData.base;
+  });
+}
+function setBank(k) {
+  if (!BANKS[k]) return;
+  bank = k; SOUNDS = BANKS[k].sounds; buffers = BANKS[k].bufs;
+  bankLed.position.x = U(1477 + 'ABCD'.indexOf(k)*122.7);
+  redrawDeck(); refreshPads();
+  const has = Object.keys(SOUNDS).length;
+  drawLCD(BANKS[k].title, has ? BANKS[k].info : 'Empty bank', has ? 'Tap a pad to play' : '');
+}
 
 // knobs
 function knob(x, y, capMat) {
@@ -488,15 +543,15 @@ function drawLCD(big, l1 = '', l2 = '') {
   const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#aebd96'); g.addColorStop(1, '#9cad84');
   c.fillStyle = g; c.fillRect(0, 0, w, h);
   c.fillStyle = '#3c4637'; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
-  c.font = '600 34px "Courier New", monospace'; c.fillText('PGM: PREACHER MAN', 18, 44);
-  c.textAlign = 'right'; c.fillText('80 BPM', w - 18, 44);
+  c.font = '600 34px "Courier New", monospace'; c.fillText('PGM: ' + BANKS[bank].title, 18, 44);
+  c.textAlign = 'right'; c.fillText(BANKS[bank].bpm, w - 18, 44);
   c.textAlign = 'left'; c.fillStyle = '#1f261c'; c.font = '600 92px "Courier New", monospace'; c.fillText(big, 40, 150);
   c.fillStyle = '#3c4637'; c.font = '600 32px "Courier New", monospace';
   c.fillText(l1, 40, 228); c.fillText(l2, 40, 266);
   c.fillRect(30, 280, w - 60, 3);
   lcdTex.needsUpdate = true;
 }
-drawLCD('PREACHER MAN', 'Pads 1-8  CHOPS', 'Tap a pad to play');
+drawLCD('PREACHER MAN', 'Pads 1-16  CHOPS', 'Tap a pad to play');
 const lcdMat = new THREE.MeshStandardMaterial({map:lcdTex, emissiveMap:lcdTex, emissive:0xffffff, emissiveIntensity:0.04, roughness:0.8});
 const lcd = new THREE.Mesh(new THREE.PlaneGeometry((HW - 140*S)*0.7, (hLen - 0.04)*0.52), lcdMat);
 lcd.rotation.x = -Math.PI/2; lcd.position.set(0, 0.002, (hLen - 0.04)*(0.54 - 0.5)); hTop.add(lcd);
@@ -595,11 +650,13 @@ function pick(e) {
 }
 const padPress = lin('#3a3633'), padBase = MAT.pad.color.clone();
 function down(obj) {
-  obj.userData.target = obj.userData.base - obj.userData.press;
   const pad = obj.userData.pad, nm = obj.userData.name;
+  if (pad && obj.userData.empty) return;          // an empty pad stays put: nothing to play
+  obj.userData.target = obj.userData.base - obj.userData.press;
   obj.userData.isDown = true;
   if (pad) trigger(pad);
   else if (nm === 'STOP') stopAll();
+  else if (nm && nm.startsWith('BANK ')) setBank(nm.slice(5));
   else if (nm === 'PLAY' || nm === 'PLAY START') trigger(9);
 }
 function up(obj) {
@@ -616,6 +673,10 @@ renderer.domElement.addEventListener('pointerdown', e => {
   if (o) { controls.enabled = false; held.set(e.pointerId, o); down(o); }
 });
 renderer.domElement.addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse' && !knobDrag) {
+    const o = held.size ? null : pick(e);
+    renderer.domElement.style.cursor = o && !o.userData.empty ? 'pointer' : '';
+  }
   if (!knobDrag || e.pointerId !== knobDrag.id) return;
   setVolume(knobDrag.v + (knobDrag.y - e.clientY)/160);
 });
@@ -665,7 +726,6 @@ window.addEventListener('pointerdown', grabFocus, true);
 
 /* ---------- audio engine ---------- */
 let actx = null, master = null, volume = 0.8, knobDrag = null;
-const buffers = {};            // pad -> AudioBuffer from the user's files
 const voices = {};             // pad -> {src, gain}
 const loaded = {drop:false, vocal:false, vox2:false};
 function unlockAudio() {
@@ -762,11 +822,11 @@ function trigger(pad) {
   } else if (snd.kind === 'piano') {
     srcs = synthPiano(snd.midi, g, t); dur = 1.6;
   } else {
-    drawLCD(label + ' ' + snd.name, 'No sound loaded yet', 'Load To You With Love');
+    drawLCD(label + ' ' + snd.name, 'Still loading', 'Try again in a moment');
     return;
   }
   voices[pad] = {srcs, gain:g};
-  const where = snd.kind === 'chop' ? (RATE === 1 ? 'CHOP' : 'CHOP  +3 semitones') : snd.kind === 'piano' ? 'GRAND PIANO' :
+  const where = snd.kind === 'chop' ? (RATE === 1 ? 'CHOP' : 'CHOP  +3 semitones') : snd.kind === 'piano' ? 'SALAMANDER GRAND PIANO' :
                 snd.kind === 'drop' ? 'BEAT  0:38 drop, 8 bars' : snd.kind === 'vocal2' ? 'VOCAL 2  your clip' : 'VOCAL  x3, like the song';
   drawLCD(label + '  ' + snd.name, where, snd.kind === 'piano' ? '' : dur.toFixed(1) + ' s');
 }
@@ -836,6 +896,7 @@ function sliceBuffer(buf, t0, dur) {
    so SOUNDS keeps the original song's timestamps and this offset maps them into the shorter file */
 const SONG_START = 27.0;
 const songRegions = () => [1, 2, 3, 4, 5, 6, 7, 8].map(p => ({pad:p, t:SOUNDS[p].t - SONG_START, dur:SOUNDS[p].dur}));
+const topRegions = () => [9, 10, 11, 12, 13, 14, 15, 16].map(p => ({pad:p, t:SOUNDS[p].at, dur:SOUNDS[p].dur}));
 
 /* small IndexedDB store so the chopped sounds survive a reload, in this browser only */
 const DB = {
@@ -846,9 +907,8 @@ const DB = {
   async get(k) { try { const db = await this.open(); return await new Promise(res => { const q = db.transaction('s').objectStore('s').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch (_) { return null; } },
 };
 
-async function loadSong(file, persist = true) {
+async function loadSong(file, persist = true, regions = songRegions(), bufs = BANKS.A.bufs) {
   status('Chopping ' + file.name + '…');
-  const regions = songRegions();
   const info = await parseWav(file).catch(() => null);
   let parts;
   if (info && (info.fmt.tag === 1 || info.fmt.tag === 3)) {
@@ -859,7 +919,7 @@ async function loadSong(file, persist = true) {
     parts = regions.map(r => bufferToWav(sliceBuffer(whole, r.t, r.dur)));
   }
   await Promise.all(regions.map(async (r, i) => {
-    buffers[r.pad] = await decode(parts[i]);
+    bufs[r.pad] = await decode(parts[i]);
     if (persist) DB.put('pad' + r.pad, parts[i]);
   }));
   loaded.drop = true;
@@ -915,7 +975,7 @@ async function loadVisitor(file, name) {
     buffers[k + 1] = await decode(bufferToWav(sliceBuffer(whole, t, len)));
   }
   RATE = 1; loaded.drop = true;
-  drawLCD(visitorName, 'Pads 1-8  CHOPS', 'Tap a pad to play');
+  drawLCD(visitorName, 'Pads 1-16  CHOPS', 'Tap a pad to play');
 }
 /* another song kept on the site, e.g. ABOUT/samples/runaway.mp3, chopped the same way */
 async function loadFromUrl(url, name) {
@@ -924,15 +984,27 @@ async function loadFromUrl(url, name) {
 }
 async function backToDefault() {
   RATE = PITCH; visitorName = '';
-  drawLCD('PREACHER MAN', 'Pads 1-8  CHOPS', 'Tap a pad to play');
+  drawLCD('PREACHER MAN', 'Pads 1-16  CHOPS', 'Tap a pad to play');
   await fromSite();
+}
+/* bank B: Runaway's piano notes, drop and vocal, kept in ABOUT/runaway/ */
+async function loadRunaway() {
+  unlockAudio();
+  const get = async u => { const r = await fetch('ABOUT/runaway/' + u); if (!r.ok) throw new Error(u); return decode(await r.arrayBuffer()); };
+  ['C5', 'Ds5', 'A5', 'C6', 'Ds6'].forEach(n => get('piano-' + n + '.mp3').then(b => pianoBufs[n] = b).catch(() => {}));
+  get('runaway-drop.mp3').then(b => BANKS.B.bufs[9] = b).catch(() => {});
+  get('runaway-look-at-ya.mp3').then(b => BANKS.B.bufs[10] = b).catch(() => {});
 }
 /* the site version: load the song file kept next to the page (ABOUT/pad-song.mp3, .m4a or .wav) */
 async function fromSite() {
   for (const n of ['pad-song.mp3', 'pad-song.m4a', 'pad-song.wav']) {
     try {
       const r = await fetch('ABOUT/' + n); if (!r.ok) continue;
-      const blob = await r.blob(); await loadSong(new File([blob], n, {type: blob.type}), false); status(); return;
+      const blob = await r.blob(); await loadSong(new File([blob], n, {type: blob.type}), false);
+      // pads 9-16: the other chops, kept in their own small file
+      fetch('ABOUT/pad-song-b.mp3').then(r => r.ok ? r.blob() : null).then(b => b && loadSong(new File([b], 'pad-song-b.mp3', {type: b.type}), false, topRegions())).catch(() => {})
+        .then(loadRunaway);
+      status(); return;
     } catch (e) {}
   }
 }
@@ -951,7 +1023,7 @@ fileIn.addEventListener('change', () => { handleFiles(fileIn.files); fileIn.valu
 window.addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drag'); });
 window.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('drag'); });
 window.addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('drag'); handleFiles(e.dataTransfer.files); });
-status(); restore();
+status(); refreshPads(); restore();
 
 /* knob picking */
 function pickKnob(e) {
@@ -969,7 +1041,7 @@ function tick() {
   for (const o of pressables) {
     const t = o.userData.target;
     if (t !== undefined) o.position.y += (t - o.position.y) * Math.min(1, dt*28);
-    if (o.userData.pad) o.userData.mat.color.lerp(o.userData.isDown ? padPress : padBase, Math.min(1, dt*(o.userData.isDown ? 30 : 12)));
+    if (o.userData.pad) o.userData.mat.color.lerp(o.userData.isDown ? padPress : o.userData.empty ? padEmpty : padBase, Math.min(1, dt*(o.userData.isDown ? 30 : 10)));
   }
   controls.update();
   placeLabels();
