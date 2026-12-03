@@ -910,7 +910,7 @@
     <div class="page-nav-popup" id="pageNavPopup"></div>
   </div>
   <nav class="e-nav" aria-label="Sections">
-    <a class="e-nav-back" href="index.html"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M12 7H2.5M6.5 2.5 2 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</a>
+    <a class="e-nav-back" href="/"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M12 7H2.5M6.5 2.5 2 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</a>
     <ol id="eNavList"><span class="e-nav-ind" aria-hidden="true"></span></ol>
   </nav>
 
@@ -918,7 +918,7 @@
   <main class="echo">
 
     <header class="row">
-      <a class="e-label e-back" href="index.html">Back</a>
+      <a class="e-label e-back" href="/">Back</a>
       <div class="e-media e-hero rf-reveal"><img src="VIDEO%20ASSETS/Refinery/cover.jpg" width="1332" height="676" alt="Refinery logo over a blue cell pattern"></div>
       <div class="e-body">
         <h1>Branding for Refinery125</h1>
@@ -1084,7 +1084,7 @@
 
   <!-- Mobile nav overlay -->
   <div class="mobile-nav-overlay" id="mobileNavOverlay">
-    <span class="mobile-nav-link" onclick="mobileNavigate('index.html')" style="align-items:center; position:sticky; top:0; background:#fff; z-index:10; margin-left:-28px; margin-right:-28px; padding: 52px 28px 20px;">
+    <span class="mobile-nav-link" onclick="mobileNavigate('/')" style="align-items:center; position:sticky; top:0; background:#fff; z-index:10; margin-left:-28px; margin-right:-28px; padding: 52px 28px 20px;">
       <img class="mobile-nav-thumb" src="pfp.png" alt="" style="object-fit:cover;">
       <span style="display:flex; flex-direction:column; gap:2px;">
         <span style="font-size:17px; font-weight:500; color:#1a1a1a; line-height:1.2;">Brandon Wan</span>
@@ -1477,7 +1477,7 @@
         if (secs[secs.length - 1].name !== name) secs.push({ el, name });
       });
       const bar = document.createElement('div'); bar.className = 'e-mbar';
-      bar.innerHTML = '<a href="index.html"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M12 7H2.5M6.5 2.5 2 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</a><button type="button" aria-expanded="false"><span></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+      bar.innerHTML = '<a href="/"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M12 7H2.5M6.5 2.5 2 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</a><button type="button" aria-expanded="false"><span></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
       const sheet = document.createElement('nav'); sheet.className = 'e-msheet'; sheet.setAttribute('aria-label', 'Sections');
       document.body.append(bar, sheet);
       const label = bar.querySelector('button span'), btn = bar.querySelector('button');
@@ -1628,7 +1628,7 @@
     const btnAbout      = document.getElementById('btn-about');
 
     btnWork.addEventListener('mouseenter', () => { clearTimeout(closeTimer); openDropdown('work', btnWork); });
-    btnWork.addEventListener('click', () => navigateTo('index.html'));
+    btnWork.addEventListener('click', () => navigateTo('/'));
 
     btnPlayground.addEventListener('mouseenter', () => { clearTimeout(closeTimer); openDropdown('playground', btnPlayground); });
     btnPlayground.addEventListener('click', () => navigateTo('playground.html'));

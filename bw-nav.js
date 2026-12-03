@@ -2,7 +2,7 @@
    Drop <script src="bw-nav.js" defer></script> into a page; it replaces the old floating nav. */
 (function () {
   var ITEMS = [
-    ['Work', 'index.html', /(^\/$|index|home|foodstash|mec|refinery|tcs|devices)/],
+    ['Work', '/', /(^\/$|index|home|foodstash|mec|refinery|tcs|devices)/],
     ['About', 'about.html', /about/],
     ['Playground', 'playground.html', /playground|posters/],
     ['Writings', 'writings.html', /writing/],

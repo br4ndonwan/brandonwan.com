@@ -2225,7 +2225,7 @@
     { title: 'LinkedIn', section: 'Actions', category: 'Profile', icon: 'blue', kw: ['linkedin','profile','social'], url: 'https://linkedin.com/in/brandontywan', target: '_blank' },
     { title: 'Twitter / X', section: 'Actions', category: 'Profile', icon: 'gray', kw: ['twitter','x','social','tweet'], url: 'https://x.com/br4ndonwan', target: '_blank' },
     { title: 'Instagram', section: 'Actions', category: 'Profile', icon: 'pink', kw: ['instagram','social','ig'], url: 'https://instagram.com/br4ndonwan', target: '_blank' },
-    { title: 'Portfolio Home', section: 'Actions', category: 'Page', icon: 'gray', kw: ['home','portfolio','main','index','work'], url: 'index.html' },
+    { title: 'Portfolio Home', section: 'Actions', category: 'Page', icon: 'gray', kw: ['home','portfolio','main','index','work'], url: '/' },
     { title: 'Playground', section: 'Actions', category: 'Page', icon: 'purple', kw: ['playground','posters','ui','experimental','social','media'], url: 'playground.html' },
   ];
 
@@ -2655,7 +2655,7 @@
   const btnAbout      = document.getElementById('btn-about');
 
   btnWork.addEventListener('mouseenter', () => { clearTimeout(closeTimer); openDropdown('work', btnWork); });
-  btnWork.addEventListener('click', () => navigateTo('index.html'));
+  btnWork.addEventListener('click', () => navigateTo('/'));
   btnPlayground.addEventListener('mouseenter', () => { clearTimeout(closeTimer); openDropdown('playground', btnPlayground); });
   btnPlayground.addEventListener('click', () => navigateTo('playground.html'));
   btnAbout.addEventListener('mouseenter', () => { clearTimeout(closeTimer); closeDropdown(); });
