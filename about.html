@@ -51,6 +51,7 @@
     .txt2{ padding-top:0; }
     .echo .txt2 > * + *{ margin-top:31px; }
     .songs li{ padding:0; } .songs li::before{ content:none; }
+    .txt .songs{ margin-top:31px !important; }   /* the general list rule zeroes this; the songs need the same gap as the rest of the column */
     .songs li + li{ margin-top:2px; }
     .songs button{ color:var(--faint); transition:color .2s var(--ease); display:inline-flex; align-items:center; gap:8px; }
     .songs button:hover, .songs button.on{ color:var(--ink); }
