@@ -924,7 +924,7 @@
 </head>
 <body class="echo-body">
 
-  <div id="page-overlay"></div>
+  <div id="page-overlay" style="display:none"></div>
 
   <!-- ── Left progress nav (bars are built from the sections below) ── -->
   <div class="page-nav-wrap" id="pageNavWrap">
@@ -1282,7 +1282,7 @@
       requestAnimationFrame(() => requestAnimationFrame(() => {
         overlay.style.opacity = '1';
       }));
-      setTimeout(() => { window.location.href = url; }, 360);
+      window.location.href = url;
     }
 
 

@@ -54,19 +54,19 @@
 
     @font-face {
       font-family: 'Geist';
-      src: url('fonts/Geist-Regular.woff2') format('woff2');
+      src: url('FONT/Geist-Regular.woff2') format('woff2');
       font-weight: 400;
       font-style: normal;
     }
     @font-face {
       font-family: 'Geist';
-      src: url('fonts/Geist-Medium.woff2') format('woff2');
+      src: url('FONT/Geist-Medium.woff2') format('woff2');
       font-weight: 500;
       font-style: normal;
     }
     @font-face {
       font-family: 'Geist';
-      src: url('fonts/Geist-SemiBold.woff2') format('woff2');
+      src: url('FONT/Geist-SemiBold.woff2') format('woff2');
       font-weight: 600;
       font-style: normal;
     }
@@ -703,7 +703,7 @@
 </head>
 <body>
 
-  <div id="page-overlay"></div>
+  <div id="page-overlay" style="display:none"></div>
 
   <div class="layout">
 
@@ -887,7 +887,7 @@
       requestAnimationFrame(() => requestAnimationFrame(() => {
         overlay.style.opacity = '1';
       }));
-      setTimeout(() => { window.location.href = url; }, 360);
+      window.location.href = url;
     }
 
     // ══════════════════════════════════════════════════

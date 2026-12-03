@@ -772,7 +772,7 @@
 <body>
 
 
-  <div id="page-overlay"></div>
+  <div id="page-overlay" style="display:none"></div>
 
   <div class="page-wrap">
 
@@ -1066,7 +1066,7 @@
         requestAnimationFrame(() => requestAnimationFrame(() => {
           overlay.style.opacity = '1';
         }));
-        setTimeout(() => { window.location.href = url; }, 360);
+        window.location.href = url;
       }
     }
 

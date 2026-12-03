@@ -46,25 +46,59 @@
       ind.style.transform = 'translateX(' + a.offsetLeft + 'px)';
       if (instant) { void ind.offsetWidth; ind.style.transition = ''; }
     }
-    place(active, true);
+    // The indicator carries over between pages: the last page saves where it was,
+    // this page starts it there and slides it home, so the nav reads as one continuous piece.
+    var KEY = 'bw-nav-from', from = null;
+    try { from = JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.removeItem(KEY); } catch (_) {}
+    if (from && Date.now() - from.t < 4000 && from.i !== active && links[from.i]) {
+      ind.style.transition = 'none';
+      ind.style.width = from.w + 'px';
+      ind.style.transform = 'translateX(' + from.x + 'px)';
+      links[active].classList.remove('is-on'); links[from.i].classList.add('is-on');
+      void ind.offsetWidth; ind.style.transition = '';
+      var go = function () { requestAnimationFrame(function () {
+        links[from.i].classList.remove('is-on'); links[active].classList.add('is-on'); place(active);
+      }); };
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+    } else {
+      place(active, true);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(active, true); });
+    }
     addEventListener('resize', function () { place(active, true); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(active, true); });
+
+    var leaving = -1;
+    function save() {
+      if (leaving < 0) return;
+      var m = new DOMMatrixReadOnly(getComputedStyle(ind).transform);
+      try { sessionStorage.setItem(KEY, JSON.stringify({ i: leaving, x: m.m41, w: ind.getBoundingClientRect().width, t: Date.now() })); } catch (_) {}
+    }
+    addEventListener('pagehide', save);
+    // coming back with the back button: put the indicator where this page belongs
+    addEventListener('pageshow', function (e) {
+      if (!e.persisted) return;
+      links.forEach(function (a) { a.classList.remove('is-on'); });
+      active = home; leaving = -1; links[active].classList.add('is-on'); place(active, true);
+    });
+    var home = active;
+
     links.forEach(function (a, i) {
       a.addEventListener('click', function (e) {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
         e.preventDefault();
         if (i === active) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
+        leaving = home;
         links[active].classList.remove('is-on'); a.classList.add('is-on'); active = i;
         place(i);
-        var href = a.getAttribute('href');
-        setTimeout(function () {
-          if (typeof window.navigateTo === 'function') { window.navigateTo(href); return; }
-          var ov = document.getElementById('page-overlay');
-          if (ov) { ov.style.transition = 'opacity .25s'; ov.style.opacity = '1'; ov.style.pointerEvents = 'all'; }
-          setTimeout(function () { location.href = href; }, ov ? 200 : 0);
-        }, 220);
+        save(); location.href = a.getAttribute('href');
       });
     });
+    // other links on the page (cards, back links) also leave straight away, with no white fade
+    window.navigateTo = (function (orig) {
+      return function (url) {
+        if (url === 'foodstash.html' && orig) return orig(url);
+        location.href = url;
+      };
+    })(window.navigateTo);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
