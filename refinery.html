@@ -899,6 +899,8 @@
       .e-msheet a.is-on { color: rgba(42,38,34,0.88); }
       .e-msheet a.is-on::before { background: rgba(42,38,34,0.88); }
     }
+    .echo .e-hero.e-hero-motion { padding-top: 0; background: none; aspect-ratio: 16 / 9; overflow: hidden; }
+    .e-hero-motion video { display: block; width: 100%; height: 100%; object-fit: cover; }
   </style>
 </head>
 <body class="echo-body">
@@ -920,7 +922,7 @@
 
     <header class="row">
       <a class="e-label e-back" href="/">Back</a>
-      <div class="e-media e-hero rf-reveal"><img src="VIDEO%20ASSETS/Refinery/cover.jpg" width="1332" height="676" alt="Refinery logo over a blue cell pattern"></div>
+      <div class="e-media e-hero e-hero-motion rf-reveal"><video autoplay loop muted playsinline preload="auto" poster="VIDEO%20ASSETS/Refinery/cover-motion-poster-v2.jpg" aria-label="Refinery identity in motion"><source src="VIDEO%20ASSETS/Refinery/cover-motion-v2.mp4" type="video/mp4"></video></div>
       <div class="e-body">
         <h1>Branding for Refinery125</h1>
         <p>Creating a 0→1 identity for Bittensor’s newest subnet.</p>
