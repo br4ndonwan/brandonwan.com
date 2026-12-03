@@ -405,7 +405,12 @@ button(1233, 478, 64, 30, MAT.btn, 0.13, 0.05, 'FULL LEVEL');
 button(1357, 478, 64, 30, MAT.btn, 0.13, 0.05, '16 LEVELS');
 button(1233, 600, 64, 30, MAT.btn, 0.13, 0.05, 'NEXT SEQ');
 button(1355, 600, 64, 30, MAT.btn, 0.13, 0.05, 'TRACK MUTE');
-[0,1,2,3].forEach(i => button(1477 + i*122.7, 603, 64, 30, MAT.btn, 0.13, 0.05, 'BANK ' + 'ABCD'[i]));
+[0,1,2,3].forEach(i => {
+  const btn = button(1477 + i*122.7, 603, 64, 30, MAT.btn, 0.13, 0.05, 'BANK ' + 'ABCD'[i]);
+  // the buttons are tiny on the About page, so the whole column (letter, light and button) presses it
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(110*S, 0.3, 90*S), new THREE.MeshBasicMaterial({visible:false}));
+  put(hit, 1477 + i*122.7, 585); hit.userData = {proxy:btn}; pressables.push(hit);
+});
 
 // LEDs
 let bankLed;
@@ -646,7 +651,8 @@ function pick(e) {
   ptr.set((e.clientX - r.left)/r.width*2 - 1, -(e.clientY - r.top)/r.height*2 + 1);
   ray.setFromCamera(ptr, camera);
   const hits = ray.intersectObjects(pressables, false);
-  return hits.length ? hits[0].object : null;
+  const o = hits.length ? hits[0].object : null;
+  return o && o.userData.proxy ? o.userData.proxy : o;
 }
 const padPress = lin('#3a3633'), padBase = MAT.pad.color.clone();
 function down(obj) {
