@@ -953,6 +953,8 @@
     .echo .row.is-section > .e-body { grid-row: 1; margin-top: 0; }
     .echo .row.is-section > .e-media, .echo .row.is-section > .e-side { grid-row: 2; margin-top: 40px; }
     .echo .row.is-section > .e-body > p:first-child { margin-top: 0; }
+    .echo .e-cover.e-hero-motion { aspect-ratio: 16 / 9; background: #191919; overflow: hidden; }
+    .e-hero-motion video { display: block; width: 100%; height: 100%; object-fit: cover; }
   </style>
 </head>
 <body class="echo-body">
@@ -975,7 +977,7 @@
 
     <header class="row">
       <a class="e-label e-back" href="/">Back</a>
-      <div class="e-media e-cover rf-reveal"><img src="VIDEO%20ASSETS/TCS/tcs-cover.jpg" width="1854" height="1024" alt="The Creative Solution logo on black"></div>
+      <div class="e-media e-cover e-hero-motion rf-reveal"><video autoplay loop muted playsinline preload="auto" poster="VIDEO%20ASSETS/TCS/tcs-cover-motion-poster-v1.jpg" aria-label="The Creative Solution logo in motion"><source src="VIDEO%20ASSETS/TCS/tcs-cover-motion-v1.mp4" type="video/mp4"></video></div>
       <div class="e-body">
         <h1>Learnings from The Creative Solution</h1>
         <p>The Creative Solution is a Vancouver-based creative agency that started as a group of students but has quickly turned into something legit by helping its partners’ visions turn into WOW moments.</p>
