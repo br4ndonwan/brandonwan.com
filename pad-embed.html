@@ -1050,7 +1050,10 @@ fileIn.addEventListener('change', () => { handleFiles(fileIn.files); fileIn.valu
 window.addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drag'); });
 window.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('drag'); });
 window.addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('drag'); handleFiles(e.dataTransfer.files); });
-status(); refreshPads(); restore();
+status(); refreshPads();
+// the About page opens on Runaway: pad-embed.html?bank=B
+{ const b = new URLSearchParams(location.search).get('bank'); if (b && BANKS[b]) setBank(b); }
+restore();
 
 /* knob picking */
 function pickKnob(e) {

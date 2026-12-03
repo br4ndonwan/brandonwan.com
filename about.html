@@ -56,7 +56,7 @@
     .songs button{ color:var(--faint); transition:color .2s var(--ease); display:inline-flex; align-items:center; gap:8px; }
     .songs button:hover, .songs button.on{ color:var(--ink); }
     .songs .eq{ display:inline-flex; gap:2px; align-items:flex-end; height:10px; width:12px; opacity:0; transition:opacity .2s; }
-    .songs button.on .eq{ opacity:1; }
+    .songs.playing button.on .eq{ opacity:1; }
     .eq i{ display:block; width:2px; height:3px; background:currentColor; border-radius:1px; }
     .playing .eq i{ animation:eq .9s var(--ease) infinite alternate; }
     .playing .eq i:nth-child(2){ animation-delay:-.3s; } .playing .eq i:nth-child(3){ animation-delay:-.6s; }
@@ -95,6 +95,7 @@
     .sugg .field input, .sugg .who input{ appearance:none; border:0; background:none; font:inherit; letter-spacing:inherit; color:var(--ink); outline:none; flex:1; min-width:0; height:100%; padding:0; }
     .sugg input::placeholder{ color:var(--faint); }
     .sugg .results{ position:absolute; left:0; right:0; top:calc(100% + 8px); z-index:5; list-style:none; padding:6px; border-radius:14px; background:#fff;
+      max-height:252px; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;   /* 5 rows of 48px, then it scrolls */
       box-shadow:0 0 0 .5px rgba(0,0,0,.08), 0 10px 30px rgba(0,0,0,.08); opacity:0; transform:translateY(-4px); pointer-events:none; transition:opacity .18s var(--out), transform .18s var(--out); }
     .sugg .results.show{ opacity:1; transform:none; pointer-events:auto; }
     .sugg .results li{ display:flex; align-items:center; gap:12px; padding:6px 8px; border-radius:9px; cursor:pointer; }
@@ -138,6 +139,8 @@
     .sugg .more:hover{ color:var(--ink); }
     .sugg .enter{ animation:sugg-in .26s var(--out) both; }
     @keyframes sugg-in{ from{ opacity:0; transform:translateY(6px); } }
+    .sugg .search{ scroll-margin-top:16px; }
+    @media (max-width:760px){ .sugg .field input, .sugg .who input{ font-size:16px; } }
     @media (prefers-reduced-motion:reduce){ .sugg .enter, .sugg .pick, .sugg .who{ animation:none; } .sugg .drawer, .sugg .win, .sugg .results{ transition:none; } }
 
     .reveal{ opacity:0; transform:translateY(6px); filter:blur(2px); transition:opacity .7s var(--ease), transform .7s var(--ease), filter .7s var(--ease); }
@@ -150,7 +153,7 @@
       .echo{ grid-template-columns:minmax(0,1fr); padding:104px 20px 140px; font-size:15px; overflow-x:clip; }
       .row{ grid-template-columns:minmax(0,1fr); }
       .pic, .txt{ grid-column:1; }
-      .pic{ width:min(100%,340px); }
+      .pic{ width:100%; }   /* photos run margin to margin, and the MPC sits centred */
       .txt{ padding-top:32px; }
       .row + .row{ margin-top:120px; }
     }
@@ -182,15 +185,15 @@
     <section class="row">
       <div class="pic reveal">
         <div class="mpc-wrap">
-          <div class="mpc"><iframe src="pad-embed.html" title="A 3D sampler you can turn and tap" allowtransparency="true"></iframe></div>
+          <div class="mpc"><iframe src="pad-embed.html?bank=B" title="A 3D sampler you can turn and tap" allowtransparency="true"></iframe></div>
           <button type="button" class="reset">Reset Rotation</button>
         </div>
       </div>
       <div class="txt txt2">
         <p class="reveal">Everybody has a little gimmick on their portfolio, right?<br>Have fun with this MPC I built. I'll be slowly adding more tracks to chop up, so feel free to leave suggestions.</p>
         <ul class="songs reveal">
-          <li><button type="button" data-song="runaway">Runaway<span class="eq"><i></i><i></i><i></i></span></button></li>
-          <li><button type="button" data-song="preacher" class="on">To You With Love<span class="eq"><i></i><i></i><i></i></span></button></li>
+          <li><button type="button" data-song="runaway" class="on">Runaway<span class="eq"><i></i><i></i><i></i></span></button></li>
+          <li><button type="button" data-song="preacher">To You With Love<span class="eq"><i></i><i></i><i></i></span></button></li>
         </ul>
         <div class="sugg reveal" id="sugg"></div>
       </div>
@@ -250,7 +253,7 @@
           window[cb]=j=>{ const seen=new Set(), out=[];
             for(const x of j.results||[]){ if(BAD.test(x.trackName+' '+x.artistName+' '+(x.collectionName||''))) continue;
               const sig=(x.trackName+'|'+x.artistName).toLowerCase(); if(seen.has(sig)) continue; seen.add(sig);
-              out.push({id:x.trackId,title:x.trackName,artist:x.artistName,year:(x.releaseDate||'').slice(0,4),art:x.artworkUrl100}); if(out.length===5) break; }
+              out.push({id:x.trackId,title:x.trackName,artist:x.artistName,year:(x.releaseDate||'').slice(0,4),art:x.artworkUrl100}); if(out.length===20) break; }
             done(out); };
           sc.onerror=()=>done([]); setTimeout(()=>window[cb]&&done([]),8000);
           sc.src='https://itunes.apple.com/search?media=music&entity=song&limit=20&term='+encodeURIComponent(term)+'&callback='+cb;
@@ -304,7 +307,8 @@
         const paint=q=>{
           out.innerHTML=items.length?items.map((s,i)=>`<li role="option" class="${i===on?'on':''}" data-i="${i}"><img src="${esc(s.art)}" alt=""><span class="t"><p>${mark(s.title,q)}</p><p>${esc(s.artist)} · ${esc(s.year)}</p></span></li>`).join(''):'<li class="none">No songs found</li>';
           out.classList.add('show');
-          out.querySelectorAll('li[data-i]').forEach(li=>{ li.onmousedown=e=>{ e.preventDefault(); pick(+li.dataset.i); }; li.onmousemove=()=>{ if(on!==+li.dataset.i){ on=+li.dataset.i; paint(q); } }; });
+          const act=out.querySelector('li.on'); if(act) act.scrollIntoView({block:'nearest'});
+          out.querySelectorAll('li[data-i]').forEach(li=>{ li.onmousedown=e=>e.preventDefault(); li.onclick=()=>pick(+li.dataset.i); li.onmousemove=()=>{ const i=+li.dataset.i; if(on!==i){ on=i; out.querySelectorAll('li[data-i]').forEach(x=>x.classList.toggle('on',+x.dataset.i===i)); } }; });
         };
         const pick=i=>{ const s=items[i]; if(!s) return; close(); picked=s; draw(); };
         input.oninput=()=>{ const q=input.value.trim(); clearTimeout(timer); if(q.length<2){ close(); return; }
@@ -314,7 +318,10 @@
           else if(e.key==='ArrowUp'){ e.preventDefault(); on=Math.max(0,on-1); paint(input.value.trim()); }
           else if(e.key==='Enter'){ e.preventDefault(); pick(on); }
           else if(e.key==='Escape') close(); };
-        input.onblur=()=>setTimeout(close,120);
+        // stay open while scrolling the list or the page (phones blur the field when you scroll); close on a tap outside
+        const outside=e=>{ if(!root.contains(e.target)||!box.contains(e.target)) close(); };
+        document.removeEventListener('pointerdown',root._outside||(()=>{})); root._outside=outside; document.addEventListener('pointerdown',outside);
+        if(matchMedia('(pointer:coarse)').matches) input.addEventListener('focus',()=>setTimeout(()=>box.scrollIntoView({block:'start',behavior:'smooth'}),250));
         input.onfocus=()=>{ if(input.value.trim().length>=2&&items.length) paint(input.value.trim()); };
       }
       draw(); load();
