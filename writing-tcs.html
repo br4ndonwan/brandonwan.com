@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="gate.js"></script>
+  <script src="bw-speed.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Thank you TCS — Brandon Wan</title>
+  <meta name="description" content="What a year at TCS taught me about being a creative.">
+  <link rel="icon" type="image/png" href="pfp.png">
+  <link rel="preload" href="FONT/IMFellDWPica-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="FONT/GoudyInitialen.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    /* reading settings, applied before the page paints */
+    (function () {
+      var s = {}; try { s = JSON.parse(localStorage.getItem('bw-read') || '{}'); } catch (e) {}
+      var h = document.documentElement;
+      h.dataset.f = /^(sans|serif|mono)$/.test(s.font) ? s.font : 'serif';
+      h.dataset.s = /^(S|M|L)$/.test(s.size) ? s.size : 'M';
+      if (s.theme === 'dark') h.classList.add('rd-dark');
+    })();
+  </script>
+  <style>
+    @font-face { font-family:'Geist RF'; src:url('FONT/Geist-Regular.woff2') format('woff2'); font-weight:400; font-display:swap; }
+    @font-face { font-family:'Geist RF'; src:url('FONT/Geist-Medium.woff2') format('woff2'); font-weight:500; font-display:swap; }
+    @font-face { font-family:'Geist Mono RF'; src:url('FONT/GeistMono-Regular.woff2') format('woff2'); font-weight:400; font-display:swap; }
+    @font-face { font-family:'IM Fell DW Pica'; src:url('FONT/IMFellDWPica-Regular.woff2') format('woff2'); font-weight:400; font-display:swap; }
+    @font-face { font-family:'IM Fell DW Pica'; src:url('FONT/IMFellDWPica-Italic.woff2') format('woff2'); font-weight:400; font-style:italic; font-display:swap; }
+    @font-face { font-family:'IM Fell DW Pica SC'; src:url('FONT/IMFellDWPicaSC-Regular.woff2') format('woff2'); font-weight:400; font-display:swap; }
+    @font-face { font-family:'Goudy Initialen'; src:url('FONT/GoudyInitialen.woff2') format('woff2'); font-display:block; }
+
+    *{ box-sizing:border-box; margin:0; padding:0; }
+    :root{ --ink:rgba(42,38,34,.88); --body:rgba(42,38,34,.72); --faint:rgba(42,38,34,.36); --head:#000;
+      --out:cubic-bezier(.23,1,.32,1); --move:cubic-bezier(.77,0,.175,1); --pad:clamp(20px,3.333vw,48px); }
+    html.rd-dark{ --ink:rgba(255,255,255,.88); --body:rgba(255,255,255,.7); --faint:rgba(255,255,255,.38); --head:#fff; }
+    html, body{ background:#fff; overflow-x:clip; transition:background-color .26s var(--out); }
+    html.rd-dark, html.rd-dark body{ background:#0e0e0e; }
+    body{ font:400 14px/1.4 'Geist RF','Geist',-apple-system,BlinkMacSystemFont,sans-serif; letter-spacing:.02em; color:var(--ink); -webkit-font-smoothing:antialiased; }
+    a{ color:inherit; text-decoration:none; }
+    button{ appearance:none; border:0; background:none; font:inherit; letter-spacing:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    button:active{ scale:.98; }
+
+    /* three columns: sidebar space, the text, reading settings */
+    .page{ display:grid; grid-template-columns:minmax(208px,1fr) minmax(0,560px) minmax(208px,1fr); column-gap:48px; align-items:start; padding:120px var(--pad) 0; }
+    .head{ grid-column:2; grid-row:1; margin-bottom:48px; }
+    .date{ display:block; font-size:15px; color:var(--faint); }
+    h1{ margin-top:10px; font-size:20px; font-weight:500; line-height:1.3; letter-spacing:-.005em; color:var(--head); }
+    .mback{ display:none; }
+    .txt{ grid-column:2; grid-row:2; min-width:0; }
+
+    /* sidebar, same as the case studies */
+    .side{ position:fixed; z-index:20; top:120px; left:var(--pad); width:204px; }
+    .side a{ display:block; color:var(--faint); transition:color .2s var(--out); }
+    .side a:hover, .side a.is-on{ color:var(--ink); }
+    .side .back{ display:inline-flex; align-items:center; gap:8px; }
+    .side .back svg{ display:block; }
+    .side ol{ list-style:none; margin:40px 0 0; padding:0 0 0 22px; position:relative; }
+    .side li + li{ margin-top:8px; }
+    .side .ind{ position:absolute; left:10px; top:0; width:2px; height:14px; border-radius:1px; background:var(--ink); opacity:0; transition:transform .45s cubic-bezier(.22,1,.36,1), opacity .2s; }
+
+    /* reading settings, styled like the sidebar */
+    .set{ grid-column:3; grid-row:1 / span 2; justify-self:end; width:204px; position:sticky; top:120px; }
+    .set .r{ display:grid; grid-template-columns:72px minmax(0,1fr); align-items:baseline; }
+    .set .r + .r{ margin-top:8px; }
+    .set .k{ color:var(--faint); }
+    .set .o{ display:flex; align-items:baseline; gap:12px; }
+    .set .o button{ color:var(--faint); line-height:19.6px; transition:color .2s var(--out); }
+    .set .o button:hover, .set .o button.on{ color:var(--ink); }
+    .set .aa2{ font-family:'IM Fell DW Pica',serif; font-size:16px; letter-spacing:0; }
+    .set .aa3{ font-family:'Geist Mono RF',ui-monospace,monospace; font-size:13px; letter-spacing:0; }
+    .setbtn{ display:none; color:var(--faint); margin-top:16px; }
+
+    /* the text */
+    .prose{ --fs:16px; --lh:1.7; font-size:var(--fs); line-height:var(--lh); color:var(--body);
+      --lhp:calc(var(--fs) * var(--lh)); --dh:calc(2 * var(--lhp) + .685 * var(--fs)); }
+    html[data-f=sans][data-s=S] .prose{ --fs:15px; --lh:1.7; }
+    html[data-f=sans][data-s=L] .prose{ --fs:18px; --lh:1.65; }
+    html[data-f=serif] .prose{ --fs:20px; --lh:1.45; font-family:'IM Fell DW Pica',Georgia,serif; letter-spacing:0; font-kerning:normal; text-align:justify; hyphens:auto; -webkit-hyphens:auto; }
+    html[data-f=serif][data-s=S] .prose{ --fs:18px; }
+    html[data-f=serif][data-s=L] .prose{ --fs:23px; --lh:1.42; }
+    html[data-f=mono] .prose{ --fs:14px; --lh:1.75; font-family:'Geist Mono RF',ui-monospace,monospace; letter-spacing:0; }
+    html[data-f=mono][data-s=S] .prose{ --fs:13px; }
+    html[data-f=mono][data-s=L] .prose{ --fs:16px; --lh:1.7; }
+    .prose p + p{ margin-top:var(--lhp); }
+    .prose h3{ font:500 max(20px, var(--fs))/1.3 'Geist RF','Geist',-apple-system,sans-serif; letter-spacing:-.005em; color:var(--head); margin:calc(var(--lhp) * 4.5) 0 16px; }
+    .prose p.outro{ margin-top:calc(var(--lhp) * 4.5); }
+    html[data-f=serif] .prose .sc{ font-family:'IM Fell DW Pica SC',serif; letter-spacing:.03em; }
+    .drop{ display:none; float:left; width:var(--dh); height:var(--dh); font-family:'Goudy Initialen',serif; font-size:calc(var(--dh) * 1.25); line-height:var(--dh); letter-spacing:0;
+      margin:calc((var(--lhp) - 1.25 * var(--fs)) / 2 + .227 * var(--fs)) calc(var(--fs) * .4) 0 0; color:var(--head); }
+    html[data-f=serif] .drop{ display:block; }
+    html[data-f=serif] .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+    /* dark: nav and footer */
+    html.rd-dark .bw-nav{ background:rgba(40,40,40,.55)!important; }
+    html.rd-dark .bw-nav a{ color:rgba(255,255,255,.4)!important; } html.rd-dark .bw-nav a.is-on{ color:#000!important; }
+    html.rd-dark .bw-footer .f-pill{ background:#181818!important; color:rgba(255,255,255,.88)!important; }
+    html.rd-dark .bw-footer .f-mail .m{ color:rgba(255,255,255,.4)!important; }
+
+    .page > *, .side{ animation:in .26s var(--out) both; }
+    @keyframes in{ from{ opacity:0; transform:translateY(6px); } }
+
+    @media (max-width:900px){
+      .page{ grid-template-columns:minmax(0,1fr); padding-top:88px; }
+      .side{ display:none; }
+      .head, .txt, .set{ grid-column:1; }
+      .head{ margin-bottom:24px; }
+      .mback{ display:inline-flex; align-items:center; gap:8px; color:var(--faint); margin-bottom:40px; }
+      .mback svg{ display:block; }
+      .setbtn{ display:inline-block; }
+      .set{ grid-row:2; justify-self:stretch; width:auto; position:static; display:none; margin-bottom:32px; }
+      .set.open{ display:block; animation:in .22s var(--out) both; }
+      .txt{ grid-row:3; }
+    }
+    @media (max-width:640px){
+      .page{ padding-top:48px; }
+      .mback{ display:none; }
+    }
+  </style>
+  <script src="bw-nav.js" data-mobile-only defer blocking="render"></script>
+</head>
+<body>
+  <nav class="side" aria-label="Sections">
+    <a class="back" href="writings.html"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M12 7H2.5M6.5 2.5 2 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</a>
+    <ol><span class="ind" aria-hidden="true"></span>
+      <li><a href="#top">Intro</a></li>
+      <li><a href="#crafting-your-space">Crafting your space</a></li>
+      <li><a href="#creatives-need-each-other">Creatives need each other</a></li>
+      <li><a href="#keeping-the-flame-lit">Keeping the flame lit</a></li>
+      <li><a href="#knowing-how-to-give-and-how-to-ask">Knowing how to give, and how to ask</a></li>
+    </ol>
+  </nav>
+
+  <main class="page" id="top">
+    <header class="head">
+      <a class="mback" href="writings.html"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M12 7H2.5M6.5 2.5 2 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</a>
+      <span class="date">December 4, 2026</span>
+      <h1>Thank you TCS</h1>
+      <button class="setbtn" type="button" aria-expanded="false">Reading settings</button>
+    </header>
+
+    <div class="set" aria-label="Reading settings">
+      <div class="r"><span class="k">Theme</span><span class="o" data-k="theme"><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></span></div>
+      <div class="r"><span class="k">Font</span><span class="o" data-k="font"><button type="button" data-v="sans" aria-label="Sans">Aa</button><button type="button" class="aa2" data-v="serif" aria-label="Serif">Aa</button><button type="button" class="aa3" data-v="mono" aria-label="Mono">Aa</button></span></div>
+      <div class="r"><span class="k">Size</span><span class="o" data-k="size"><button type="button" data-v="S">S</button><button type="button" data-v="M">M</button><button type="button" data-v="L">L</button></span></div>
+    </div>
+
+    <article class="txt">
+      <div class="prose">
+        <p><span class="drop" aria-hidden="true">A</span><span class="sr">A</span><span class="sc">s much as TCS</span> taught me about being a designer, it taught me more about being a creative. You can be both, but being a creative goes past the work you make. It means protecting your bubble and putting yourself in positions to win.</p>
+        <h3 id="crafting-your-space">Crafting your space.</h3>
+        <p>I didn’t notice how much my space mattered until I started working part-time. When my desk got messy or my routine slipped, everything got harder. Days felt less productive, my energy dipped, and the dog in me that wants to push for excellence went quiet.</p>
+        <p>People talk about finding a third space, somewhere that isn’t home or work. I think work needs its own version of that: a setup and a rhythm that feel like yours, even inside the place you’re paid to be. For me it starts with music. I make a playlist for every project, and putting it on tells my brain it’s time to work.</p>
+        <h3 id="creatives-need-each-other">Creatives need each other.</h3>
+        <p>Designing alone sucks, and having people around was probably the thing I took for granted most. At TCS I got to work beside some of the most talented and driven people I’ve met, and around them, failing felt almost impossible. Between the full-timers and the alumni, though I may not have fully realized it in the moment, I was never really on my own. Whether it was a quick ask for feedback or a one-on-one deep dive, there was always something to learn from working with others. One coworking session could solve a problem I’d been stuck on for hours. Now that my internship is over, I’m hungry to build that kind of environment again.</p>
+        <h3 id="keeping-the-flame-lit">Keeping the flame lit.</h3>
+        <p>Burnout snuck up on me when a project ran longer than planned, or when I was juggling two at once. You get so locked in that you become obsessed, because that feels like what you’re supposed to do. It can be great for the project, but it wasn’t sustainable for me. Everyone’s spark burns differently. Some people go months without burning out. Others give a project 110% and need a week to get their flame back.</p>
+        <p>What keeps me going is setting micro goals. When the only goal is finishing and handing off the project, it’s hard to stay motivated through the weeks in the middle. Small wins give you something to celebrate, and hitting one makes you want to hit the next.</p>
+        <p>The other thing is learning how to recharge. For me that means still designing, just on something unrelated to the project I’m on. For others it means stepping away completely for a day or two. What I love about sidequesting is that I’ll sometimes find something that sparks a whole new idea for the main project, without even looking for it. That’s the beauty of being a creative: you see design in everything and can pull inspiration from anything, at any time.</p>
+        <h3 id="knowing-how-to-give-and-how-to-ask">Knowing how to give, and how to ask.</h3>
+        <p>I learned the first half from being on the receiving end, and it’s something I’m still working on. Being a good teammate is more than helping when someone asks. It’s giving your opinion before they know they need it. It’s asking how their day is going, or how their week went. It’s offering to grab them something when you go on a snack run. Those small things are how trust gets built, and on a creative team, trust is what lets people share rough ideas and take honest feedback.</p>
+        <p>The other half is asking for help, and asking well. People can only help you as much as your ask lets them. Say what you’re stuck on, show where you’re at, and tell them what kind of feedback you need, whether that’s a gut check on direction or a close look at the details. Make it easy for them to say yes by keeping it short and coming prepared, so they aren’t the ones figuring out what the problem is.</p>
+        <p>And when someone does give you feedback, show them it landed. Take it, put your own spin on it, and come back with what changed. When people see their words were worth the breath, they get excited to work with you again.</p>
+        <p class="outro">Thank you again to everyone I collaborated with at TCS. Whatever kind of creative I turn out to be, I’m a product of all of you, and I owe you everything. That being said...</p>
+        <p class="sign">Let’s Fucking Build.</p>
+      </div>
+    </article>
+  </main>
+
+  <footer id="bw-footer"></footer>
+
+  <script>
+  (function () {
+    var H = document.documentElement;
+    // reading settings
+    var st = { theme: H.classList.contains('rd-dark') ? 'dark' : 'light', font: H.dataset.f, size: H.dataset.s };
+    var set = document.querySelector('.set'), btn = document.querySelector('.setbtn');
+    function apply() {
+      H.classList.toggle('rd-dark', st.theme === 'dark'); H.dataset.f = st.font; H.dataset.s = st.size;
+      set.querySelectorAll('.o').forEach(function (o) { o.querySelectorAll('button').forEach(function (b) { var on = b.dataset.v === st[o.dataset.k]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); });
+      try { localStorage.setItem('bw-read', JSON.stringify(st)); } catch (e) {}
+      requestAnimationFrame(mark);
+    }
+    set.querySelectorAll('.o button').forEach(function (b) { b.onclick = function () { st[b.parentElement.dataset.k] = b.dataset.v; apply(); }; });
+    btn.onclick = function () { var o = set.classList.toggle('open'); btn.setAttribute('aria-expanded', o); };
+
+    // sidebar: the bar follows the section you're reading
+    var links = [].slice.call(document.querySelectorAll('.side ol a')), ind = document.querySelector('.side .ind');
+    var targets = links.map(function (a, i) { return i ? document.getElementById(a.hash.slice(1)) : null; });
+    links.forEach(function (a, i) { a.addEventListener('click', function (e) { e.preventDefault(); scrollTo({ top: i ? Math.max(0, targets[i].getBoundingClientRect().top + scrollY - 120) : 0, behavior: 'smooth' }); }); });
+    function mark() {
+      var mid = innerHeight * .35, on = 0;
+      targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top < mid) on = i; });
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) on = links.length - 1;
+      links.forEach(function (a, i) { a.classList.toggle('is-on', i === on); });
+      var a = links[on]; ind.style.transform = 'translateY(' + (a.parentElement.offsetTop + (a.offsetHeight - 14) / 2) + 'px)'; ind.style.opacity = 1;
+    }
+    addEventListener('scroll', function () { requestAnimationFrame(mark); }, { passive: true });
+    addEventListener('resize', mark);
+    apply();
+    if (document.fonts) document.fonts.ready.then(mark);
+  })();
+  </script>
+  <script src="bw-footer.js" defer></script>
+</body>
+</html>

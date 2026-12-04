@@ -880,14 +880,15 @@
     .mec-card { display: grid; grid-template-columns: 264px 1fr; aspect-ratio: 666 / 380; background: #f7f7f7; overflow: hidden; font-size: 14px; line-height: 1.4; letter-spacing: 0.02em; }
     .mec-card-text { padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
     .mec-card-t { color: var(--ink); }
-    .mec-card-d { color: var(--faint); margin-top: 8px !important; }
+    .mec-card-d { color: var(--faint); margin-top: 8px !important; max-width: 36ch; text-wrap: pretty; }
     .mec-card-num { color: var(--faint); }
     .mec-card-art { background: #ececec; }
     .mec-card-art svg { display: block; width: 100%; height: 100%; }
     @media (max-width: 640px) {
-      .mec-card { grid-template-columns: 1fr; aspect-ratio: auto; }
+      /* every card as tall as the tallest one, text starting at the same height */
+      .mec-card { grid-template-columns: 1fr; grid-template-rows: auto 1fr; aspect-ratio: auto; height: 100%; }
       .mec-card-art { order: -1; aspect-ratio: 648 / 478; }
-      .mec-card-text { padding: 20px; gap: 24px; }
+      .mec-card-text { padding: 20px; gap: 24px; justify-content: flex-start; }
     }
 
     /* ── Phone: sticky top bar with Back + current section (tap for the list) ── */
