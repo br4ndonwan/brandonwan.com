@@ -31,6 +31,7 @@ export default function Shell({ children }) {
   const path = usePathname();
   const meta = routeOf(path);
   const ready = useRef(null);
+  const arrive = useRef(null); // where to land on the next page: its top, or the #section in the link
 
   // go to a page: the old one fades out, the new one fades in, the nav doesn't move
   const go = useCallback((url) => asApp(() => {
@@ -39,12 +40,13 @@ export default function Shell({ children }) {
     const here = location.pathname + location.search;
     const [tp] = to.split('#');
     if (tp === here) { if (to.includes('#')) location.hash = to.split('#')[1]; else scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    arrive.current = to;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!document.startViewTransition || reduce) { router.push(to); return; }
+    if (!document.startViewTransition || reduce) { router.push(to, { scroll: false }); return; }
     const html = document.documentElement;
     const vt = document.startViewTransition(() => new Promise((res) => {
       ready.current = res;
-      router.push(to);
+      router.push(to, { scroll: false });
       setTimeout(res, 1200); // never hold the page change longer than this
     }));
     vt.ready.then(() => html.classList.add('bw-vt'), () => {});
@@ -55,7 +57,17 @@ export default function Shell({ children }) {
   // pages tell the shell when they're on screen (ends the fade)
   useEffect(() => {
     window.__bwGo = go;
-    window.__bwPageReady = () => { const r = ready.current; ready.current = null; if (r) r(); }; // no frame wait: frames are paused until this resolves
+    window.__bwPageReady = () => {
+      // a new page always opens at the top (or at the section the link points to); back and forward keep
+      // the browser's own spot
+      const to = arrive.current; arrive.current = null;
+      if (to) {
+        const id = to.includes('#') ? decodeURIComponent(to.split('#')[1]) : '';
+        const el = id && document.getElementById(id);
+        window.scrollTo({ top: el ? el.getBoundingClientRect().top + window.scrollY : 0, left: 0, behavior: 'instant' });
+      }
+      const r = ready.current; ready.current = null; if (r) r(); // no frame wait: frames are paused until this resolves
+    };
   }, [go]);
 
   // any click on a link or a card that leads to another page here becomes a page swap
