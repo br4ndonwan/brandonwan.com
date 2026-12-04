@@ -36,7 +36,8 @@
     .row.wip .t, .row.wip .d{ color:var(--faint); }
     @media (hover:none){ .pill{ display:none; } }
     @media (max-width:900px){ .page{ grid-template-columns:minmax(0,1fr); } .col{ grid-column:1; } }
-    @media (max-width:640px){ .page{ padding-top:48px; } }
+    /* phones: the list fills the screen so the footer starts below it and the nav sits at the bottom like on other pages */
+    @media (max-width:640px){ .page{ padding-top:48px; min-height:100vh; min-height:100svh; } }
   </style>
   <script src="bw-nav.js" defer blocking="render"></script>
 </head>

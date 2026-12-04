@@ -130,13 +130,14 @@
     .vc-meta{ display:flex; justify-content:space-between; gap:16px; margin-bottom:8px; }
     .vid{ position:relative; border-radius:3px; overflow:hidden; background:#111; aspect-ratio:16/9; cursor:pointer; }
     .vid video{ display:block; width:100%; height:100%; object-fit:cover; }
-    /* a play button in the middle so it's clear the video plays; it fades while playing */
-    .vid-play{ position:absolute; left:50%; top:50%; width:56px; height:56px; margin:-28px 0 0 -28px; display:flex; align-items:center; justify-content:center; border-radius:50%;
-      color:#000; background:rgba(241,241,241,.72); -webkit-backdrop-filter:blur(30px); backdrop-filter:blur(30px); pointer-events:none;
-      transition:opacity .22s var(--out), scale .26s var(--out); }
-    .vid-play svg{ display:block; translate:1px 0; }
-    @media (hover:hover){ .vid:hover .vid-play{ scale:1.06; } }
-    .vc.is-playing .vid-play{ opacity:0; scale:.9; }
+    /* sound: videos play muted on their own; this turns the sound on */
+    .vid-snd{ position:absolute; right:10px; bottom:10px; width:32px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:50%;
+      color:#000; background:rgba(241,241,241,.72); -webkit-backdrop-filter:blur(30px); backdrop-filter:blur(30px); transition:scale .18s var(--out), background-color .2s var(--out); }
+    .vid-snd:active{ scale:.92; }
+    @media (hover:hover){ .vid-snd:hover{ background:rgba(255,255,255,.9); } }
+    .vid-snd svg{ display:block; }
+    .vid-snd .i-on, .vc.has-sound .vid-snd .i-off{ display:none; }
+    .vc.has-sound .vid-snd .i-on{ display:inline; }
     .vc-ctl{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .38s cubic-bezier(.23,1,.32,1); }
     .vc-in{ min-height:0; overflow:hidden; display:flex; align-items:center; gap:12px; opacity:0; translate:0 -6px;
       transition:opacity .2s cubic-bezier(.23,1,.32,1), translate .38s cubic-bezier(.23,1,.32,1); }
@@ -191,7 +192,7 @@
         <p><span class="drop" aria-hidden="true">A</span><span class="sr">A</span><span class="sc">ccording to multiple sources,</span> there are almost 150 known versions of Hurricane. Around 45 different artists contributed along the way, from the likes of long-time collaborators like Big Sean and Ty Dolla $ign to first-timers like Lil Baby.</p>
         <p>Here is the very first version of Hurricane, and at the time it wasn’t even called that.</p>
         <div class="ap" data-start="65" data-src="VIDEO%20ASSETS/Hurricane/hurricane-v2.m4a" data-dur="83.22" data-peaks="0.4,0.34,0.42,0.44,0.24,0.42,0.47,0.48,0.53,0.48,0.45,0.51,0.46,0.51,0.53,0.64,0.46,0.79,0.68,0.4,0.77,0.71,0.59,0.59,0.55,0.83,0.61,0.51,0.87,0.82,0.73,0.83,0.57,0.86,0.84,0.79,0.76,0.77,0.73,0.8,0.61,0.94,0.89,0.86,0.72,0.75,0.86,0.98,0.84,0.88,1.0,0.78,0.97,0.68,0.68,0.98,0.81,0.92,0.84,0.64,0.82,0.74,0.81,0.67,0.81,0.82,0.84,0.9,0.69,0.46,0.2,0.11"><div class="ap-top"><span class="ap-name">--- [V2]</span><span class="ap-time">1:23</span></div><div class="ap-strip"><button class="ap-btn" type="button" aria-label="Play --- [V2]"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="i-play" d="M4 2.4v9.2c0 .5.5.8.9.5l7-4.6c.4-.2.4-.8 0-1L4.9 1.9c-.4-.3-.9 0-.9.5z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="3" y="2.2" width="2.8" height="9.6" rx=".7"/><rect x="8.2" y="2.2" width="2.8" height="9.6" rx=".7"/></g></svg></button><div class="ap-wave" role="slider" tabindex="0" aria-label="Seek --- [V2]" aria-valuemin="0" aria-valuemax="83" aria-valuenow="0"></div></div><span class="ap-head" aria-hidden="true"></span></div>
-        <p>It didn’t have a name at all, just a file dated September 1, 2018. The beat was originally made for Good Ass Job, the album Kanye was planning with Chance the Rapper. Chance didn’t want it, so Ye took it for himself. It’s just a light freestyle and a melody riff over this lo-fi, futuristic-sounding production.</p>
+        <p>The beat was originally made for Good Ass Job, the album Kanye was planning with Chance the Rapper. Chance didn’t want it, so Ye took it for himself. It’s just a light freestyle and a melody riff over this lo-fi, futuristic-sounding production.</p>
         <p>A couple weeks later he was teasing it on Instagram as the first track on Yandhi.</p>
         <p>As Ye kept working on the song, versions started to surface on the internet, and it quickly became what fans would consider a “grail.”</p>
         <p>The version most fans fell for was the Yandhi one, with Ant Clemons on the hook.</p>
@@ -203,17 +204,16 @@
         <p>The first version is almost never the one. If Ye had stayed locked on that first version from 2018, he never would have gotten to work with Lil Baby and The Weeknd on the grander, more produced version that ended up on Donda. That version only exists because he kept coming back to the song for three years.</p>
         <p>In design, the first version is usually the obvious idea, the one anyone would have made. The stuff that makes the work yours tends to show up a few versions in, once you’ve gotten the obvious ideas out of your system.</p>
         <p>Fans still argue over which Hurricane is the best, and the biggest split is between the Yandhi version with Ant Clemons on the hook and the Donda version with The Weeknd on the hook and a verse from Lil Baby.</p>
-        <p>If you listened to both versions above, you probably already have a favourite, and plenty of people would pick the other one. There was never one right answer, just the version Ye felt was the one, and it took a lot of other versions to get there.</p>
+        <p>If you listened to both versions, you’d already have your own pick for the better one, and plenty of people would pick the other. There was never one right answer, just the version Ye felt was the one, and it took a lot of other versions to get there.</p>
         <h3 id="collaboration">Collaboration</h3>
-        <p>As mentioned, Ye worked with almost 45 different artists, and many of their contributions were references. In music, a reference is when an artist hops on a track to find a flow or lyrics that they think best fit the song.</p>
+        <p>In music, a reference is when an artist hops on a track to find a flow or lyrics that they think best fit the song.</p>
         <p>Ye is known for working with a lot of different artists. Ever since the start of his career, he’s had other people do references over his beats. If anything, I see him more as an artist and curator than a straight rapper with hard bars. A big part of what he does is knowing who to bring in, and I think designers can work the same way.</p>
         <p>Working in a design agency has helped me realize that a lot of the time, especially when you’ve been heads down on something for so long, all it needs is an extra pair of eyes. Show other designers what you have, even when it isn’t finished, and see how they’d interpret it. Someone else might push it somewhere you never would have thought of, and then you get to build off their idea instead of only your own.</p>
         <p>References are also a cheap way to test an idea. Dem Jointz recorded references on over 20 versions of Hurricane and Kevin Cossom on about 12. Ye could hear an idea in someone else’s voice before deciding if it was worth a real feature, and most of those takes never made the final song.</p>
         <p>The call still stayed with Ye. He heard dozens of interpretations and picked which ones stayed. You can take in every designer’s take on your work and still be the one who decides what it becomes.</p>
         <h3 id="archive-everything">Archive everything</h3>
-        <p>Hurricane itself started as a rejected idea. Chance passed on the beat, and Ye turned it into the first track of a new album. Three years later, that same beat was a single on Donda that charted at number six on the Billboard Hot 100.</p>
-        <p>The versions Ye cut didn’t disappear either. Fans still go back to the Ant Clemons version, and some of them like it more than the one that got released.</p>
-        <p>In design, this is the case for keeping your old versions instead of overwriting them. An idea that doesn’t fit the project you’re on can end up being the start of the next one.</p>
+        <p>Hurricane itself started as a rejected idea. Chance passed on the beat, and three years later that same beat became the foundation of a Grammy-winning song.</p>
+        <p>In design, this is the case for keeping your old versions instead of overwriting them. No exploration is a waste. An idea that doesn’t fit the project you’re on can end up being the start of the next one.</p>
         <h3 id="knowing-when-it-s-done">Knowing when it’s done</h3>
         <p>Ye never had to finish Hurricane. Just like many of his other songs, he could have just left it in the vault and released Donda without it.</p>
         <p>In design and in art, there’s no such thing as perfect. There are design principles, and ignoring them can throw a design off, but following them doesn’t make something perfect either. What you’re really doing is getting the work to a place where you can look at it and feel like this is the one.</p>
@@ -223,13 +223,13 @@
         <p>How do you know your vision is coming through? Send it to a friend, or a few friends you trust who won’t just say it’s good for the sake of it. Ask the friend who always gives you negative feedback.</p>
         <p>There’s no losing when you ask for feedback. If someone’s response is negative, push for the why. The why tells you where you’re missing the notes you were going for, and that’s what you change in the next version.</p>
         <p>Hurricane had both of those things. The hook from that 2018 freestyle made it all the way to Donda, and Ye had dozens of artists and producers giving him their take along the way. Nothing forced him to put it out, so in the end it was his call that this was the one.</p>
-        <figure class="vidfig"><div class="vc"><div class="vc-meta"><span>Donda Documentary</span><span>V-001</span></div><div class="vid"><video preload="none" playsinline poster="VIDEO%20ASSETS/Hurricane/donda-sizzle-poster.jpg" aria-label="Rick Rubin and Ye working on Donda"><source src="VIDEO%20ASSETS/Hurricane/donda-sizzle.mp4" type="video/mp4"></video><span class="vid-play" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 14 14"><path d="M4 2.4v9.2c0 .5.5.8.9.5l7-4.6c.4-.2.4-.8 0-1L4.9 1.9c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></span></div><div class="vc-ctl"><div class="vc-in"><button class="vc-play" type="button" aria-label="Play"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="i-play" d="M3.5 2.2v9.6L11.6 7z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="3" y="2.2" width="2.6" height="9.6" rx=".6"/><rect x="8.4" y="2.2" width="2.6" height="9.6" rx=".6"/></g></svg></button><div class="vc-bar" role="slider" tabindex="0" aria-label="Seek Donda Documentary"><i></i></div><span class="vc-time">0:31</span><button class="vc-fs" type="button" aria-label="Full screen"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div><figcaption>Rick Rubin giving feedback on “Junya”</figcaption></figure>
+        <figure class="vidfig"><div class="vc"><div class="vc-meta"><span>Donda Documentary</span><span>V-001</span></div><div class="vid"><video muted loop playsinline preload="none" poster="VIDEO%20ASSETS/Hurricane/donda-sizzle-poster.jpg" aria-label="Rick Rubin and Ye working on Donda"><source src="VIDEO%20ASSETS/Hurricane/donda-sizzle.mp4" type="video/mp4"></video><button class="vid-snd" type="button" aria-label="Turn sound on"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.2h2.2L7.4 2.6v8.8L4.2 8.8H2z" fill="currentColor" stroke="none"/><g class="i-on"><path d="M9.3 5a2.8 2.8 0 0 1 0 4M10.9 3.4a5 5 0 0 1 0 7.2"/></g><g class="i-off"><path d="m9.4 5.2 3.2 3.6M12.6 5.2 9.4 8.8"/></g></svg></button></div><div class="vc-ctl"><div class="vc-in"><button class="vc-play" type="button" aria-label="Pause"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="i-play" d="M3.5 2.2v9.6L11.6 7z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="3" y="2.2" width="2.6" height="9.6" rx=".6"/><rect x="8.4" y="2.2" width="2.6" height="9.6" rx=".6"/></g></svg></button><div class="vc-bar" role="slider" tabindex="0" aria-label="Seek Donda Documentary"><i></i></div><span class="vc-time">0:31</span><button class="vc-fs" type="button" aria-label="Full screen"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div><figcaption>Rick Rubin giving feedback on “Junya”</figcaption></figure>
         <p>In a mini documentary about the making of Donda that leaked in 2023, you can see Rick Rubin with Ye at Mercedes-Benz Stadium in Atlanta, where Ye was living for a few weeks while he finished the album. To me, Rubin was that friend for him: someone whose ear he could trust to tell him if it wasn’t there yet.</p>
         <p>Even then, he didn’t fully stop. The last version on the tracker, V146, is a mix test made a few days after Donda came out. Calling something done is a decision you make for now, and you can always come back to it. If Ye hadn’t made that decision in 2021, Hurricane would still be a leak on a fan tracker instead of a song anyone can play.</p>
         <p class="outro">In 2022, Hurricane won the Grammy for Best Melodic Rap Performance.</p>
         <p>You never know which version of your work is going to be your Grammy. It might be the next one, or it might be something you almost threw away. So keep your old files, and keep going until you can look at it and feel like this is the one.</p>
         <p>And once you’ve decided it’s done, own it. Celebrate it, put it out there, and let people feel it the way you intended.</p>
-        <figure class="vidfig"><div class="vc"><div class="vc-meta"><span>Free Larry Hoover Benefit Concert</span><span>V-002</span></div><div class="vid"><video preload="none" playsinline poster="VIDEO%20ASSETS/Hurricane/larry-hoover-poster.jpg" aria-label="Ye performing Hurricane at the Free Larry Hoover benefit concert"><source src="VIDEO%20ASSETS/Hurricane/larry-hoover.mp4" type="video/mp4"></video><span class="vid-play" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 14 14"><path d="M4 2.4v9.2c0 .5.5.8.9.5l7-4.6c.4-.2.4-.8 0-1L4.9 1.9c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></span></div><div class="vc-ctl"><div class="vc-in"><button class="vc-play" type="button" aria-label="Play"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="i-play" d="M3.5 2.2v9.6L11.6 7z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="3" y="2.2" width="2.6" height="9.6" rx=".6"/><rect x="8.4" y="2.2" width="2.6" height="9.6" rx=".6"/></g></svg></button><div class="vc-bar" role="slider" tabindex="0" aria-label="Seek Free Larry Hoover Benefit Concert"><i></i></div><span class="vc-time">2:46</span><button class="vc-fs" type="button" aria-label="Full screen"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div></figure>
+        <figure class="vidfig"><div class="vc"><div class="vc-meta"><span>Free Larry Hoover Benefit Concert</span><span>V-002</span></div><div class="vid"><video muted loop playsinline preload="none" poster="VIDEO%20ASSETS/Hurricane/larry-hoover-poster.jpg" aria-label="Ye performing Hurricane at the Free Larry Hoover benefit concert"><source src="VIDEO%20ASSETS/Hurricane/larry-hoover.mp4" type="video/mp4"></video><button class="vid-snd" type="button" aria-label="Turn sound on"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.2h2.2L7.4 2.6v8.8L4.2 8.8H2z" fill="currentColor" stroke="none"/><g class="i-on"><path d="M9.3 5a2.8 2.8 0 0 1 0 4M10.9 3.4a5 5 0 0 1 0 7.2"/></g><g class="i-off"><path d="m9.4 5.2 3.2 3.6M12.6 5.2 9.4 8.8"/></g></svg></button></div><div class="vc-ctl"><div class="vc-in"><button class="vc-play" type="button" aria-label="Pause"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="i-play" d="M3.5 2.2v9.6L11.6 7z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="3" y="2.2" width="2.6" height="9.6" rx=".6"/><rect x="8.4" y="2.2" width="2.6" height="9.6" rx=".6"/></g></svg></button><div class="vc-bar" role="slider" tabindex="0" aria-label="Seek Free Larry Hoover Benefit Concert"><i></i></div><span class="vc-time">2:46</span><button class="vc-fs" type="button" aria-label="Full screen"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div></figure>
       </div>
     </article>
   </main>
@@ -260,7 +260,14 @@
   /* music players and videos: one plays at a time; drag the waveform or the video bar to skip around */
   (function () {
     var media = [];
-    function solo(m) { media.forEach(function (o) { if (o !== m && !o.paused) o.pause(); }); }
+    function solo(m) {
+      if (m.tagName === 'VIDEO' && m.muted) return;                       // a silent video doesn't interrupt anything
+      media.forEach(function (o) {
+        if (o === m || o.paused) return;
+        if (o.tagName === 'VIDEO') { o.muted = true; if (o._card) o._card.classList.remove('has-sound'); }  // keep it playing, just quiet
+        else o.pause();
+      });
+    }
     function mmss(t) { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
     // drag/click/keys on a horizontal track; pct(0..1) -> onSeek
     function scrubber(track, inset, onSeek, onEnd, step) {
@@ -317,36 +324,52 @@
       draw();
     });
 
+    // videos: play (muted) while they're on screen, pause when they leave; the speaker button turns the sound on
+    var soundOK = false; // once someone turns sound on, later videos start with sound too
     document.querySelectorAll('.vc').forEach(function (card) {
-      var f = card.querySelector('.vid'), v = f.querySelector('video'), pb = card.querySelector('.vc-play'), fs = card.querySelector('.vc-fs'),
+      var f = card.querySelector('.vid'), v = f.querySelector('video'), pb = card.querySelector('.vc-play'), fs = card.querySelector('.vc-fs'), snd = card.querySelector('.vid-snd'),
           t = card.querySelector('.vc-time'), bar = card.querySelector('.vc-bar'), fill = bar.querySelector('i');
-      var total = t.textContent, raf = 0, wasPlaying = false; hook(v);
+      var total = t.textContent, raf = 0, wasPlaying = false, inView = false, held = false; v._card = card; hook(v);
       function d() { return isFinite(v.duration) ? v.duration : 0; }
       function draw() {
         fill.style.transform = 'scaleX(' + (d() ? now(v) / d() : 0) + ')';
-        t.textContent = card.classList.contains('is-started') ? mmss(now(v)) : (d() ? mmss(d()) : total);
+        t.textContent = mmss(now(v)) + ' / ' + (d() ? mmss(d()) : total);
         bar.setAttribute('aria-valuenow', Math.round(now(v)));
       }
       function loop() { draw(); if (!v.paused) raf = requestAnimationFrame(loop); }
-      function toggle() { if (v.paused) { card.classList.add('is-started'); start(v); } else v.pause(); }
-      f.addEventListener('click', toggle); pb.addEventListener('click', toggle);
+      function sound(o) {
+        v.muted = !o; card.classList.toggle('has-sound', o); snd.setAttribute('aria-label', o ? 'Turn sound off' : 'Turn sound on');
+        if (o) { soundOK = true; solo(v); if (v.paused) start(v); }
+      }
+      function go() {
+        v.muted = !soundOK; card.classList.toggle('has-sound', soundOK);
+        var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; card.classList.remove('has-sound'); start(v); });
+      }
+      snd.addEventListener('click', function (e) { e.stopPropagation(); sound(v.muted); });
+      f.addEventListener('click', function () { sound(v.muted); });            // tapping the video turns the sound on or off
+      pb.addEventListener('click', function () { if (v.paused) { held = false; go(); } else { held = true; v.pause(); } });
       fs.addEventListener('click', function () {
         if (v.requestFullscreen) v.requestFullscreen().catch(function () {}); else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
-        if (v.paused) { card.classList.add('is-started'); start(v); }
       });
-      v.addEventListener('play', function () { card.classList.add('is-playing'); pb.setAttribute('aria-label', 'Pause'); loop(); });
+      v.addEventListener('play', function () { card.classList.add('is-playing'); pb.setAttribute('aria-label', 'Pause'); cancelAnimationFrame(raf); loop(); });
       v.addEventListener('pause', function () { card.classList.remove('is-playing'); pb.setAttribute('aria-label', 'Play'); cancelAnimationFrame(raf); draw(); });
       v.addEventListener('loadedmetadata', draw);
-      v.addEventListener('ended', function () { v.currentTime = 0; card.classList.remove('is-started'); draw(); });
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (es) { es.forEach(function (e) {
+          inView = e.isIntersecting && e.intersectionRatio >= .5;
+          if (inView && !held) { v.preload = 'auto'; go(); } else if (!inView && !v.paused) v.pause();
+          if (!e.isIntersecting) held = false; // scrolling away and back starts it again
+        }); }, { threshold: [0, .5] }).observe(f);
+      }
       function seekPct(p) {
-        card.classList.add('is-started');
         if (d()) seek(v, p * d());
         else { v.preload = 'auto'; v.load(); v.addEventListener('loadedmetadata', function o() { v.removeEventListener('loadedmetadata', o); seek(v, p * v.duration); draw(); }); }
         draw();
       }
       scrubber(bar, 0, function (p) { card.classList.add('is-drag'); if (!v.paused) { wasPlaying = true; v.pause(); } seekPct(p); },
         function () { card.classList.remove('is-drag'); if (wasPlaying) start(v); wasPlaying = false; },
-        function (s) { if (d()) { card.classList.add('is-started'); seek(v, Math.min(d(), Math.max(0, v.currentTime + s))); draw(); } });
+        function (s) { if (d()) { seek(v, Math.min(d(), Math.max(0, v.currentTime + s))); draw(); } });
+      draw();
     });
   })();
   </script>
