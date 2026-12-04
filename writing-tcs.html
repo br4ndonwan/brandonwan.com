@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-f="sans" data-s="M">
 <head>
   <script src="gate.js"></script>
   <script src="bw-speed.js"></script>
@@ -8,18 +8,6 @@
   <title>Thank you TCS — Brandon Wan</title>
   <meta name="description" content="What a year at TCS taught me about being a creative.">
   <link rel="icon" type="image/png" href="pfp.png">
-  <link rel="preload" href="FONT/IMFellDWPica-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="FONT/GoudyInitialen.woff2" as="font" type="font/woff2" crossorigin>
-  <script>
-    /* reading settings, applied before the page paints */
-    (function () {
-      var s = {}; try { s = JSON.parse(localStorage.getItem('bw-reading') || '{}'); } catch (e) {}
-      var h = document.documentElement;
-      h.dataset.f = /^(sans|serif|mono)$/.test(s.font) ? s.font : 'sans';
-      h.dataset.s = /^(S|M|L)$/.test(s.size) ? s.size : 'M';
-      if (s.theme === 'dark') h.classList.add('rd-dark');
-    })();
-  </script>
   <style>
     @font-face { font-family:'Geist RF'; src:url('FONT/Geist-Regular.woff2') format('woff2'); font-weight:400; font-display:swap; }
     @font-face { font-family:'Geist RF'; src:url('FONT/Geist-Medium.woff2') format('woff2'); font-weight:500; font-display:swap; }
@@ -58,17 +46,6 @@
     .side li + li{ margin-top:8px; }
     .side .ind{ position:absolute; left:10px; top:0; width:2px; height:14px; border-radius:1px; background:var(--ink); opacity:0; transition:transform .45s cubic-bezier(.22,1,.36,1), opacity .2s; }
 
-    /* reading settings, styled like the sidebar */
-    .set{ grid-column:3; grid-row:1 / span 2; justify-self:end; width:204px; position:sticky; top:120px; }
-    .set .r{ display:grid; grid-template-columns:72px minmax(0,1fr); align-items:baseline; }
-    .set .r + .r{ margin-top:8px; }
-    .set .k{ color:var(--faint); }
-    .set .o{ display:flex; align-items:baseline; gap:12px; }
-    .set .o button{ color:var(--faint); line-height:19.6px; transition:color .2s var(--out); }
-    .set .o button:hover, .set .o button.on{ color:var(--ink); }
-    .set .aa2{ font-family:'IM Fell DW Pica',serif; font-size:16px; letter-spacing:0; }
-    .set .aa3{ font-family:'Geist Mono RF',ui-monospace,monospace; font-size:13px; letter-spacing:0; }
-    .setbtn{ display:none; color:var(--faint); margin-top:16px; }
 
     /* the text */
     .prose{ --fs:16px; --lh:1.7; font-size:var(--fs); line-height:var(--lh); color:var(--body);
@@ -102,14 +79,11 @@
     @media (max-width:900px){
       .page{ grid-template-columns:minmax(0,1fr); padding-top:88px; }
       .side{ display:none; }
-      .head, .txt, .set{ grid-column:1; }
+      .head, .txt{ grid-column:1; }
       .head{ margin-bottom:24px; }
       .mback{ display:inline-flex; align-items:center; gap:8px; color:var(--faint); margin-bottom:40px; }
       .mback svg{ display:block; }
-      .setbtn{ display:inline-block; }
-      .set{ grid-row:2; justify-self:stretch; width:auto; position:static; display:none; margin-bottom:32px; }
-      .set.open{ display:block; animation:in .22s var(--out) both; }
-      .txt{ grid-row:3; }
+      .txt{ grid-row:2; }
     }
     @media (max-width:640px){
       .page{ padding-top:48px; }
@@ -135,14 +109,7 @@
       <a class="mback" href="writings.html"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M12 7H2.5M6.5 2.5 2 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</a>
       <span class="date">December 4, 2026</span>
       <h1>Thank you TCS</h1>
-      <button class="setbtn" type="button" aria-expanded="false">Reading settings</button>
     </header>
-
-    <div class="set" aria-label="Reading settings">
-      <div class="r"><span class="k">Theme</span><span class="o" data-k="theme"><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></span></div>
-      <div class="r"><span class="k">Font</span><span class="o" data-k="font"><button type="button" data-v="sans" aria-label="Sans">Aa</button><button type="button" class="aa2" data-v="serif" aria-label="Serif">Aa</button><button type="button" class="aa3" data-v="mono" aria-label="Mono">Aa</button></span></div>
-      <div class="r"><span class="k">Size</span><span class="o" data-k="size"><button type="button" data-v="S">S</button><button type="button" data-v="M">M</button><button type="button" data-v="L">L</button></span></div>
-    </div>
 
     <article class="txt">
       <div class="prose">
@@ -170,18 +137,6 @@
 
   <script>
   (function () {
-    var H = document.documentElement;
-    // reading settings
-    var st = { theme: H.classList.contains('rd-dark') ? 'dark' : 'light', font: H.dataset.f, size: H.dataset.s };
-    var set = document.querySelector('.set'), btn = document.querySelector('.setbtn');
-    function apply() {
-      H.classList.toggle('rd-dark', st.theme === 'dark'); H.dataset.f = st.font; H.dataset.s = st.size;
-      set.querySelectorAll('.o').forEach(function (o) { o.querySelectorAll('button').forEach(function (b) { var on = b.dataset.v === st[o.dataset.k]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); });
-      try { localStorage.setItem('bw-reading', JSON.stringify(st)); } catch (e) {}
-      requestAnimationFrame(mark);
-    }
-    set.querySelectorAll('.o button').forEach(function (b) { b.onclick = function () { st[b.parentElement.dataset.k] = b.dataset.v; apply(); }; });
-    btn.onclick = function () { var o = set.classList.toggle('open'); btn.setAttribute('aria-expanded', o); };
 
     // sidebar: the bar follows the section you're reading
     var links = [].slice.call(document.querySelectorAll('.side ol a')), ind = document.querySelector('.side .ind');
@@ -196,7 +151,7 @@
     }
     addEventListener('scroll', function () { requestAnimationFrame(mark); }, { passive: true });
     addEventListener('resize', mark);
-    apply();
+    mark();
     if (document.fonts) document.fonts.ready.then(mark);
   })();
   </script>
