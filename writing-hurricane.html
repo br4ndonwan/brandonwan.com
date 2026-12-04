@@ -317,8 +317,15 @@
       draw();
     });
 
-    // videos: play (muted) while they're on screen, pause when they leave; the speaker button turns the sound on
-    var soundOK = false; // once someone turns sound on, later videos start with sound too
+    // videos: play with sound while they're on screen, pause when they leave. If the browser blocks sound
+    // before the reader has clicked anything, they start muted and the reader's first click or key turns it on.
+    var soundOK = true, waiting = [];
+    function wake(e) {
+      if (e.target.closest && e.target.closest('.vid, .ap')) return;   // the video and the players handle their own clicks
+      document.removeEventListener('pointerdown', wake, true); document.removeEventListener('keydown', wake, true);
+      waiting.forEach(function (f) { f(); }); waiting = [];
+    }
+    document.addEventListener('pointerdown', wake, true); document.addEventListener('keydown', wake, true);
     document.querySelectorAll('.vc').forEach(function (card) {
       var f = card.querySelector('.vid'), v = f.querySelector('video'), pb = card.querySelector('.vc-play'), fs = card.querySelector('.vc-fs'), 
           t = card.querySelector('.vc-time'), bar = card.querySelector('.vc-bar'), fill = bar.querySelector('i');
@@ -332,11 +339,15 @@
       function loop() { draw(); if (!v.paused) raf = requestAnimationFrame(loop); }
       function sound(o) {
         v.muted = !o; card.classList.toggle('has-sound', o);
-        if (o) { soundOK = true; solo(v); if (v.paused) start(v); }
+        soundOK = o;   // muting one keeps the next ones quiet too
+        if (o) { solo(v); if (v.paused) start(v); }
       }
       function go() {
         v.muted = !soundOK; card.classList.toggle('has-sound', soundOK);
-        var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; card.classList.remove('has-sound'); start(v); });
+        var p = v.play(); if (p && p.catch) p.catch(function () {
+          v.muted = true; card.classList.remove('has-sound'); start(v);
+          waiting.push(function () { if (inView && !v.paused && soundOK) sound(true); });
+        });
       }
       f.addEventListener('click', function () { sound(v.muted); });            // tapping the video turns the sound on or off
       pb.addEventListener('click', function () { if (v.paused) { held = false; go(); } else { held = true; v.pause(); } });
