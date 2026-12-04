@@ -183,7 +183,8 @@ const BANKS = {
   10:{name:'VOCAL', kind:'vocal'},
   11:{name:'VOX 2', kind:'vocal2'},
  }},
- C:{title:'BANK C', bpm:'', info:'', sounds:{}},
+ /* Meme board: one sound per pad, listed in ABOUT/memes/memes.json and loaded the first time the bank opens */
+ C:{title:'MEME BOARD', bpm:'', info:'Tap a pad, any pad', sounds:{}},
  D:{title:'BANK D', bpm:'', info:'', sounds:{}},
 };
 Object.values(BANKS).forEach(b => b.bufs = {});
@@ -459,6 +460,7 @@ function refreshPads() {
 }
 function setBank(k) {
   if (!BANKS[k]) return;
+  if (k === 'C') loadMemes();
   if (k === bank) return;
   Object.keys(voices).forEach(choke);              // cut anything still sounding from the other song
   bank = k; SOUNDS = BANKS[k].sounds; buffers = BANKS[k].bufs;
@@ -543,18 +545,40 @@ bezel.rotation.x = -Math.PI/2; hTop.add(bezel);
 
 const lcdCanvas = document.createElement('canvas'); lcdCanvas.width = 1024; lcdCanvas.height = 330;
 const lcdTex = new THREE.CanvasTexture(lcdCanvas); lcdTex.encoding = THREE.sRGBEncoding;
-function drawLCD(big, l1 = '', l2 = '') {
+/* The big line scrolls when it's wider than the screen: it waits a beat, slides to show the end, waits,
+   and jumps back, three times over, then rests on the start */
+const LCD_X = 40, LCD_W = 1024 - 80;
+let marquee = null;
+function paintLCD(big, l1, l2, off) {
   const c = lcdCanvas.getContext('2d'), w = 1024, h = 330;
   const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#aebd96'); g.addColorStop(1, '#9cad84');
   c.fillStyle = g; c.fillRect(0, 0, w, h);
   c.fillStyle = '#3c4637'; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
   c.font = '600 34px "Courier New", monospace'; c.fillText('PGM: ' + BANKS[bank].title, 18, 44);
   c.textAlign = 'right'; c.fillText(BANKS[bank].bpm, w - 18, 44);
-  c.textAlign = 'left'; c.fillStyle = '#1f261c'; c.font = '600 92px "Courier New", monospace'; c.fillText(big, 40, 150);
+  c.textAlign = 'left'; c.fillStyle = '#1f261c'; c.font = '600 92px "Courier New", monospace';
+  c.save(); c.beginPath(); c.rect(LCD_X - 12, 60, LCD_W + 24, 120); c.clip(); c.fillText(big, LCD_X - off, 150); c.restore();
   c.fillStyle = '#3c4637'; c.font = '600 32px "Courier New", monospace';
   c.fillText(l1, 40, 228); c.fillText(l2, 40, 266);
   c.fillRect(30, 280, w - 60, 3);
   lcdTex.needsUpdate = true;
+}
+function drawLCD(big, l1 = '', l2 = '') {
+  if (marquee) { cancelAnimationFrame(marquee.raf); marquee = null; }
+  paintLCD(big, l1, l2, 0);
+  const c = lcdCanvas.getContext('2d'); c.font = '600 92px "Courier New", monospace';
+  const over = c.measureText(big).width - LCD_W + 8;
+  if (over <= 0) return;
+  const HOLD = 900, SPEED = 260, run = over/SPEED*1000, cycle = HOLD + run + HOLD;
+  const m = marquee = {t0: performance.now()};
+  const step = now => {
+    if (marquee !== m) return;
+    const t = now - m.t0, k = t % cycle;
+    if (t >= cycle*3) { paintLCD(big, l1, l2, 0); wake(); marquee = null; return; }
+    paintLCD(big, l1, l2, k < HOLD ? 0 : k < HOLD + run ? (k - HOLD)/run*over : over);
+    wake(); m.raf = requestAnimationFrame(step);
+  };
+  m.raf = requestAnimationFrame(step);
 }
 drawLCD('TO YOU WITH LOVE', 'Pads 1-16  CHOPS', 'Tap a pad to play');
 const lcdMat = new THREE.MeshStandardMaterial({map:lcdTex, emissiveMap:lcdTex, emissive:0xffffff, emissiveIntensity:0.04, roughness:0.8});
@@ -578,6 +602,7 @@ const target = new THREE.Vector3(0, 1.1, 0.5);
 const controls = new THREE.OrbitControls(camera, renderer.domElement);
 controls.target.copy(target);
 controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.rotateSpeed = 0.7;   // a touch slower, so a small drag doesn't swing the whole machine
 controls.enablePan = false;
 controls.minDistance = 9; controls.maxDistance = 45;
 controls.maxPolarAngle = Math.PI*0.62;
@@ -654,7 +679,8 @@ let viewTouched = false, viewTween = null;
 window.addEventListener('resize', () => { fit(); if (!viewTouched) controls.saveState(); });
 fit(); controls.saveState();
 controls.addEventListener('start', () => { viewTouched = true; viewTween = null; });
-const viewMoved = () => viewTouched && camera.position.distanceTo(controls.position0) > 0.05;
+// only counts as turned (and shows Reset Rotation) past about 6 degrees, not after a nudge
+const viewMoved = () => viewTouched && camera.position.clone().sub(controls.target).angleTo(controls.position0.clone().sub(controls.target0)) > 0.1;
 /* back to the opening view: one smooth arc around the machine, then the controls forget any spin */
 function resetView() {
   if (!viewMoved()) return;
@@ -701,15 +727,33 @@ function up(obj) {
   obj.userData.isDown = false;
   obj.userData.target = obj.userData.base;
 }
-renderer.domElement.addEventListener('pointerdown', e => {
+function onDown(e) {
   controls.autoRotate = false; clearTimeout(idleTimer);
   hint.classList.add('off');
   unlockAudio();
-  const k = null;
-  if (k) { controls.enabled = false; knobDrag = {id:e.pointerId, y:e.clientY, v:volume}; return; }
   const o = pick(e);
   if (o) { controls.enabled = false; held.set(e.pointerId, o); down(o); }
-});
+  return o;
+}
+/* Turning waits for a real drag. A press is caught before the orbit controls see it: on a pad it only plays
+   the pad, and off a pad the machine starts turning once the pointer has moved 6px, so a click that
+   wobbles a little doesn't spin it. */
+let pendingTurn = null, replaying = false;
+renderer.domElement.parentElement.addEventListener('pointerdown', e => {
+  if (replaying || e.target !== renderer.domElement) return;
+  const o = onDown(e);
+  if (TOUCH || e.pointerType === 'touch') return;
+  e.stopPropagation();
+  if (!o && e.button === 0) pendingTurn = {x: e.clientX, y: e.clientY, id: e.pointerId};
+}, true);
+window.addEventListener('pointermove', e => {
+  if (!pendingTurn || e.pointerId !== pendingTurn.id) return;
+  if (Math.hypot(e.clientX - pendingTurn.x, e.clientY - pendingTurn.y) < 6) return;
+  const p = pendingTurn; pendingTurn = null; replaying = true;
+  renderer.domElement.dispatchEvent(new PointerEvent('pointerdown', {clientX: p.x, clientY: p.y, button: 0, buttons: 1, pointerId: p.id, pointerType: 'mouse', bubbles: true, cancelable: true}));
+  replaying = false;
+}, true);
+['pointerup', 'pointercancel'].forEach(ev => window.addEventListener(ev, () => { pendingTurn = null; }, true));
 renderer.domElement.addEventListener('pointermove', e => {
   if (e.pointerType === 'mouse' && !knobDrag) {
     const o = held.size ? null : pick(e);
@@ -819,6 +863,7 @@ function trigger(pad) {
   const label = 'PAD ' + pad;
   if (!snd) { drawLCD(label, 'Empty pad', ''); return; }
   unlockAudio(); if (!actx) return;
+  if (snd.kind === 'meme' && !buffers[pad]) { loadMemes(); drawLCD(snd.full, label + '  Still loading', 'Try again in a moment'); return; }
   // choke group: a new chop cuts off any chop that is still playing, so they never overlap
   if (snd.kind === 'chop') Object.keys(voices).forEach(p => { if (SOUNDS[p] && SOUNDS[p].kind === 'chop') choke(p); });
   choke(pad);
@@ -867,6 +912,7 @@ function trigger(pad) {
   voices[pad] = {srcs, gain:g};
   const where = snd.kind === 'chop' ? (RATE === 1 ? 'CHOP' : 'CHOP  +3 semitones') : snd.kind === 'piano' ? 'SALAMANDER GRAND PIANO' :
                 snd.kind === 'drop' ? 'BEAT  0:38 drop, 8 bars' : snd.kind === 'vocal2' ? 'LADIES AND GENTLEMEN' : 'VOCAL  x3, like the song';
+  if (snd.kind === 'meme') { drawLCD(snd.full, label, dur.toFixed(1) + ' s'); return; }
   drawLCD(label + '  ' + snd.name, where, snd.kind === 'piano' ? '' : dur.toFixed(1) + ' s');
 }
 
@@ -1035,6 +1081,21 @@ async function loadRunaway() {
   get('runaway-drop.mp3').then(b => BANKS.B.bufs[9] = b).catch(() => {});
   get('runaway-look-at-ya.mp3').then(b => BANKS.B.bufs[10] = b).catch(() => {});
   get('runaway-ladies-and-gentlemen.mp3').then(b => BANKS.B.bufs[11] = b).catch(() => {});
+}
+/* bank C: the meme board. ABOUT/memes/memes.json lists [{"file": "...", "name": "..."}] in pad order */
+let memesLoading = null;
+function loadMemes() {
+  if (memesLoading) return memesLoading;
+  unlockAudio();
+  return memesLoading = fetch('ABOUT/memes/memes.json').then(r => r.json()).then(list => {
+    list.slice(0, 16).forEach((m, i) => {
+      const n = i + 1, full = m.name.toUpperCase();
+      BANKS.C.sounds[n] = {name: full.length > 14 ? full.slice(0, 13) + '…' : full, full, kind: 'meme'};
+      fetch('ABOUT/memes/' + encodeURIComponent(m.file)).then(r => r.arrayBuffer()).then(decode).then(b => BANKS.C.bufs[n] = b).catch(() => {});
+    });
+    BANKS.C.info = 'Pads 1-' + Math.min(16, list.length) + '  MEMES';
+    if (bank === 'C') { redrawDeck(); refreshPads(); drawLCD('MEME BOARD', BANKS.C.info, 'Tap a pad to play'); }
+  }).catch(() => { memesLoading = null; });
 }
 /* the site version: load the song file kept next to the page (ABOUT/pad-song.mp3, .m4a or .wav) */
 async function fromSite() {

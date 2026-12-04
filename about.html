@@ -171,10 +171,11 @@
       <div class="txt">
         <p class="reveal">I'm Brandon, an Interactive Arts and Technology student at Simon Fraser University.</p>
         <p class="reveal">My dream is for people to experience my work the way they experience music. The warm hug of a Sinatra Christmas song on a frosty winter night. The almost arrogant confidence of a Yeezus-era Kanye track, the kind that makes you feel like you can do anything.</p>
+        <p class="reveal">You might forget the lyrics or even the melody of a song, but you will always remember how it made you feel. That's what I design for.</p>
         <div class="reveal">
           <p>Outside of design I'm:</p>
           <ul>
-            <li>Getting rolled in 500 Elo chess</li>
+            <li>Getting rolled in 500 elo chess</li>
             <li>Eating a fish fillet</li>
             <li>Watching the Canucks tank for Dupont</li>
           </ul>
@@ -191,10 +192,11 @@
         </div>
       </div>
       <div class="txt txt2">
-        <p class="reveal">Everybody has a little gimmick on their portfolio, right?<br>Have fun with this MPC I built. I'll be slowly adding more tracks to chop up, so feel free to leave suggestions.</p>
+        <p class="reveal">Everybody has a little gimmick on their portfolio, right?<br>Play around with this MPC I built. Hit the pads and experience music in a different way. I'll be adding more tracks to chop or load, so send me suggestions!</p>
         <ul class="songs reveal">
           <li><button type="button" data-song="runaway" class="on">Runaway<span class="eq"><i></i><i></i><i></i></span></button></li>
           <li><button type="button" data-song="preacher">To You With Love<span class="eq"><i></i><i></i><i></i></span></button></li>
+          <li><button type="button" data-song="memes">Meme Board<span class="eq"><i></i><i></i><i></i></span></button></li>
         </ul>
         <div class="sugg reveal" id="sugg"></div>
       </div>
@@ -222,6 +224,7 @@
     const SONGS={
       preacher:{ name:'To You With Love', bank:'A' },
       runaway:{ name:'Runaway', bank:'B' },
+      memes:{ name:'Meme Board', bank:'C' },
     };
     const btns=[...document.querySelectorAll('.songs button')];
     btns.forEach(b=>b.addEventListener('click',async()=>{
