@@ -5,8 +5,8 @@
   <script src="bw-speed.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Kanye made 150 versions of Hurricane — Brandon Wan</title>
-  <meta name="description" content="On iteration, through the many versions of one song.">
+  <title>Iterating ≠ perfecting — Brandon Wan</title>
+  <meta name="description" content="Kanye made almost 150 versions of Hurricane.">
   <link rel="icon" type="image/png" href="pfp.png">
   <style>
     @font-face { font-family:'Geist RF'; src:url('FONT/Geist-Regular.woff2') format('woff2'); font-weight:400; font-display:swap; }
@@ -34,6 +34,8 @@
     .date{ display:block; font-size:15px; color:var(--faint); }
     h1{ margin-top:10px; font-size:20px; font-weight:500; line-height:1.3; letter-spacing:-.005em; color:var(--head); }
     .mback{ display:none; }
+    .dek{ margin-top:16px; font-size:15px; line-height:1.4; color:var(--faint); }
+    h1 + .dek{ margin-top:4px; }
     .txt{ grid-column:2; grid-row:2; min-width:0; }
 
     /* sidebar, same as the case studies */
@@ -88,28 +90,34 @@
     @media (max-width:640px){
       .page{ padding-top:48px; }
       .mback{ display:none; }
+    .dek{ margin-top:16px; font-size:15px; line-height:1.4; color:var(--faint); }
+    h1 + .dek{ margin-top:4px; }
     }
 
     /* music player: the same grey card as the work cards on the home page */
-    .ap{ --card:rgba(242,242,242,.5); --meta:#a4a7ae; --strip:#f2f2f2; --bar:#dcdde0; --on:#a4a7ae; --head:#8c8f96;
+    .ap{ --card:rgba(242,242,242,.5); --meta:#a4a7ae; --strip:#f2f2f2; --bar:#dcdde0; --on:#a4a7ae; --head:#8c8f96; --btn:#e7e7e9; --btn-h:#dfdfe2; --ink:rgba(42,38,34,.88);
       position:relative; margin:var(--lhp) 0; padding:10px 16px; border-radius:6px; background:var(--card);
       font:400 12px/1.4 'Geist RF','Geist',-apple-system,BlinkMacSystemFont,sans-serif; letter-spacing:normal; text-align:left; color:var(--meta);
       -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
-    html.rd-dark .ap{ --card:rgba(255,255,255,.05); --meta:rgba(255,255,255,.4); --strip:rgba(255,255,255,.04); --bar:rgba(255,255,255,.14); --on:rgba(255,255,255,.45); --head:rgba(255,255,255,.6); }
-    .ap-top{ display:flex; align-items:center; gap:6px; margin-bottom:8px; }
-    .ap-btn{ display:flex; align-items:center; justify-content:center; width:16px; height:16px; margin-left:-2px; color:var(--meta); transition:color .2s var(--out), scale .18s var(--out); }
-    .ap-btn:active{ scale:.9; }
-    @media (hover:hover){ .ap-btn:hover{ color:#000; } html.rd-dark .ap-btn:hover{ color:#fff; } }
-    .ap-btn svg{ display:block; width:12px; height:12px; }
-    .ap-btn .i-pause, .ap.is-playing .ap-btn .i-play{ display:none; }
-    .ap.is-playing .ap-btn .i-pause{ display:inline; }
+    html.rd-dark .ap{ --card:rgba(255,255,255,.05); --meta:rgba(255,255,255,.4); --strip:rgba(255,255,255,.04); --bar:rgba(255,255,255,.14); --on:rgba(255,255,255,.45); --head:rgba(255,255,255,.6); --btn:rgba(255,255,255,.08); --btn-h:rgba(255,255,255,.12); --ink:#fff; }
+    .ap-top{ display:flex; align-items:center; gap:16px; margin-bottom:8px; }
     .ap-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .ap-time{ font-variant-numeric:tabular-nums; }
-    .ap-wave{ position:relative; display:flex; align-items:center; justify-content:space-between; height:52px; padding:0 12px; border-radius:3px; cursor:pointer; touch-action:none; outline:none; background:var(--strip); }
-    .ap-wave:focus-visible{ box-shadow:0 0 0 2px var(--bar); }
+    .ap-strip{ display:flex; align-items:center; gap:4px; height:56px; padding:0 8px; border-radius:3px; background:var(--strip); }
+    .ap-btn{ flex:none; display:flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:50%; color:var(--meta); background:var(--btn);
+      transition:color .2s var(--out), background-color .2s var(--out), scale .18s var(--out); }
+    .ap-btn:active{ scale:.92; }
+    @media (hover:hover){ .ap-btn:hover{ color:var(--ink); background:var(--btn-h); } }
+    .ap-btn svg{ display:block; }
+    .ap-btn .i-play{ translate:1px 0; }
+    .ap-btn .i-pause, .ap.is-playing .ap-btn .i-play{ display:none; }
+    .ap.is-playing .ap-btn{ color:var(--ink); }
+    .ap.is-playing .ap-btn .i-pause{ display:inline; }
+    .ap-wave{ position:relative; flex:1; min-width:0; display:flex; align-items:center; justify-content:space-between; height:100%; padding:0 8px; cursor:pointer; touch-action:none; outline:none; }
+    .ap-wave:focus-visible{ box-shadow:0 0 0 2px var(--bar); border-radius:3px; }
     .ap-wave i{ flex:0 0 2px; border-radius:1px; background:var(--bar); transition:background-color .12s linear; }
     .ap-wave i.on{ background:var(--on); }
-    .ap-head{ position:absolute; z-index:2; top:10px; bottom:10px; left:0; width:2px; margin-left:-1px; border-radius:1px; background:var(--head); pointer-events:none; opacity:0; transition:opacity .2s var(--out); }
+    .ap-head{ position:absolute; z-index:2; top:12px; bottom:12px; left:0; width:2px; margin-left:-1px; border-radius:1px; background:var(--head); pointer-events:none; opacity:0; transition:opacity .2s var(--out); }
     .ap.is-started .ap-head{ opacity:1; }
     .ap.is-empty .ap-wave{ cursor:default; }
 
@@ -122,6 +130,13 @@
     .vc-meta{ display:flex; justify-content:space-between; gap:16px; margin-bottom:8px; }
     .vid{ position:relative; border-radius:3px; overflow:hidden; background:#111; aspect-ratio:16/9; cursor:pointer; }
     .vid video{ display:block; width:100%; height:100%; object-fit:cover; }
+    /* a play button in the middle so it's clear the video plays; it fades while playing */
+    .vid-play{ position:absolute; left:50%; top:50%; width:56px; height:56px; margin:-28px 0 0 -28px; display:flex; align-items:center; justify-content:center; border-radius:50%;
+      color:#000; background:rgba(241,241,241,.72); -webkit-backdrop-filter:blur(30px); backdrop-filter:blur(30px); pointer-events:none;
+      transition:opacity .22s var(--out), scale .26s var(--out); }
+    .vid-play svg{ display:block; translate:1px 0; }
+    @media (hover:hover){ .vid:hover .vid-play{ scale:1.06; } }
+    .vc.is-playing .vid-play{ opacity:0; scale:.9; }
     .vc-ctl{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .38s cubic-bezier(.23,1,.32,1); }
     .vc-in{ min-height:0; overflow:hidden; display:flex; align-items:center; gap:12px; opacity:0; translate:0 -6px;
       transition:opacity .2s cubic-bezier(.23,1,.32,1), translate .38s cubic-bezier(.23,1,.32,1); }
@@ -148,14 +163,14 @@
     .hero{ margin:32px 0 0; background:#111; aspect-ratio:1600 / 1066; overflow:hidden; }
     .hero img{ display:block; width:100%; height:100%; object-fit:cover; }
   </style>
-  <script src="bw-nav.js" data-mobile-only defer blocking="render"></script>
+  <script src="bw-nav.js" data-mobile-only data-case data-back="writings.html" defer blocking="render"></script>
 </head>
 <body>
   <nav class="side" aria-label="Sections">
     <a class="back" href="writings.html"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M12 7H2.5M6.5 2.5 2 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</a>
     <ol><span class="ind" aria-hidden="true"></span>
       <li><a href="#top">Intro</a></li>
-      <li><a href="#iterating-perfecting">Iterating ≠ perfecting</a></li>
+      <li><a href="#keep-going">Keep going</a></li>
       <li><a href="#collaboration">Collaboration</a></li>
       <li><a href="#archive-everything">Archive everything</a></li>
       <li><a href="#knowing-when-it-s-done">Knowing when it’s done</a></li>
@@ -166,7 +181,8 @@
     <header class="head">
       <a class="mback" href="writings.html"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M12 7H2.5M6.5 2.5 2 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</a>
       <span class="date">November 28, 2026</span>
-      <h1>Kanye made 150 versions of Hurricane</h1>
+      <h1>Iterating ≠ perfecting</h1>
+      <p class="dek">Kanye made almost 150 versions of Hurricane</p>
       <figure class="hero"><img src="VIDEO%20ASSETS/Hurricane/hurricane-header.jpg" width="1600" height="1066" alt="Ye alone on stage in a dark stadium, two spotlights crossing above him and phone lights in the stands" fetchpriority="high"></figure>
     </header>
 
@@ -174,19 +190,20 @@
       <div class="prose">
         <p><span class="drop" aria-hidden="true">A</span><span class="sr">A</span><span class="sc">ccording to multiple sources,</span> there are almost 150 known versions of Hurricane. Around 45 different artists contributed along the way, from the likes of long-time collaborators like Big Sean and Ty Dolla $ign to first-timers like Lil Baby.</p>
         <p>Here is the very first version of Hurricane, and at the time it wasn’t even called that.</p>
-        <div class="ap" data-start="65" data-src="VIDEO%20ASSETS/Hurricane/hurricane-v2.m4a" data-dur="83.22" data-peaks="0.4,0.34,0.42,0.44,0.24,0.42,0.47,0.48,0.53,0.48,0.45,0.51,0.46,0.51,0.53,0.64,0.46,0.79,0.68,0.4,0.77,0.71,0.59,0.59,0.55,0.83,0.61,0.51,0.87,0.82,0.73,0.83,0.57,0.86,0.84,0.79,0.76,0.77,0.73,0.8,0.61,0.94,0.89,0.86,0.72,0.75,0.86,0.98,0.84,0.88,1.0,0.78,0.97,0.68,0.68,0.98,0.81,0.92,0.84,0.64,0.82,0.74,0.81,0.67,0.81,0.82,0.84,0.9,0.69,0.46,0.2,0.11"><div class="ap-top"><button class="ap-btn" type="button" aria-label="Play --- [V2]"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="i-play" d="M3.5 2.2v9.6L11.6 7z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="3" y="2.2" width="2.6" height="9.6" rx=".6"/><rect x="8.4" y="2.2" width="2.6" height="9.6" rx=".6"/></g></svg></button><span class="ap-name">--- [V2]</span><span class="ap-time">1:23</span></div><div class="ap-wave" role="slider" tabindex="0" aria-label="Seek --- [V2]" aria-valuemin="0" aria-valuemax="83" aria-valuenow="0"></div><span class="ap-head" aria-hidden="true"></span></div>
+        <div class="ap" data-start="65" data-src="VIDEO%20ASSETS/Hurricane/hurricane-v2.m4a" data-dur="83.22" data-peaks="0.4,0.34,0.42,0.44,0.24,0.42,0.47,0.48,0.53,0.48,0.45,0.51,0.46,0.51,0.53,0.64,0.46,0.79,0.68,0.4,0.77,0.71,0.59,0.59,0.55,0.83,0.61,0.51,0.87,0.82,0.73,0.83,0.57,0.86,0.84,0.79,0.76,0.77,0.73,0.8,0.61,0.94,0.89,0.86,0.72,0.75,0.86,0.98,0.84,0.88,1.0,0.78,0.97,0.68,0.68,0.98,0.81,0.92,0.84,0.64,0.82,0.74,0.81,0.67,0.81,0.82,0.84,0.9,0.69,0.46,0.2,0.11"><div class="ap-top"><span class="ap-name">--- [V2]</span><span class="ap-time">1:23</span></div><div class="ap-strip"><button class="ap-btn" type="button" aria-label="Play --- [V2]"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="i-play" d="M4 2.4v9.2c0 .5.5.8.9.5l7-4.6c.4-.2.4-.8 0-1L4.9 1.9c-.4-.3-.9 0-.9.5z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="3" y="2.2" width="2.8" height="9.6" rx=".7"/><rect x="8.2" y="2.2" width="2.8" height="9.6" rx=".7"/></g></svg></button><div class="ap-wave" role="slider" tabindex="0" aria-label="Seek --- [V2]" aria-valuemin="0" aria-valuemax="83" aria-valuenow="0"></div></div><span class="ap-head" aria-hidden="true"></span></div>
         <p>It didn’t have a name at all, just a file dated September 1, 2018. The beat was originally made for Good Ass Job, the album Kanye was planning with Chance the Rapper. Chance didn’t want it, so Ye took it for himself. It’s just a light freestyle and a melody riff over this lo-fi, futuristic-sounding production.</p>
         <p>A couple weeks later he was teasing it on Instagram as the first track on Yandhi.</p>
-        <p>As Ye kept working on the song, versions started to surface on the internet, and it quickly became what fans would consider a “grail.” He revised it on and off from 2018 until 2021, when it finally got released on Donda.</p>
-        <p>With so many versions out there, the community became pretty split on which one was their favourite. The most notable would be the Yandhi version with Ant Clemons on the hook, versus the version that ended up getting released, with The Weeknd on the hook and a verse from Lil Baby.</p>
+        <p>As Ye kept working on the song, versions started to surface on the internet, and it quickly became what fans would consider a “grail.”</p>
+        <p>The version most fans fell for was the Yandhi one, with Ant Clemons on the hook.</p>
+        <div class="ap" data-src="VIDEO%20ASSETS/Hurricane/hurricane-v26.m4a" data-dur="268.03" data-peaks="0.12,0.25,0.34,0.34,0.59,0.65,0.67,0.68,0.63,0.7,0.64,0.4,0.39,0.45,0.74,0.79,0.78,0.78,0.76,0.82,0.84,0.72,0.75,0.71,0.61,0.66,0.68,0.64,0.65,0.69,0.6,0.58,0.61,0.66,0.69,0.65,0.81,0.71,0.69,0.79,0.67,0.7,0.76,0.77,0.77,0.71,0.65,0.67,0.62,0.63,0.67,0.65,0.59,0.6,0.6,0.65,0.64,0.88,0.88,0.94,0.96,0.99,0.93,0.92,1.0,0.99,0.96,0.97,0.79,0.62,0.17,0.08"><div class="ap-top"><span class="ap-name">Hurricane [V26]</span><span class="ap-time">4:28</span></div><div class="ap-strip"><button class="ap-btn" type="button" aria-label="Play Hurricane [V26]"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="i-play" d="M4 2.4v9.2c0 .5.5.8.9.5l7-4.6c.4-.2.4-.8 0-1L4.9 1.9c-.4-.3-.9 0-.9.5z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="3" y="2.2" width="2.8" height="9.6" rx=".7"/><rect x="8.2" y="2.2" width="2.8" height="9.6" rx=".7"/></g></svg></button><div class="ap-wave" role="slider" tabindex="0" aria-label="Seek Hurricane [V26]" aria-valuemin="0" aria-valuemax="268" aria-valuenow="0"></div></div><span class="ap-head" aria-hidden="true"></span></div>
+        <p>Ye revised it on and off from 2018 until 2021, when it finally got released on Donda.</p>
         <p>And here’s the version that ended up on Donda.</p>
-        <div class="ap" data-src="VIDEO%20ASSETS/Hurricane/hurricane-v143.m4a" data-dur="240.58" data-peaks="0.48,0.49,0.45,0.71,0.95,0.91,0.96,0.94,0.89,0.92,0.9,0.54,0.59,0.81,0.95,0.92,0.87,0.95,0.93,0.91,0.91,0.97,0.92,0.93,0.58,0.41,0.91,0.92,1.0,0.93,0.93,0.95,0.7,0.46,0.42,0.98,0.91,0.91,0.9,0.97,0.92,0.91,0.93,0.9,0.92,0.89,0.97,0.94,0.89,0.92,0.96,0.9,0.87,0.94,0.45,0.45,0.42,0.42,0.49,0.45,0.43,0.75,0.81,0.75,0.72,0.77,0.8,0.8,0.61,0.62,0.52,0.08"><div class="ap-top"><button class="ap-btn" type="button" aria-label="Play Hurricane [V143]"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="i-play" d="M3.5 2.2v9.6L11.6 7z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="3" y="2.2" width="2.6" height="9.6" rx=".6"/><rect x="8.4" y="2.2" width="2.6" height="9.6" rx=".6"/></g></svg></button><span class="ap-name">Hurricane [V143]</span><span class="ap-time">4:01</span></div><div class="ap-wave" role="slider" tabindex="0" aria-label="Seek Hurricane [V143]" aria-valuemin="0" aria-valuemax="241" aria-valuenow="0"></div><span class="ap-head" aria-hidden="true"></span></div>
-        <h3 id="iterating-perfecting">Iterating ≠ perfecting</h3>
-        <p>In design and in art, there’s no such thing as perfect. There are design principles, and ignoring them can throw a design off, but following them doesn’t make something perfect either. What you’re really doing is getting the work to a place where you can look at it and feel like this is the one.</p>
-        <p>That almost never happens on the first try. If Ye had stayed locked on that first version from 2018, he never would have gotten to work with Lil Baby and The Weeknd on the grander, more produced version that ended up on Donda. That version only exists because he kept coming back to the song for three years.</p>
-        <p>Fans still argue over which Hurricane is the best. There was never one right answer, just the version Ye felt was the one, and it took a lot of other versions to get there.</p>
-        <p>Here’s the Yandhi version with Ant Clemons on the hook. A lot of fans would still pick this one over what got released.</p>
-        <div class="ap" data-src="VIDEO%20ASSETS/Hurricane/hurricane-v26.m4a" data-dur="268.03" data-peaks="0.12,0.25,0.34,0.34,0.59,0.65,0.67,0.68,0.63,0.7,0.64,0.4,0.39,0.45,0.74,0.79,0.78,0.78,0.76,0.82,0.84,0.72,0.75,0.71,0.61,0.66,0.68,0.64,0.65,0.69,0.6,0.58,0.61,0.66,0.69,0.65,0.81,0.71,0.69,0.79,0.67,0.7,0.76,0.77,0.77,0.71,0.65,0.67,0.62,0.63,0.67,0.65,0.59,0.6,0.6,0.65,0.64,0.88,0.88,0.94,0.96,0.99,0.93,0.92,1.0,0.99,0.96,0.97,0.79,0.62,0.17,0.08"><div class="ap-top"><button class="ap-btn" type="button" aria-label="Play Hurricane [V26]"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="i-play" d="M3.5 2.2v9.6L11.6 7z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="3" y="2.2" width="2.6" height="9.6" rx=".6"/><rect x="8.4" y="2.2" width="2.6" height="9.6" rx=".6"/></g></svg></button><span class="ap-name">Hurricane [V26]</span><span class="ap-time">4:28</span></div><div class="ap-wave" role="slider" tabindex="0" aria-label="Seek Hurricane [V26]" aria-valuemin="0" aria-valuemax="268" aria-valuenow="0"></div><span class="ap-head" aria-hidden="true"></span></div>
+        <div class="ap" data-src="VIDEO%20ASSETS/Hurricane/hurricane-v143.m4a" data-dur="240.58" data-peaks="0.48,0.49,0.45,0.71,0.95,0.91,0.96,0.94,0.89,0.92,0.9,0.54,0.59,0.81,0.95,0.92,0.87,0.95,0.93,0.91,0.91,0.97,0.92,0.93,0.58,0.41,0.91,0.92,1.0,0.93,0.93,0.95,0.7,0.46,0.42,0.98,0.91,0.91,0.9,0.97,0.92,0.91,0.93,0.9,0.92,0.89,0.97,0.94,0.89,0.92,0.96,0.9,0.87,0.94,0.45,0.45,0.42,0.42,0.49,0.45,0.43,0.75,0.81,0.75,0.72,0.77,0.8,0.8,0.61,0.62,0.52,0.08"><div class="ap-top"><span class="ap-name">Hurricane [V143]</span><span class="ap-time">4:01</span></div><div class="ap-strip"><button class="ap-btn" type="button" aria-label="Play Hurricane [V143]"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="i-play" d="M4 2.4v9.2c0 .5.5.8.9.5l7-4.6c.4-.2.4-.8 0-1L4.9 1.9c-.4-.3-.9 0-.9.5z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="3" y="2.2" width="2.8" height="9.6" rx=".7"/><rect x="8.2" y="2.2" width="2.8" height="9.6" rx=".7"/></g></svg></button><div class="ap-wave" role="slider" tabindex="0" aria-label="Seek Hurricane [V143]" aria-valuemin="0" aria-valuemax="241" aria-valuenow="0"></div></div><span class="ap-head" aria-hidden="true"></span></div>
+        <h3 id="keep-going">Keep going</h3>
+        <p>The first version is almost never the one. If Ye had stayed locked on that first version from 2018, he never would have gotten to work with Lil Baby and The Weeknd on the grander, more produced version that ended up on Donda. That version only exists because he kept coming back to the song for three years.</p>
+        <p>In design, the first version is usually the obvious idea, the one anyone would have made. The stuff that makes the work yours tends to show up a few versions in, once you’ve gotten the obvious ideas out of your system.</p>
+        <p>Fans still argue over which Hurricane is the best, and the biggest split is between the Yandhi version with Ant Clemons on the hook and the Donda version with The Weeknd on the hook and a verse from Lil Baby.</p>
+        <p>If you listened to both versions above, you probably already have a favourite, and plenty of people would pick the other one. There was never one right answer, just the version Ye felt was the one, and it took a lot of other versions to get there.</p>
         <h3 id="collaboration">Collaboration</h3>
         <p>As mentioned, Ye worked with almost 45 different artists, and many of their contributions were references. In music, a reference is when an artist hops on a track to find a flow or lyrics that they think best fit the song.</p>
         <p>Ye is known for working with a lot of different artists. Ever since the start of his career, he’s had other people do references over his beats. If anything, I see him more as an artist and curator than a straight rapper with hard bars. A big part of what he does is knowing who to bring in, and I think designers can work the same way.</p>
@@ -199,20 +216,20 @@
         <p>In design, this is the case for keeping your old versions instead of overwriting them. An idea that doesn’t fit the project you’re on can end up being the start of the next one.</p>
         <h3 id="knowing-when-it-s-done">Knowing when it’s done</h3>
         <p>Ye never had to finish Hurricane. Just like many of his other songs, he could have just left it in the vault and released Donda without it.</p>
-        <p>If there’s no perfect version and no deadline, nothing tells you when to stop. I think knowing when something is done really starts with trusting your taste and trusting the people around you.</p>
-        <p>When I was just getting started in design, I made a first version of my portfolio and had no idea when it was good. I just kept adding stuff, removing stuff, changing things. It never felt like I was making progress, because I didn’t know what I wanted or what feeling I was trying to get across.</p>
-        <p>The second time around, it took me one week to completely revamp it. I knew going in what I wanted and the feeling I wanted it to give off.</p>
+        <p>In design and in art, there’s no such thing as perfect. There are design principles, and ignoring them can throw a design off, but following them doesn’t make something perfect either. What you’re really doing is getting the work to a place where you can look at it and feel like this is the one.</p>
+        <p>So with no perfect version and no deadline, nothing tells you when to stop. I think knowing when something is done really starts with trusting your taste and trusting the people around you.</p>
+        <p>When I was just getting started in design, I made a first version of my portfolio and had no idea when it was good. I just kept adding stuff, removing stuff, changing things. It never felt like I was making progress, because I didn’t know what I wanted or what feeling I was trying to get across. The second time around, it took me one week to completely revamp it. I knew going in what I wanted and the feeling I wanted it to give off.</p>
         <p>So before you start iterating, decide how you want the thing to feel. Your instincts and your taste are your superpower, and you have to know how to use them. Without at least a vision, there’s no end of the tunnel, and every version just leads to another one.</p>
         <p>How do you know your vision is coming through? Send it to a friend, or a few friends you trust who won’t just say it’s good for the sake of it. Ask the friend who always gives you negative feedback.</p>
         <p>There’s no losing when you ask for feedback. If someone’s response is negative, push for the why. The why tells you where you’re missing the notes you were going for, and that’s what you change in the next version.</p>
         <p>Hurricane had both of those things. The hook from that 2018 freestyle made it all the way to Donda, and Ye had dozens of artists and producers giving him their take along the way. Nothing forced him to put it out, so in the end it was his call that this was the one.</p>
-        <figure class="vidfig"><div class="vc"><div class="vc-meta"><span>Donda Documentary</span><span>V-001</span></div><div class="vid"><video preload="none" playsinline poster="VIDEO%20ASSETS/Hurricane/donda-sizzle-poster.jpg" aria-label="Rick Rubin and Ye working on Donda"><source src="VIDEO%20ASSETS/Hurricane/donda-sizzle.mp4" type="video/mp4"></video></div><div class="vc-ctl"><div class="vc-in"><button class="vc-play" type="button" aria-label="Play"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="i-play" d="M3.5 2.2v9.6L11.6 7z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="3" y="2.2" width="2.6" height="9.6" rx=".6"/><rect x="8.4" y="2.2" width="2.6" height="9.6" rx=".6"/></g></svg></button><div class="vc-bar" role="slider" tabindex="0" aria-label="Seek Donda Documentary"><i></i></div><span class="vc-time">0:31</span><button class="vc-fs" type="button" aria-label="Full screen"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div><figcaption>Rick Rubin giving feedback on “Junya”</figcaption></figure>
+        <figure class="vidfig"><div class="vc"><div class="vc-meta"><span>Donda Documentary</span><span>V-001</span></div><div class="vid"><video preload="none" playsinline poster="VIDEO%20ASSETS/Hurricane/donda-sizzle-poster.jpg" aria-label="Rick Rubin and Ye working on Donda"><source src="VIDEO%20ASSETS/Hurricane/donda-sizzle.mp4" type="video/mp4"></video><span class="vid-play" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 14 14"><path d="M4 2.4v9.2c0 .5.5.8.9.5l7-4.6c.4-.2.4-.8 0-1L4.9 1.9c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></span></div><div class="vc-ctl"><div class="vc-in"><button class="vc-play" type="button" aria-label="Play"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="i-play" d="M3.5 2.2v9.6L11.6 7z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="3" y="2.2" width="2.6" height="9.6" rx=".6"/><rect x="8.4" y="2.2" width="2.6" height="9.6" rx=".6"/></g></svg></button><div class="vc-bar" role="slider" tabindex="0" aria-label="Seek Donda Documentary"><i></i></div><span class="vc-time">0:31</span><button class="vc-fs" type="button" aria-label="Full screen"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div><figcaption>Rick Rubin giving feedback on “Junya”</figcaption></figure>
         <p>In a mini documentary about the making of Donda that leaked in 2023, you can see Rick Rubin with Ye at Mercedes-Benz Stadium in Atlanta, where Ye was living for a few weeks while he finished the album. To me, Rubin was that friend for him: someone whose ear he could trust to tell him if it wasn’t there yet.</p>
         <p>Even then, he didn’t fully stop. The last version on the tracker, V146, is a mix test made a few days after Donda came out. Calling something done is a decision you make for now, and you can always come back to it. If Ye hadn’t made that decision in 2021, Hurricane would still be a leak on a fan tracker instead of a song anyone can play.</p>
         <p class="outro">In 2022, Hurricane won the Grammy for Best Melodic Rap Performance.</p>
         <p>You never know which version of your work is going to be your Grammy. It might be the next one, or it might be something you almost threw away. So keep your old files, and keep going until you can look at it and feel like this is the one.</p>
         <p>And once you’ve decided it’s done, own it. Celebrate it, put it out there, and let people feel it the way you intended.</p>
-        <figure class="vidfig"><div class="vc"><div class="vc-meta"><span>Free Larry Hoover Benefit Concert</span><span>V-002</span></div><div class="vid"><video preload="none" playsinline poster="VIDEO%20ASSETS/Hurricane/larry-hoover-poster.jpg" aria-label="Ye performing Hurricane at the Free Larry Hoover benefit concert"><source src="VIDEO%20ASSETS/Hurricane/larry-hoover.mp4" type="video/mp4"></video></div><div class="vc-ctl"><div class="vc-in"><button class="vc-play" type="button" aria-label="Play"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="i-play" d="M3.5 2.2v9.6L11.6 7z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="3" y="2.2" width="2.6" height="9.6" rx=".6"/><rect x="8.4" y="2.2" width="2.6" height="9.6" rx=".6"/></g></svg></button><div class="vc-bar" role="slider" tabindex="0" aria-label="Seek Free Larry Hoover Benefit Concert"><i></i></div><span class="vc-time">2:46</span><button class="vc-fs" type="button" aria-label="Full screen"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div></figure>
+        <figure class="vidfig"><div class="vc"><div class="vc-meta"><span>Free Larry Hoover Benefit Concert</span><span>V-002</span></div><div class="vid"><video preload="none" playsinline poster="VIDEO%20ASSETS/Hurricane/larry-hoover-poster.jpg" aria-label="Ye performing Hurricane at the Free Larry Hoover benefit concert"><source src="VIDEO%20ASSETS/Hurricane/larry-hoover.mp4" type="video/mp4"></video><span class="vid-play" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 14 14"><path d="M4 2.4v9.2c0 .5.5.8.9.5l7-4.6c.4-.2.4-.8 0-1L4.9 1.9c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></span></div><div class="vc-ctl"><div class="vc-in"><button class="vc-play" type="button" aria-label="Play"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="i-play" d="M3.5 2.2v9.6L11.6 7z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="3" y="2.2" width="2.6" height="9.6" rx=".6"/><rect x="8.4" y="2.2" width="2.6" height="9.6" rx=".6"/></g></svg></button><div class="vc-bar" role="slider" tabindex="0" aria-label="Seek Free Larry Hoover Benefit Concert"><i></i></div><span class="vc-time">2:46</span><button class="vc-fs" type="button" aria-label="Full screen"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div></figure>
       </div>
     </article>
   </main>
@@ -280,8 +297,8 @@
       if (startAt) { a._pending = startAt; el.classList.add('is-started'); } // opens at a set point in the song
       a.addEventListener('loadedmetadata', function () { if (isFinite(a.duration)) dur = a.duration; });
       function draw() {
-        var p = Math.min(1, now(a) / dur), w = wave.clientWidth - 24, n = Math.round(p * bars.length);
-        head.style.transform = 'translateX(' + (12 + p * w) + 'px)';
+        var p = Math.min(1, now(a) / dur), w = wave.clientWidth - 16, n = Math.round(p * bars.length);
+        head.style.transform = 'translateX(' + (8 + p * w) + 'px)';
         bars.forEach(function (b, i) { b.classList.toggle('on', i < n); });
         time.textContent = mmss(el.classList.contains('is-started') ? Math.ceil(dur - now(a)) : dur);
         wave.setAttribute('aria-valuenow', Math.round(now(a)));
@@ -292,7 +309,7 @@
       a.addEventListener('pause', function () { el.classList.remove('is-playing'); btn.setAttribute('aria-label', 'Play'); cancelAnimationFrame(raf); draw(); });
       a.addEventListener('ended', function () { a.currentTime = startAt; if (!startAt) el.classList.remove('is-started'); draw(); });
       btn.addEventListener('click', function () { a.paused ? play() : a.pause(); });
-      scrubber(wave, 12, function (p) { el.classList.add('is-started'); if (!a.paused) resume = true; seek(a, p * dur); draw(); },
+      scrubber(wave, 8, function (p) { el.classList.add('is-started'); if (!a.paused) resume = true; seek(a, p * dur); draw(); },
         function () { play(); resume = false; },
         function (d) { el.classList.add('is-started'); seek(a, Math.min(dur, Math.max(0, now(a) + d))); draw(); });
       wave.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); a.paused ? play() : a.pause(); } });

@@ -206,11 +206,16 @@
       var n = grouped ? el.dataset.group : el.dataset.nav;
       if (n && secs[secs.length - 1].name !== n) secs.push({ el: el, name: n });
     });
+    if (!secs[0].el) { // writings: the article header, then each heading in the piece
+      secs = [{ el: document.querySelector('.page > .head') || document.querySelector('main'), name: 'Intro' }];
+      [].forEach.call(document.querySelectorAll('.prose h3[id]'), function (el) { secs.push({ el: el, name: el.textContent.replace(/\.\s*$/, '') }); });
+    }
     secs = secs.filter(function (s) { return s.el; });
     var N = secs.length, on = -1;
 
-    var back = document.createElement('a'); back.className = 'cs-back'; back.href = '/'; back.textContent = 'Back';
-    back.addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); location.href = '/'; });
+    var backTo = (me && me.getAttribute('data-back')) || '/'; // where Back goes: home for case studies, Writings for articles
+    var back = document.createElement('a'); back.className = 'cs-back'; back.href = backTo; back.textContent = 'Back';
+    back.addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); location.href = backTo; });
     var sec = document.createElement(CSV === 4 ? 'div' : 'button'); sec.className = 'cs-sec';
     if (CSV !== 4) sec.type = 'button';
     var label = document.createElement('span'); label.className = 'cs-label';
