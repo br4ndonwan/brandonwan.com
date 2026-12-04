@@ -24,8 +24,7 @@
     @keyframes in{ from{ opacity:0; transform:translateY(6px); } }
     .col{ grid-column:2; }
     h1{ font:inherit; letter-spacing:inherit; font-weight:500; color:#000; }
-    .sub{ color:var(--mid); }
-    .sec{ margin-top:64px; }
+    .vh{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
     h2{ font:inherit; letter-spacing:inherit; font-weight:500; color:#000; margin-bottom:12px; }
     .list{ position:relative; margin:0 -12px; }
     .pill{ position:absolute; left:0; right:0; top:0; border-radius:8px; background:#f2f2f2; opacity:0; pointer-events:none; transition:transform .24s var(--move), height .24s var(--move), opacity .18s var(--out); }
@@ -44,8 +43,7 @@
 <body>
   <main class="page">
     <div class="col">
-      <h1>Writings</h1>
-      <p class="sub">Notes on design and being a creative.</p>
+      <h1 class="vh">Writings</h1>
       <section class="sec">
         <h2>2026</h2>
         <div class="list">

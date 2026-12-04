@@ -13,9 +13,9 @@
   <script>
     /* reading settings, applied before the page paints */
     (function () {
-      var s = {}; try { s = JSON.parse(localStorage.getItem('bw-read') || '{}'); } catch (e) {}
+      var s = {}; try { s = JSON.parse(localStorage.getItem('bw-reading') || '{}'); } catch (e) {}
       var h = document.documentElement;
-      h.dataset.f = /^(sans|serif|mono)$/.test(s.font) ? s.font : 'serif';
+      h.dataset.f = /^(sans|serif|mono)$/.test(s.font) ? s.font : 'sans';
       h.dataset.s = /^(S|M|L)$/.test(s.size) ? s.size : 'M';
       if (s.theme === 'dark') h.classList.add('rd-dark');
     })();
@@ -177,7 +177,7 @@
     function apply() {
       H.classList.toggle('rd-dark', st.theme === 'dark'); H.dataset.f = st.font; H.dataset.s = st.size;
       set.querySelectorAll('.o').forEach(function (o) { o.querySelectorAll('button').forEach(function (b) { var on = b.dataset.v === st[o.dataset.k]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); });
-      try { localStorage.setItem('bw-read', JSON.stringify(st)); } catch (e) {}
+      try { localStorage.setItem('bw-reading', JSON.stringify(st)); } catch (e) {}
       requestAnimationFrame(mark);
     }
     set.querySelectorAll('.o button').forEach(function (b) { b.onclick = function () { st[b.parentElement.dataset.k] = b.dataset.v; apply(); }; });
