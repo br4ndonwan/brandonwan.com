@@ -186,7 +186,7 @@
     <section class="row">
       <div class="pic reveal">
         <div class="mpc-wrap">
-          <div class="mpc"><iframe src="pad-embed.html?bank=B" title="A 3D sampler you can turn and tap" allowtransparency="true"></iframe></div>
+          <div class="mpc"><iframe data-src="pad-embed.html?bank=B" title="A 3D sampler you can turn and tap" allowtransparency="true"></iframe></div>
           <button type="button" class="reset">Reset Rotation</button>
         </div>
       </div>
@@ -208,7 +208,15 @@
     els.forEach((el,i)=>{el.style.transitionDelay=Math.min(i,4)*80+'ms';io.observe(el)});
 
     const frame=document.querySelector('.mpc iframe');
-    const mixer=()=>frame.contentWindow&&frame.contentWindow.mixer;
+    const mixer=()=>frame.src&&frame.contentWindow&&frame.contentWindow.mixer;
+    /* The 3D MPC is heavy (three.js plus the samples), and it shares this page's main thread.
+       Start it only once the page has arrived and the nav has finished sliding, and on phones only
+       when it's about to scroll into view, so changing pages stays smooth. */
+    let pendingBank=null;
+    function bootMPC(){ if(frame.src) return; let src=frame.dataset.src; if(pendingBank) src=src.replace(/bank=\w/,'bank='+pendingBank); frame.src=src; }
+    const near=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ near.disconnect(); bootMPC(); } },{rootMargin:'400px 0px'});
+    const startWatching=()=>setTimeout(()=>near.observe(frame),320);
+    if(document.readyState==='complete') startWatching(); else addEventListener('load',startWatching,{once:true});
 
     /* each song is a pad bank on the MPC: A = To You With Love (the Preacher Man sample), B = Runaway */
     const SONGS={
@@ -217,10 +225,10 @@
     };
     const btns=[...document.querySelectorAll('.songs button')];
     btns.forEach(b=>b.addEventListener('click',async()=>{
-      if(b.classList.contains('on')||!mixer())return;
+      if(b.classList.contains('on'))return;
       const s=SONGS[b.dataset.song];
       btns.forEach(x=>x.classList.toggle('on',x===b));
-      mixer().setBank(s.bank);
+      if(mixer()) mixer().setBank(s.bank); else { pendingBank=s.bank; if(frame.src){ const w=setInterval(()=>{ if(mixer()){ clearInterval(w); mixer().setBank(pendingBank); } },100); } else bootMPC(); }
     }));
 
     const reset=document.querySelector('.reset');
@@ -244,10 +252,15 @@
 
       async function load(){ try{ const r=await fetch('/api/suggestions'); if(r.ok){ songs=(await r.json()).songs||[]; } }catch(_){} draw(); }
 
-      /* Apple's public search (no key); a script callback works from any page */
+      /* Song search: our own /api/search asks Apple from the server (works on iPhone Safari).
+         Opened locally there is no /api, so it falls back to asking Apple straight from the page. */
       const BAD=/karaoke|originally performed|tribute|in the style of|backing track|made famous|cover version|8-bit|lullaby/i, cache=new Map();
-      function search(term){
-        const k=term.toLowerCase(); if(cache.has(k)) return Promise.resolve(cache.get(k));
+      async function search(term){
+        const k=term.toLowerCase(); if(cache.has(k)) return cache.get(k);
+        try{ const r=await fetch('/api/search?term='+encodeURIComponent(term)); if(r.ok&&/json/.test(r.headers.get('content-type')||'')){ const l=(await r.json()).songs||[]; cache.set(k,l); return l; } }catch(_){}
+        return jsonp(term,k);
+      }
+      function jsonp(term,k){
         return new Promise(res=>{
           const cb='it'+Math.random().toString(36).slice(2), sc=document.createElement('script');
           const done=l=>{ delete window[cb]; sc.remove(); cache.set(k,l); res(l); };

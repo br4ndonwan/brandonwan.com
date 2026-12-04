@@ -184,8 +184,14 @@
       const folder = FOLDER[p.tags[0]] || 'Posters';
       const d = DIMS[p.img] || [1200, 1500];
       const vid = /\.(mp4|webm|mov)$/i.test(p.img);
-      const web = ext => `${folder}/${encodeURIComponent(p.img.replace(/\.[^.]+$/, '') + '-web.' + ext)}`;
-      return { ...p, i, w: d[0], h: d[1], r: d[1] / d[0], vid, src: vid ? web('mp4') : `${folder}/${encodeURIComponent(p.img)}`, poster: vid ? web('jpg') : null };
+      const base = p.img.replace(/\.[^.]+$/, '');
+      const web = ext => `${folder}/${encodeURIComponent(base + '-web.' + ext)}`;
+      // the grid uses small copies in each folder's thumbs/ (720px images, 8 second 480px video loops);
+      // the single view uses the full piece
+      const tb = ext => `${folder}/thumbs/${encodeURIComponent(base + '.' + ext)}`;
+      return { ...p, i, w: d[0], h: d[1], r: d[1] / d[0], vid,
+        src: vid ? web('mp4') : `${folder}/${encodeURIComponent(p.img)}`, poster: vid ? web('jpg') : null,
+        thumb: vid ? tb('mp4') : tb('jpg'), thumbPoster: vid ? tb('jpg') : null };
     }).sort((a, b) => b.date.localeCompare(a.date));
     const of = f => f === 'all' ? ITEMS : ITEMS.filter(x => x.tags.includes(f));
     // "SADDEST_TRUTH" reads as "Saddest truth" in the single view
@@ -197,13 +203,19 @@
       if (isIntersecting) { if (!v.src) v.src = v.dataset.src; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
       else if (!v.paused) v.pause();
     }), { rootMargin: '300px 0px' });
+    const full = {}; // full-size pieces already fetched for the single view
+    function preload(it) { if (!it || it.vid || full[it.src]) return; const im = new Image(); im.src = it.src; full[it.src] = im.decode ? im.decode().catch(() => {}) : Promise.resolve(); }
     function media(it, cls, eager) {
       let m;
       if (it.vid) {
-        m = h('video', cls); m.muted = true; m.loop = true; m.playsInline = true; m.preload = 'none'; m.poster = it.poster;
-        if (eager) { m.src = it.src; m.autoplay = true; } else { m.dataset.src = it.src; vids.observe(m); }
+        m = h('video', cls); m.muted = true; m.loop = true; m.playsInline = true; m.preload = 'none';
+        if (eager) { m.poster = it.thumbPoster; m.src = it.src; m.autoplay = true; } else { m.poster = it.thumbPoster; m.dataset.src = it.thumb; vids.observe(m); }
       } else {
-        m = h('img', cls); m.src = it.src; m.alt = it.title; m.decoding = 'async'; if (!eager) m.loading = 'lazy';
+        m = h('img', cls); m.alt = it.title; m.decoding = 'async';
+        if (eager) {
+          // show the small copy straight away, then swap in the full piece once it's ready
+          m.src = it.thumb; preload(it); full[it.src].then(() => { if (m.isConnected || !m.parentNode) m.src = it.src; });
+        } else { m.src = it.thumb; m.loading = 'lazy'; }
       }
       m.width = it.w; m.height = it.h; m.style.aspectRatio = `${it.w}/${it.h}`;
       return m;
@@ -256,6 +268,7 @@
           info.innerHTML = `<b>${nice(it.title)}</b>${it.code}<br>${it.date}`;
           n.textContent = `${at + 1} / ${list.length}`;
           prev.disabled = at === 0; next.disabled = at === list.length - 1;
+          preload(list[at + 1]); preload(list[at - 1]);
           stage.classList.remove('swap'); info.classList.remove('swap');
           const u = new URL(location.href); u.searchParams.set('p', it.code); history.replaceState(null, '', u);
         };

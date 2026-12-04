@@ -583,6 +583,18 @@ controls.minDistance = 9; controls.maxDistance = 45;
 controls.maxPolarAngle = Math.PI*0.62;
 controls.autoRotate = false;
 controls.enableZoom = false;   // wheel scrolls the page instead of zooming
+// Phones and tablets: no turning the machine (a swipe kept spinning it by accident).
+// Swipes on the body scroll the page; a touch that lands on a pad plays it and doesn't scroll.
+const TOUCH = matchMedia('(hover:none) and (pointer:coarse)').matches;
+if (TOUCH) {
+  controls.enableRotate = false;
+  controls.enabled = false;   // the orbit controls would otherwise swallow every swipe
+  renderer.domElement.style.touchAction = 'pan-y';
+  renderer.domElement.addEventListener('touchstart', e => {
+    const t = e.touches[0];
+    if (t && pick(t)) e.preventDefault();
+  }, { passive: false });
+}
 
 function fit() {
   const w = stage.clientWidth, h = stage.clientHeight;
@@ -710,7 +722,7 @@ const release = e => {
   if (knobDrag && e.pointerId === knobDrag.id) knobDrag = null;
   const o = held.get(e.pointerId);
   if (o) { up(o); held.delete(e.pointerId); }
-  if (!held.size) controls.enabled = true;
+  if (!held.size && !TOUCH) controls.enabled = true;
 };
 window.addEventListener('pointerup', release);
 ['pointerup', 'touchend', 'click'].forEach(ev => window.addEventListener(ev, unlockAudio, {capture:true, passive:true}));
@@ -1067,21 +1079,37 @@ mainVol.rotation.y = 2.356 - volume*4.712;
 
 /* ---------- loop ---------- */
 const clock = new THREE.Clock();
+/* Draw only while something is moving (a pad going down or up, its colour fading, the view turning).
+   When everything has settled the loop stops, so the About page isn't redrawing the machine 60 times a
+   second for nothing; any touch, sound, bank change or screen change wakes it again. */
+let running = false, still = 0;
+function wake() { still = 0; if (!running) { running = true; clock.getDelta(); requestAnimationFrame(tick); } }
 function tick() {
   const dt = Math.min(clock.getDelta(), 0.05);
+  let busy = !!viewTween;
   for (const o of pressables) {
     const t = o.userData.target;
-    if (t !== undefined) o.position.y += (t - o.position.y) * Math.min(1, dt*28);
-    if (o.userData.pad) o.userData.mat.color.lerp(o.userData.empty ? padEmpty : o.userData.isDown ? padPress : padBase, Math.min(1, dt*(o.userData.isDown ? 30 : 10)));
+    if (t !== undefined) { const d = t - o.position.y; if (Math.abs(d) > 1e-4) { o.position.y += d * Math.min(1, dt*28); busy = true; } else o.position.y = t; }
+    if (o.userData.pad) {
+      const goal = o.userData.empty ? padEmpty : o.userData.isDown ? padPress : padBase, c = o.userData.mat.color;
+      if (Math.abs(c.r - goal.r) + Math.abs(c.g - goal.g) + Math.abs(c.b - goal.b) > 1e-3) { c.lerp(goal, Math.min(1, dt*(o.userData.isDown ? 30 : 10))); busy = true; } else c.copy(goal);
+    }
   }
-  if (viewTween) viewTween.step(performance.now()); else controls.update();
+  if (viewTween) viewTween.step(performance.now()); else if (controls.update()) busy = true;
   placeLabels();
   renderer.render(scene, camera);
-  requestAnimationFrame(tick);
+  still = busy ? 0 : still + 1;
+  if (still < 12) requestAnimationFrame(tick); else running = false;
 }
+controls.addEventListener('change', wake);
+['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'resize', 'load'].forEach(ev => window.addEventListener(ev, wake, { passive: true }));
+if (document.fonts) document.fonts.ready.then(wake);
+{ const d = drawLCD; drawLCD = function () { const r = d.apply(this, arguments); wake(); return r; }; }
+{ const rv = resetView; resetView = function () { const r = rv.apply(this, arguments); wake(); return r; }; }
+{ const sb = setBank; setBank = function () { const r = sb.apply(this, arguments); wake(); return r; }; }
 window.mixer = {setBank, stopAll, setVolume, get volume() { return volume; }, resetView, viewMoved, scene, camera, controls, pads, pressables, trigger, buffers, handleFiles, loadVisitor, loadFromUrl, backToDefault, drawLCD, get voices() { return voices; }};
 document.getElementById('load').remove();
-tick();
+wake();
 }
 </script>
 </body>

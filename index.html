@@ -821,7 +821,7 @@
           <span>CS-001</span>
         </div>
         <div class="card-video-wrap">
-          <video class="card-img" autoplay loop muted playsinline preload="auto" poster="VIDEO%20ASSETS/Refinery/cover-motion-poster-v2.jpg" aria-label="Refinery" style="aspect-ratio:16/9; object-fit:cover; background:#000;">
+          <video class="card-img" data-autoplay loop muted playsinline preload="none" poster="VIDEO%20ASSETS/Refinery/cover-motion-poster-v2.jpg" aria-label="Refinery" style="aspect-ratio:16/9; object-fit:cover; background:#000;">
             <source src="VIDEO%20ASSETS/Refinery/cover-motion-v2.mp4" type="video/mp4" />
           </video>
         </div>
@@ -835,8 +835,8 @@
           <span>CS-002</span>
         </div>
         <div class="card-video-wrap">
-          <video class="card-img" autoplay loop muted playsinline preload="auto" poster="VIDEO%20ASSETS/MEC/mec-cover-motion-poster-v5.jpg" aria-label="MEC Events" style="aspect-ratio:16/9; object-fit:cover; background:#eee;">
-            <source src="VIDEO%20ASSETS/MEC/mec-cover-motion-v5.mp4" type="video/mp4" />
+          <video class="card-img" data-autoplay loop muted playsinline preload="none" poster="VIDEO%20ASSETS/MEC/mec-cover-motion-poster-v6.jpg" aria-label="MEC Events" style="aspect-ratio:16/9; object-fit:cover; background:#eee;">
+            <source src="VIDEO%20ASSETS/MEC/mec-cover-motion-v6.mp4" type="video/mp4" />
           </video>
         </div>
         <div class="card-date">UI/UX Design, Prototype, UX Research</div>
@@ -849,7 +849,7 @@
           <span>CS-003</span>
         </div>
         <div class="card-video-wrap">
-          <video class="card-img" autoplay loop muted playsinline preload="auto" poster="VIDEO%20ASSETS/TCS/tcs-cover-motion-poster-v2.jpg" aria-label="The Creative Solution" style="aspect-ratio:16/9; object-fit:cover; background:#191919;">
+          <video class="card-img" data-autoplay loop muted playsinline preload="none" poster="VIDEO%20ASSETS/TCS/tcs-cover-motion-poster-v2.jpg" aria-label="The Creative Solution" style="aspect-ratio:16/9; object-fit:cover; background:#191919;">
             <source src="VIDEO%20ASSETS/TCS/tcs-cover-motion-v2.mp4" type="video/mp4" />
           </video>
         </div>
@@ -863,7 +863,7 @@
           <span>CS-004</span>
         </div>
         <div class="card-video-wrap">
-          <video class="card-img" autoplay loop muted playsinline preload="auto" poster="VIDEO%20ASSETS/Yeezy/yzy-cover-motion-poster.jpg" aria-label="Yeezy" style="aspect-ratio:16/9; object-fit:cover; background:#eee;">
+          <video class="card-img" data-autoplay loop muted playsinline preload="none" poster="VIDEO%20ASSETS/Yeezy/yzy-cover-motion-poster.jpg" aria-label="Yeezy" style="aspect-ratio:16/9; object-fit:cover; background:#eee;">
             <source src="VIDEO%20ASSETS/Yeezy/yzy-cover-motion.mp4" type="video/mp4" />
           </video>
           <div class="card-wip-label">Coming Soon</div>
@@ -1372,6 +1372,21 @@
         a.textContent = 'Copied'; clearTimeout(t); t = setTimeout(function () { a.textContent = 'Email'; }, 1600);
       }, function () { location.href = 'mailto:hello@brandonwan.ca'; });
     });
+  })();
+</script>
+<script>
+  /* Project covers play only while they're on screen, so a phone doesn't download every cover at once */
+  (function () {
+    var vs = document.querySelectorAll('video[data-autoplay]');
+    if (!('IntersectionObserver' in window)) { vs.forEach(function (v) { v.preload = 'auto'; v.play().catch(function () {}); }); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) { if (v.preload !== 'auto') v.preload = 'auto'; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+        else if (!v.paused) v.pause();
+      });
+    }, { rootMargin: '200px 0px' });
+    vs.forEach(function (v) { io.observe(v); });
   })();
 </script>
 </body>

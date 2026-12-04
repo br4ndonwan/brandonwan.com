@@ -30,7 +30,7 @@
     '.bw-nav a:hover{color:rgba(0,0,0,.55)}' +
     '.bw-nav a.is-on{color:#000}' +
     '.bw-nav i{position:absolute;z-index:0;top:5px;left:0;height:38px;border-radius:10px;background:#fff;' +
-      'transition:transform .3s cubic-bezier(.22,1,.36,1),width .3s cubic-bezier(.22,1,.36,1)}' +
+      'transition:transform .24s cubic-bezier(.23,1,.32,1),width .24s cubic-bezier(.23,1,.32,1)}' +
     /* Phones: the same nav as desktop (one frosted bar, white pill that slides), but as wide as the footer.
        It sits in the page right above the footer, sticks to the bottom of the screen while you scroll,
        and settles flush onto the footer stack at the end (after pdepablo.com). 40px tall like the footer pills. */
@@ -141,22 +141,24 @@
     var from = null;
     try { from = JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.removeItem(KEY); } catch (_) {}
     if (from && Date.now() - from.t < 4000 && from.i !== active && links[from.i]) {
+      // pick up exactly where the last page left the pill and finish the slide in this same frame,
+      // so it never sits still (no waiting on fonts or an extra frame)
       ind.style.transition = 'none';
       ind.style.width = from.w + 'px';
       ind.style.transform = 'translateX(' + from.x + 'px)';
-      links[active].classList.remove('is-on'); links[from.i].classList.add('is-on');
       void ind.offsetWidth; ind.style.transition = '';
-      var go = function () { requestAnimationFrame(function () {
-        links[from.i].classList.remove('is-on'); links[active].classList.add('is-on'); place(active);
-      }); };
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
-    } else {
-      place(active, true);
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(active, true); });
+      place(active);
+    } else place(active, true);
+    // once the font is in, settle on the exact spot without animating again
+    if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(function () {
+      var done = function () { place(active, true); };
+      if (getComputedStyle(ind).transitionDuration !== '0s') setTimeout(done, 260); else done();
+    });
     }
-    }
-    // a page that was pre-rendered on hover is shown the moment you click, so start the slide then
-    if (document.prerendering) { place(active, true); document.addEventListener('prerenderingchange', arrive, { once: true }); }
+    // run right before this page is first shown (also when a page that was pre-rendered on hover is
+    // swapped in), so the slide starts on the very first frame
+    if ('onpagereveal' in window) { place(active, true); addEventListener('pagereveal', arrive, { once: true }); }
+    else if (document.prerendering) { place(active, true); document.addEventListener('prerenderingchange', arrive, { once: true }); }
     else arrive();
     addEventListener('resize', function () { place(active, true); });
 
