@@ -130,14 +130,7 @@
     .vc-meta{ display:flex; justify-content:space-between; gap:16px; margin-bottom:8px; }
     .vid{ position:relative; border-radius:3px; overflow:hidden; background:#111; aspect-ratio:16/9; cursor:pointer; }
     .vid video{ display:block; width:100%; height:100%; object-fit:cover; }
-    /* sound: videos play muted on their own; this turns the sound on */
-    .vid-snd{ position:absolute; right:10px; bottom:10px; width:32px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:50%;
-      color:#000; background:rgba(241,241,241,.72); -webkit-backdrop-filter:blur(30px); backdrop-filter:blur(30px); transition:scale .18s var(--out), background-color .2s var(--out); }
-    .vid-snd:active{ scale:.92; }
-    @media (hover:hover){ .vid-snd:hover{ background:rgba(255,255,255,.9); } }
-    .vid-snd svg{ display:block; }
-    .vid-snd .i-on, .vc.has-sound .vid-snd .i-off{ display:none; }
-    .vc.has-sound .vid-snd .i-on{ display:inline; }
+
     .vc-ctl{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .38s cubic-bezier(.23,1,.32,1); }
     .vc-in{ min-height:0; overflow:hidden; display:flex; align-items:center; gap:12px; opacity:0; translate:0 -6px;
       transition:opacity .2s cubic-bezier(.23,1,.32,1), translate .38s cubic-bezier(.23,1,.32,1); }
@@ -223,13 +216,13 @@
         <p>How do you know your vision is coming through? Send it to a friend, or a few friends you trust who won’t just say it’s good for the sake of it. Ask the friend who always gives you negative feedback.</p>
         <p>There’s no losing when you ask for feedback. If someone’s response is negative, push for the why. The why tells you where you’re missing the notes you were going for, and that’s what you change in the next version.</p>
         <p>Hurricane had both of those things. The hook from that 2018 freestyle made it all the way to Donda, and Ye had dozens of artists and producers giving him their take along the way. Nothing forced him to put it out, so in the end it was his call that this was the one.</p>
-        <figure class="vidfig"><div class="vc"><div class="vc-meta"><span>Donda Documentary</span><span>V-001</span></div><div class="vid"><video muted loop playsinline preload="none" poster="VIDEO%20ASSETS/Hurricane/donda-sizzle-poster.jpg" aria-label="Rick Rubin and Ye working on Donda"><source src="VIDEO%20ASSETS/Hurricane/donda-sizzle.mp4" type="video/mp4"></video><button class="vid-snd" type="button" aria-label="Turn sound on"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.2h2.2L7.4 2.6v8.8L4.2 8.8H2z" fill="currentColor" stroke="none"/><g class="i-on"><path d="M9.3 5a2.8 2.8 0 0 1 0 4M10.9 3.4a5 5 0 0 1 0 7.2"/></g><g class="i-off"><path d="m9.4 5.2 3.2 3.6M12.6 5.2 9.4 8.8"/></g></svg></button></div><div class="vc-ctl"><div class="vc-in"><button class="vc-play" type="button" aria-label="Pause"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="i-play" d="M3.5 2.2v9.6L11.6 7z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="3" y="2.2" width="2.6" height="9.6" rx=".6"/><rect x="8.4" y="2.2" width="2.6" height="9.6" rx=".6"/></g></svg></button><div class="vc-bar" role="slider" tabindex="0" aria-label="Seek Donda Documentary"><i></i></div><span class="vc-time">0:31</span><button class="vc-fs" type="button" aria-label="Full screen"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div><figcaption>Rick Rubin giving feedback on “Junya”</figcaption></figure>
+        <figure class="vidfig"><div class="vc"><div class="vc-meta"><span>Donda Documentary</span><span>V-001</span></div><div class="vid"><video muted loop playsinline preload="none" poster="VIDEO%20ASSETS/Hurricane/donda-sizzle-poster.jpg" aria-label="Rick Rubin and Ye working on Donda"><source src="VIDEO%20ASSETS/Hurricane/donda-sizzle.mp4" type="video/mp4"></video></div><div class="vc-ctl"><div class="vc-in"><button class="vc-play" type="button" aria-label="Pause"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="i-play" d="M3.5 2.2v9.6L11.6 7z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="3" y="2.2" width="2.6" height="9.6" rx=".6"/><rect x="8.4" y="2.2" width="2.6" height="9.6" rx=".6"/></g></svg></button><div class="vc-bar" role="slider" tabindex="0" aria-label="Seek Donda Documentary"><i></i></div><span class="vc-time">0:31</span><button class="vc-fs" type="button" aria-label="Full screen"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div><figcaption>Rick Rubin giving feedback on “Junya”</figcaption></figure>
         <p>In a mini documentary about the making of Donda that leaked in 2023, you can see Rick Rubin with Ye at Mercedes-Benz Stadium in Atlanta, where Ye was living for a few weeks while he finished the album. To me, Rubin was that friend for him: someone whose ear he could trust to tell him if it wasn’t there yet.</p>
         <p>Even then, he didn’t fully stop. The last version on the tracker, V146, is a mix test made a few days after Donda came out. Calling something done is a decision you make for now, and you can always come back to it. If Ye hadn’t made that decision in 2021, Hurricane would still be a leak on a fan tracker instead of a song anyone can play.</p>
         <p class="outro">In 2022, Hurricane won the Grammy for Best Melodic Rap Performance.</p>
         <p>You never know which version of your work is going to be your Grammy. It might be the next one, or it might be something you almost threw away. So keep your old files, and keep going until you can look at it and feel like this is the one.</p>
         <p>And once you’ve decided it’s done, own it. Celebrate it, put it out there, and let people feel it the way you intended.</p>
-        <figure class="vidfig"><div class="vc"><div class="vc-meta"><span>Free Larry Hoover Benefit Concert</span><span>V-002</span></div><div class="vid"><video muted loop playsinline preload="none" poster="VIDEO%20ASSETS/Hurricane/larry-hoover-poster.jpg" aria-label="Ye performing Hurricane at the Free Larry Hoover benefit concert"><source src="VIDEO%20ASSETS/Hurricane/larry-hoover.mp4" type="video/mp4"></video><button class="vid-snd" type="button" aria-label="Turn sound on"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.2h2.2L7.4 2.6v8.8L4.2 8.8H2z" fill="currentColor" stroke="none"/><g class="i-on"><path d="M9.3 5a2.8 2.8 0 0 1 0 4M10.9 3.4a5 5 0 0 1 0 7.2"/></g><g class="i-off"><path d="m9.4 5.2 3.2 3.6M12.6 5.2 9.4 8.8"/></g></svg></button></div><div class="vc-ctl"><div class="vc-in"><button class="vc-play" type="button" aria-label="Pause"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="i-play" d="M3.5 2.2v9.6L11.6 7z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="3" y="2.2" width="2.6" height="9.6" rx=".6"/><rect x="8.4" y="2.2" width="2.6" height="9.6" rx=".6"/></g></svg></button><div class="vc-bar" role="slider" tabindex="0" aria-label="Seek Free Larry Hoover Benefit Concert"><i></i></div><span class="vc-time">2:46</span><button class="vc-fs" type="button" aria-label="Full screen"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div></figure>
+        <figure class="vidfig"><div class="vc"><div class="vc-meta"><span>Free Larry Hoover Benefit Concert</span><span>V-002</span></div><div class="vid"><video muted loop playsinline preload="none" poster="VIDEO%20ASSETS/Hurricane/larry-hoover-poster.jpg" aria-label="Ye performing Hurricane at the Free Larry Hoover benefit concert"><source src="VIDEO%20ASSETS/Hurricane/larry-hoover.mp4" type="video/mp4"></video></div><div class="vc-ctl"><div class="vc-in"><button class="vc-play" type="button" aria-label="Pause"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="i-play" d="M3.5 2.2v9.6L11.6 7z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="3" y="2.2" width="2.6" height="9.6" rx=".6"/><rect x="8.4" y="2.2" width="2.6" height="9.6" rx=".6"/></g></svg></button><div class="vc-bar" role="slider" tabindex="0" aria-label="Seek Free Larry Hoover Benefit Concert"><i></i></div><span class="vc-time">2:46</span><button class="vc-fs" type="button" aria-label="Full screen"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div></figure>
       </div>
     </article>
   </main>
@@ -327,7 +320,7 @@
     // videos: play (muted) while they're on screen, pause when they leave; the speaker button turns the sound on
     var soundOK = false; // once someone turns sound on, later videos start with sound too
     document.querySelectorAll('.vc').forEach(function (card) {
-      var f = card.querySelector('.vid'), v = f.querySelector('video'), pb = card.querySelector('.vc-play'), fs = card.querySelector('.vc-fs'), snd = card.querySelector('.vid-snd'),
+      var f = card.querySelector('.vid'), v = f.querySelector('video'), pb = card.querySelector('.vc-play'), fs = card.querySelector('.vc-fs'), 
           t = card.querySelector('.vc-time'), bar = card.querySelector('.vc-bar'), fill = bar.querySelector('i');
       var total = t.textContent, raf = 0, wasPlaying = false, inView = false, held = false; v._card = card; hook(v);
       function d() { return isFinite(v.duration) ? v.duration : 0; }
@@ -338,14 +331,13 @@
       }
       function loop() { draw(); if (!v.paused) raf = requestAnimationFrame(loop); }
       function sound(o) {
-        v.muted = !o; card.classList.toggle('has-sound', o); snd.setAttribute('aria-label', o ? 'Turn sound off' : 'Turn sound on');
+        v.muted = !o; card.classList.toggle('has-sound', o);
         if (o) { soundOK = true; solo(v); if (v.paused) start(v); }
       }
       function go() {
         v.muted = !soundOK; card.classList.toggle('has-sound', soundOK);
         var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; card.classList.remove('has-sound'); start(v); });
       }
-      snd.addEventListener('click', function (e) { e.stopPropagation(); sound(v.muted); });
       f.addEventListener('click', function () { sound(v.muted); });            // tapping the video turns the sound on or off
       pb.addEventListener('click', function () { if (v.paused) { held = false; go(); } else { held = true; v.pause(); } });
       fs.addEventListener('click', function () {
