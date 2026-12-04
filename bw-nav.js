@@ -92,6 +92,10 @@
     '}' +
     '@media (max-width:360px){.bw-nav.is-dock a{font-size:13px}}' +
     '';
+  /* the same small press as the Writings rows, on anything that takes you somewhere: links, buttons, cards.
+     :where() keeps it at zero weight, so a component's own press style still wins */
+  css.textContent += ':where(a[href],button,[role="button"],[onclick],.project-card,.cs-next-card,.box,.dropdown-item,.mobile-nav-link):not(:disabled):active' +
+    '{scale:.98;transition:scale .18s ' + OUT + '}';
   document.head.appendChild(css);
 
   function mount() {

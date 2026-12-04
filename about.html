@@ -50,6 +50,9 @@
     /* row 2 text: the flip list and recommendations */
     .txt2{ padding-top:0; }
     .echo .txt2 > * + *{ margin-top:31px; }
+    .ab-eyebrow{ color:rgba(42,38,34,.44); }                              /* grey lead-in, like the case study eyebrows */
+    .echo .txt > .ab-eyebrow + p{ margin-top:10px; }
+    .txt .ab-eyebrow + ul{ margin-top:10px !important; }
     .songs li{ padding:0; } .songs li::before{ content:none; }
     .txt .songs{ margin-top:31px !important; }   /* the general list rule zeroes this; the songs need the same gap as the rest of the column */
     .songs li + li{ margin-top:2px; }
@@ -173,14 +176,15 @@
         <p class="reveal">My dream is for people to experience my work the way they experience music. The warm hug of a Sinatra Christmas song on a frosty winter night. The almost arrogant confidence of a Yeezus-era Kanye track, the kind that makes you feel like you can do anything.</p>
         <p class="reveal">You might forget the lyrics or even the melody of a song, but you will always remember how it made you feel. That's what I design for.</p>
         <div class="reveal">
-          <p>Outside of design I'm:</p>
+          <p class="ab-eyebrow">Outside of design I'm:</p>
           <ul>
             <li>Getting rolled in 500 elo chess</li>
             <li>Eating a fish fillet</li>
             <li>Watching the Canucks tank for Dupont</li>
           </ul>
         </div>
-        <p class="reveal">Want to work together or just say hi?<br>Find me on <a href="https://linkedin.com/in/brandontywan" target="_blank" rel="noopener">LinkedIn</a>, <a href="https://x.com/br4ndonwan" target="_blank" rel="noopener">Twitter</a>, or by <a href="mailto:hello@brandonwan.ca">email</a>.</p>
+        <p class="reveal ab-eyebrow">Want to work together or just say hi?</p>
+        <p class="reveal">Find me on <a href="https://linkedin.com/in/brandontywan" target="_blank" rel="noopener">LinkedIn</a>, <a href="https://x.com/br4ndonwan" target="_blank" rel="noopener">Twitter</a>, or by <a href="mailto:hello@brandonwan.ca">email</a>.</p>
       </div>
     </section>
 
@@ -192,7 +196,8 @@
         </div>
       </div>
       <div class="txt txt2">
-        <p class="reveal">Everybody has a little gimmick on their portfolio, right?<br>Play around with this MPC I built. Hit the pads and experience music in a different way. I'll be adding more tracks to chop or load, so send me suggestions!</p>
+        <p class="reveal ab-eyebrow">Everybody has a little gimmick on their portfolio, right?</p>
+        <p class="reveal">Play around with this MPC I built. Hit the pads and experience music in a different way. I'll be adding more tracks to chop or load, so send me suggestions!</p>
         <ul class="songs reveal">
           <li><button type="button" data-song="runaway" class="on">Runaway<span class="eq"><i></i><i></i><i></i></span></button></li>
           <li><button type="button" data-song="preacher">To You With Love<span class="eq"><i></i><i></i><i></i></span></button></li>
