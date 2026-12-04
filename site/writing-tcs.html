@@ -46,7 +46,7 @@
     .side .back svg{ display:block; }
     .side ol{ list-style:none; margin:40px 0 0; padding:0 0 0 22px; position:relative; }
     .side li + li{ margin-top:8px; }
-    .side .ind{ position:absolute; left:10px; top:0; width:2px; height:14px; border-radius:1px; background:var(--ink); opacity:0; transition:transform .45s cubic-bezier(.22,1,.36,1), opacity .2s; }
+    .side .ind{ position:absolute; left:10px; top:0; width:2px; height:14px; border-radius:1px; background:var(--ink); opacity:0; transition:transform .45s cubic-bezier(.22,1,.36,1), height .45s cubic-bezier(.22,1,.36,1), opacity .2s; }
 
 
     /* the text */
@@ -105,6 +105,7 @@
       <li><a href="#creatives-need-each-other">Creatives need each other</a></li>
       <li><a href="#keeping-the-flame-lit">Keeping the flame lit</a></li>
       <li><a href="#knowing-how-to-give-and-how-to-ask">Knowing how to give, and how to ask</a></li>
+      <li><a href="#to-everyone-at-tcs">To everyone at TCS</a></li>
     </ol>
   </nav>
 
@@ -132,7 +133,8 @@
         <p>I learned the first half from being on the receiving end, and it’s something I’m still working on. Being a good teammate is more than helping when someone asks. It’s giving your opinion before they know they need it. It’s asking how their day is going, or how their week went. It’s offering to grab them something when you go on a snack run. Those small things are how trust gets built, and on a creative team, trust is what lets people share rough ideas and take honest feedback.</p>
         <p>The other half is asking for help, and asking well. People can only help you as much as your ask lets them. Say what you’re stuck on, show where you’re at, and tell them what kind of feedback you need, whether that’s a gut check on direction or a close look at the details. Make it easy for them to say yes by keeping it short and coming prepared, so they aren’t the ones figuring out what the problem is.</p>
         <p>And when someone does give you feedback, show them it landed. Take it, put your own spin on it, and come back with what changed. When people see their words were worth the breath, they get excited to work with you again.</p>
-        <p class="outro">Thank you again to everyone I collaborated with at TCS. Whatever kind of creative I turn out to be, I’m a product of all of you, and I owe you everything. That being said...</p>
+        <h3 id="to-everyone-at-tcs">To everyone at TCS.</h3>
+        <p>Thank you again to everyone I collaborated with at TCS. Whatever kind of creative I turn out to be, I’m a product of all of you, and I owe you everything. That being said...</p>
         <p class="sign">Let’s Fucking Build.</p>
       </div>
     </article>
@@ -152,7 +154,7 @@
       targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top < mid) on = i; });
       if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) on = links.length - 1;
       links.forEach(function (a, i) { a.classList.toggle('is-on', i === on); });
-      var a = links[on]; ind.style.transform = 'translateY(' + (a.parentElement.offsetTop + (a.offsetHeight - 14) / 2) + 'px)'; ind.style.opacity = 1;
+      var a = links[on], lh = a.offsetHeight; ind.style.height = Math.max(14, lh - 6) + 'px'; ind.style.transform = 'translateY(' + (a.parentElement.offsetTop + 3) + 'px)'; ind.style.opacity = 1;
     }
     addEventListener('scroll', function () { requestAnimationFrame(mark); }, { passive: true });
     addEventListener('resize', mark);

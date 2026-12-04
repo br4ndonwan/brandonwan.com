@@ -46,7 +46,7 @@
     .side .back svg{ display:block; }
     .side ol{ list-style:none; margin:40px 0 0; padding:0 0 0 22px; position:relative; }
     .side li + li{ margin-top:8px; }
-    .side .ind{ position:absolute; left:10px; top:0; width:2px; height:14px; border-radius:1px; background:var(--ink); opacity:0; transition:transform .45s cubic-bezier(.22,1,.36,1), opacity .2s; }
+    .side .ind{ position:absolute; left:10px; top:0; width:2px; height:14px; border-radius:1px; background:var(--ink); opacity:0; transition:transform .45s cubic-bezier(.22,1,.36,1), height .45s cubic-bezier(.22,1,.36,1), opacity .2s; }
 
 
     /* the text */
@@ -224,7 +224,7 @@
         <p>In 2022, Hurricane won the Grammy for Best Melodic Rap Performance.</p>
         <p>You never know which version of your work is going to be your Grammy. It might be the next one, or it might be something you almost threw away. So keep your old files, and keep going until you can look at it and feel like this is the one.</p>
         <p>And once you’ve decided it’s done, own it. Celebrate it, put it out there, and let people feel it the way you intended.</p>
-        <figure class="vidfig"><div class="vc"><div class="vc-meta"><span>Free Larry Hoover Benefit Concert</span><span>V-002</span></div><div class="vid"><video muted loop playsinline preload="none" poster="VIDEO%20ASSETS/Hurricane/larry-hoover-poster.jpg" aria-label="Ye performing Hurricane at the Free Larry Hoover benefit concert"><source src="VIDEO%20ASSETS/Hurricane/larry-hoover.mp4" type="video/mp4"></video></div><div class="vc-ctl"><div class="vc-in"><button class="vc-play" type="button" aria-label="Pause"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="i-play" d="M3.5 2.2v9.6L11.6 7z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="3" y="2.2" width="2.6" height="9.6" rx=".6"/><rect x="8.4" y="2.2" width="2.6" height="9.6" rx=".6"/></g></svg></button><div class="vc-bar" role="slider" tabindex="0" aria-label="Seek Free Larry Hoover Benefit Concert"><i></i></div><span class="vc-time">2:46</span><button class="vc-fs" type="button" aria-label="Full screen"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div><figcaption>Ye performing live in front of 70,000 fans<br>at the Los Angeles Memorial Coliseum</figcaption></figure>
+        <figure class="vidfig"><div class="vc"><div class="vc-meta"><span>Free Larry Hoover Benefit Concert</span><span>V-002</span></div><div class="vid"><video muted loop playsinline preload="none" poster="VIDEO%20ASSETS/Hurricane/larry-hoover-poster.jpg" aria-label="Ye performing Hurricane at the Free Larry Hoover benefit concert"><source src="VIDEO%20ASSETS/Hurricane/larry-hoover.mp4" type="video/mp4"></video></div><div class="vc-ctl"><div class="vc-in"><button class="vc-play" type="button" aria-label="Pause"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="i-play" d="M3.5 2.2v9.6L11.6 7z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="3" y="2.2" width="2.6" height="9.6" rx=".6"/><rect x="8.4" y="2.2" width="2.6" height="9.6" rx=".6"/></g></svg></button><div class="vc-bar" role="slider" tabindex="0" aria-label="Seek Free Larry Hoover Benefit Concert"><i></i></div><span class="vc-time">2:46</span><button class="vc-fs" type="button" aria-label="Full screen"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div><figcaption>Ye performing live in front of 70,000 fans at the<br>Los Angeles Memorial Coliseum</figcaption></figure>
       </div>
     </article>
   </main>
@@ -243,7 +243,7 @@
       targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top < mid) on = i; });
       if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) on = links.length - 1;
       links.forEach(function (a, i) { a.classList.toggle('is-on', i === on); });
-      var a = links[on]; ind.style.transform = 'translateY(' + (a.parentElement.offsetTop + (a.offsetHeight - 14) / 2) + 'px)'; ind.style.opacity = 1;
+      var a = links[on], lh = a.offsetHeight; ind.style.height = Math.max(14, lh - 6) + 'px'; ind.style.transform = 'translateY(' + (a.parentElement.offsetTop + 3) + 'px)'; ind.style.opacity = 1;
     }
     addEventListener('scroll', function () { requestAnimationFrame(mark); }, { passive: true });
     addEventListener('resize', mark);

@@ -1,4 +1,17 @@
 {
+  "name": "brandonwan",
+  "private": true,
+  "scripts": {
+    "pages": "node tools/convert.mjs site",
+    "dev": "npm run pages && next dev",
+    "build": "npm run pages && next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
   "devDependencies": {
     "sharp": "^0.34.5"
   }
