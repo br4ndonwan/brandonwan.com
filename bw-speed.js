@@ -16,8 +16,17 @@
     '::view-transition-new(bw-nav){animation:none}' +
     '@keyframes bw-vt-out{to{opacity:0}}' +
     '@keyframes bw-vt-in{from{opacity:0;transform:translateY(4px)}}' +
-    '@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}';
+    '@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}' +
+    // arriving from another page: the page fade is the entrance, so what's already on screen skips its own
+    // fade-in (otherwise it shows up, then animates in again). The nav keeps its slide.
+    'html.bw-vt :not(.bw-nav):not(.bw-nav *){transition-duration:0s!important;transition-delay:0s!important;animation-duration:0s!important;animation-delay:0s!important}';
   document.head.appendChild(vt);
+  addEventListener('pagereveal', function (e) {
+    if (!e.viewTransition) return;
+    var h = document.documentElement; h.classList.add('bw-vt');
+    var off = function () { setTimeout(function () { h.classList.remove('bw-vt'); }, 120); };
+    e.viewTransition.finished.then(off, off);
+  });
 
   var PAGES = ['/', '/about.html', '/playground.html', '/writings.html', '/refinery.html', '/mec.html', '/tcs.html'];
   var canSpeculate = !!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules'));
