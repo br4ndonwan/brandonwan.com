@@ -23,6 +23,7 @@
     '.nav-wrapper,.mobile-nav-pill,.mobile-nav-overlay{display:none!important}' +
     '.bw-nav{position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:1000;display:flex;padding:5px;border-radius:10px;' +
       'background:rgba(241,241,241,.5);backdrop-filter:blur(50px);-webkit-backdrop-filter:blur(50px)}' +
+    '.bw-nav:not(.bw-case){view-transition-name:bw-nav}' +
     '.bw-nav a{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;height:38px;padding:0 20px;' +
       'font:400 14px/1 "Geist","Geist RF",-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.02em;' +
       'color:rgba(0,0,0,.25);text-decoration:none;transition:color .15s cubic-bezier(.4,0,.2,1);-webkit-tap-highlight-color:transparent}' +

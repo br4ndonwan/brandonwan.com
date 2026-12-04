@@ -12,889 +12,98 @@
   <title>Brandon Wan</title>
   <link rel="icon" type="image/png" href="pfp.png">
   <style>
-    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    @font-face { font-family:'Geist'; src:url('FONT/Geist-Regular.woff2') format('woff2'); font-weight:400; font-style:normal; font-display:swap; }
+    @font-face { font-family:'Geist'; src:url('FONT/Geist-Medium.woff2') format('woff2'); font-weight:500; font-style:normal; font-display:swap; }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    :root { --ink:rgba(42,38,34,.88); --mid:rgba(42,38,34,.55); --faint:rgba(42,38,34,.36); --meta:rgba(42,38,34,.45);
+      --out:cubic-bezier(.23,1,.32,1); --move:cubic-bezier(.77,0,.175,1); --pad:clamp(20px,3.333vw,48px); --box:#f7f7f7; }
+    html, body { background:#fff; overflow-x:clip; }
+    body { font:400 14px/1.4 'Geist',-apple-system,BlinkMacSystemFont,sans-serif; letter-spacing:.02em; color:var(--ink); -webkit-font-smoothing:antialiased; }
+    button { appearance:none; border:0; background:none; font:inherit; letter-spacing:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    button:active { scale:.98; }
+    sup { font-size:10px; vertical-align:top; position:relative; top:-1px; margin-left:3px; color:var(--faint); }
 
-    /* ══════════════════════════════════════════════
-       DESIGN TOKENS — shared across index, foodstash, playground
-    ══════════════════════════════════════════════ */
-    :root {
-      /* Spacing scale (4 / 8 grid) */
-      --space-1: 4px;
-      --space-2: 8px;
-      --space-3: 12px;
-      --space-4: 16px;
-      --space-5: 24px;
-      --space-6: 32px;
-      --space-7: 48px;
-      --space-8: 64px;
-      --space-9: 80px;
-      --space-10: 120px;
+    .pg { padding:120px var(--pad) 80px; min-height:100vh; }
+    .top { display:flex; justify-content:space-between; align-items:baseline; gap:20px; margin-bottom:28px; }
+    .tabs { display:flex; flex-wrap:wrap; gap:4px 20px; }
+    .tabs button, .shuffle { color:var(--faint); transition:color .2s var(--out); }
+    .tabs button:hover, .tabs button.on, .shuffle:hover { color:var(--ink); }
 
-      /* Easing */
-      --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
-      --ease-spring: cubic-bezier(0.34, 1.2, 0.64, 1);
-      --ease-soft:   cubic-bezier(0.4, 0, 0.2, 1);
+    /* masonry of boxes */
+    .mas { display:flex; gap:8px; align-items:flex-start; }
+    .col { flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; }
+    .box { background:var(--box); border-radius:6px; padding:10px 16px; display:flex; flex-direction:column; cursor:pointer;
+      animation:boxin .26s var(--out) both; transition:background-color .2s var(--out); }
+    .box:hover { background:#f2f2f2; }
+    .box:active { scale:.99; }
+    .box .mt { display:flex; justify-content:space-between; gap:12px; margin-bottom:8px; }
+    .box .mt, .box .dt { font-size:12px; color:var(--meta); white-space:nowrap; }
+    .box .mt span:first-child { overflow:hidden; text-overflow:ellipsis; }
+    .box .dt { margin-top:8px; }
+    .box .md { display:block; width:100%; height:auto; background:#efefef; }
+    @keyframes boxin { from { opacity:0; transform:translateY(6px); } }
 
-      /* Duration */
-      --dur-fast: 180ms;
-      --dur-base: 320ms;
-      --dur-mid:  480ms;
-      --dur-rise: 700ms;
-      --dur-slow: 1000ms;
+    /* one piece (Figma 529:13261): the work centred, its name, code and date beside it */
+    .vw { position:fixed; inset:0; z-index:3000; background:#fff; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+      align-items:center; padding:15vh var(--pad); opacity:0; pointer-events:none; transition:opacity .2s var(--out); }
+    .vw.open { opacity:1; pointer-events:auto; transition-duration:.24s; }
+    .vw .stage { grid-column:2; display:flex; align-items:center; justify-content:center; height:70vh; max-width:min(64vw, 1100px); }
+    .vw .stage > * { display:block; max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; }
+    .vw .info { grid-column:3; align-self:center; padding-left:93px; font-size:16px; color:rgba(0,0,0,.6); }
+    .vw .info b { display:block; font-weight:400; color:#000; margin-bottom:22px; }
+    .vw .stage > *, .vw .info { transition:opacity .22s var(--out), transform .22s var(--out); }
+    .vw:not(.open) .stage > * { transform:scale(.98); }
+    .vw .stage.swap > *, .vw .info.swap { opacity:0; }
+
+    /* arrows, in a pill like the nav */
+    .vp { position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:3001; display:flex; align-items:center; padding:4px; border-radius:10px;
+      background:rgba(229,229,229,.5); backdrop-filter:blur(50px); -webkit-backdrop-filter:blur(50px); opacity:0; pointer-events:none; transition:opacity .2s var(--out); }
+    .vw.open + .vp { opacity:1; pointer-events:auto; }
+    .vp button { height:40px; display:flex; align-items:center; justify-content:center; color:rgba(0,0,0,.4); transition:color .2s var(--out), opacity .2s var(--out); }
+    .vp .ar { width:44px; }
+    .vp .ar:hover { color:#000; }
+    .vp .ar[disabled] { opacity:.3; pointer-events:none; }
+    .vp .n { min-width:72px; text-align:center; color:rgba(0,0,0,.4); font-variant-numeric:tabular-nums; }
+    .vp .x { margin-left:4px; padding:0 20px; border-radius:10px; background:#fff; color:rgba(0,0,0,.6); }
+    .vp .x:hover { color:#000; }
+
+    @media (max-width:640px) {
+      body { font-size:15px; }
+      .pg { padding-top:48px; }
+      .vw { display:flex; flex-direction:column; justify-content:center; align-items:stretch; gap:20px; padding:24px 20px 104px; }
+      .vw .stage { height:auto; max-height:62vh; max-width:none; }
+      .vw .stage > * { max-height:62vh; }
+      .vw .info { padding:0; font-size:15px; }
+      .vw .info b { margin-bottom:8px; }
+      .vp { width:calc(100% - 40px); justify-content:space-between; }
     }
-
-    /* ── Page transition overlay (shared pattern across all pages) ── */
-    #page-overlay {
-      position: fixed; inset: 0;
-      background: #ffffff;
-      z-index: 9990;
-      opacity: 1;
-      pointer-events: none;
-      transition: opacity var(--dur-slow) var(--ease-out);
-    }
-
-    @font-face {
-      font-family: 'Geist';
-      src: url('FONT/Geist-Regular.woff2') format('woff2');
-      font-weight: 400;
-      font-style: normal;
-    }
-    @font-face {
-      font-family: 'Geist';
-      src: url('FONT/Geist-Medium.woff2') format('woff2');
-      font-weight: 500;
-      font-style: normal;
-    }
-    @font-face {
-      font-family: 'Geist';
-      src: url('FONT/Geist-SemiBold.woff2') format('woff2');
-      font-weight: 600;
-      font-style: normal;
-    }
-
-    body {
-      font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
-      background: #FFFFFF;
-    }
-
-    /* ── Layout ── */
-    .layout {
-      display: flex;
-      min-height: 100vh;
-    }
-
-    /* ── Sidebar ── */
-    .sidebar {
-      position: fixed;
-      left: var(--space-6);
-      top: var(--space-7);
-      width: 120px;
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-5);
-    }
-
-    .sidebar-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-    }
-
-    .filter-item {
-      font-size: 14px;
-      font-weight: 400;
-      color: #a4a7ae;
-      text-decoration: none;
-      line-height: 22px;
-      transition: color var(--dur-fast) var(--ease-out);
-    }
-    .filter-item:hover { color: #1a1a1a; }
-    .filter-item.active { color: #1a1a1a; }
-
-    /* ── Sort controls ── */
-    .sort-controls {
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-    }
-
-    .sort-item {
-      font-size: 14px;
-      font-weight: 400;
-      color: #a4a7ae;
-      cursor: pointer;
-      line-height: 22px;
-      transition: color var(--dur-fast) var(--ease-out);
-      user-select: none;
-    }
-    .sort-item:hover { color: #1a1a1a; }
-    .sort-item.active { color: #1a1a1a; }
-
-    /* ── Size controls ── */
-    .size-controls {
-      display: flex;
-      gap: var(--space-3);
-    }
-
-    .size-btn {
-      font-size: 14px;
-      font-weight: 400;
-      color: #a4a7ae;
-      transition: color var(--dur-fast) var(--ease-out);
-    }
-    .size-btn:hover { color: #1a1a1a; }
-    .size-btn.active {
-      color: #1a1a1a;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    /* ── Page bio (top of content) ── */
-    .page-bio {
-      font-size: 14px;
-      font-weight: 400;
-      color: #a4a7ae;
-      line-height: 1.6;
-      max-width: 865px;
-      text-wrap: balance;
-      margin-bottom: var(--space-7);
-    }
-
-    /* ── Content ── */
-    .content {
-      /* margin-left clears the fixed sidebar (left:32 + width:120 + 32 gap) */
-      margin-left: 184px;
-      padding: var(--space-7) var(--space-6) var(--space-7) 0;
-      flex: 1;
-      min-width: 0;
-    }
-
-    /* ── Masonry columns ── */
-    .columns-wrap {
-      display: flex;
-      gap: var(--space-2);
-      align-items: flex-start;
-      width: 100%;
-    }
-
-    .col {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-2);
-    }
-
-    /* ── Card ── */
-    .card {
-      background: #F7F7F7;
-      border-radius: 6px;
-      padding: 10px var(--space-4);
-      display: flex;
-      flex-direction: column;
-      opacity: 0;
-      transform: translateY(8px);
-      transition:
-        opacity var(--dur-rise) var(--ease-out),
-        transform var(--dur-rise) var(--ease-out);
-    }
-    .card.is-visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .card-meta-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: var(--space-2);
-    }
-
-    .card-title,
-    .card-code,
-    .card-date {
-      font-size: 12px;
-      font-weight: 400;
-      color: #8C8E91;
-      white-space: nowrap;
-    }
-
-    .card-image {
-      width: 100%;
-      height: auto;
-      display: block;
-      border-radius: 0;
-    }
-
-    .card-date { margin-top: var(--space-2); }
-
-    /* ══════════════════════════════
-       FLOATING NAV
-    ══════════════════════════════ */
-    .nav-wrapper {
-      position: fixed;
-      bottom: var(--space-6);
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 1000;
-      width: fit-content;
-    }
-
-    .nav-card {
-      background: #fff;
-      border-radius: 6px;
-      box-shadow:
-        0 1px 2px rgba(0,0,0,0.06),
-        0 4px 20px rgba(0,0,0,0.10),
-        0 0 0 0.5px rgba(0,0,0,0.05);
-      overflow: hidden;
-      width: fit-content;
-    }
-
-    .nav-dropdown {
-      height: 0;
-      overflow: hidden;
-    }
-
-    .nav-dropdown-inner {
-      width: 254px;
-      margin: 0 auto;
-      padding: 18px 0 28px;
-      position: relative;
-    }
-
-    .dropdown-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      width: 84px;
-    }
-
-    .dropdown-item {
-      font-size: 14px;
-      font-weight: 400;
-      color: rgba(78, 78, 78, 0.72);
-      cursor: pointer;
-      padding: 2px 0;
-      white-space: nowrap;
-      transform: translateX(0px);
-      transition:
-        transform var(--dur-base) var(--ease-spring),
-        opacity   var(--dur-fast) var(--ease-out),
-        color     var(--dur-fast) var(--ease-out);
-    }
-
-    .dropdown-item.item-hovered {
-      transform: translateX(3px);
-      color: rgba(78, 78, 78, 1);
-      opacity: 1 !important;
-    }
-
-    .dropdown-list.has-hover .dropdown-item:not(.item-hovered) {
-      opacity: 0.35;
-    }
-
-    .preview-container {
-      position: absolute;
-      left: 182px;
-      top: 18px;
-      width: 64px;
-      height: 64px;
-      border-radius: 5px;
-      overflow: hidden;
-    }
-
-    .preview-box {
-      position: absolute;
-      width: 64px;
-      height: 64px;
-      left: 0;
-      top: 0;
-      background: transparent;
-      opacity: 0;
-      transform: scale(1.06) translateY(4px);
-      transition:
-        opacity   var(--dur-base) var(--ease-soft),
-        transform var(--dur-mid)  var(--ease-spring);
-      will-change: opacity, transform;
-    }
-
-    .preview-box.is-active {
-      opacity: 1;
-      transform: scale(1) translateY(0px);
-    }
-
-    .preview-box.is-leaving {
-      opacity: 0;
-      transform: scale(0.97) translateY(-2px);
-      transition:
-        opacity   var(--dur-base) var(--ease-out),
-        transform var(--dur-base) var(--ease-out);
-    }
-
-    .nav-bar {
-      display: flex;
-      align-items: center;
-      padding: 2px 6px;
-      gap: var(--space-1);
-    }
-
-    .nav-item {
-      padding: 10px var(--space-4);
-      font-size: 14px;
-      font-weight: 400;
-      color: #4e4e4e;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 2px;
-      white-space: nowrap;
-      user-select: none;
-      transition: background var(--dur-base) var(--ease-out), color var(--dur-fast) var(--ease-out);
-      -webkit-tap-highlight-color: transparent;
-    }
-    .nav-item:hover { color: #1a1a1a; }
-    #btn-work       { border-radius: 24px; }
-    #btn-about      { border-radius: 30px; }
-    #btn-playground { border-radius: 36px; }
-
-    .nav-item.is-active { background: #e9e9e9; }
-
-    .chevron {
-      width: 10px;
-      height: 10px;
-      flex-shrink: 0;
-      opacity: 0.6;
-      transition: transform var(--dur-base) var(--ease-spring);
-    }
-    .nav-item.is-active .chevron { transform: rotate(180deg); }
-
-    /* ══════════════════════════════
-       MOBILE
-    ══════════════════════════════ */
-    @media (max-width: 768px) {
-      .site-footer { display: none; }
-      body { overflow-x: hidden; }
-
-      .layout { flex-direction: column; }
-
-      /* Sidebar becomes a sticky top bar */
-      .sidebar {
-        position: sticky;
-        top: 0;
-        left: 0;
-        width: 100%;
-        z-index: 100;
-        background: #fff;
-        padding: var(--space-4) var(--space-4) var(--space-3);
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0;
-        border-bottom: 1px solid #f0f0f0;
-      }
-
-      /* Filter items go horizontal */
-      .sidebar-nav {
-        flex-direction: row;
-        flex-wrap: nowrap;
-        gap: var(--space-3);
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-      }
-      .sidebar-nav::-webkit-scrollbar { display: none; }
-
-      .filter-item { font-size: 13px; white-space: nowrap; }
-
-      /* Hide size controls on mobile */
-      .size-controls { display: none; }
-      /* Hide desktop sort controls on mobile (we use mobile-sort-bar instead) */
-      .sort-controls { display: none; }
-
-      /* Mobile col toggle */
-      .mobile-col-toggle {
-        display: flex;
-        gap: var(--space-3);
-        flex-shrink: 0;
-        margin-left: var(--space-4);
-      }
-      .mobile-col-btn {
-        font-size: 13px;
-        font-weight: 400;
-        color: #a4a7ae;
-        cursor: pointer;
-        user-select: none;
-        transition: color var(--dur-fast) var(--ease-out);
-      }
-      .mobile-col-btn:hover { color: #1a1a1a; }
-
-      /* Content fills full width */
-      .content {
-        margin-left: 0;
-        padding: var(--space-5) var(--space-3) var(--space-5);
-      }
-
-      .page-bio { font-size: 13px; margin-bottom: var(--space-5); }
-
-      /* Default 2-col grid on mobile */
-      .columns-wrap { gap: var(--space-2); }
-      .col { gap: var(--space-2); }
-    }
-
-    /* Mobile sort bar — hidden on desktop */
-    .mobile-sort-bar { display: none; }
-
-    @media (max-width: 768px) {
-      .mobile-sort-bar {
-        display: flex;
-        gap: var(--space-3);
-        position: sticky;
-        top: 49px;
-        z-index: 99;
-        background: #fff;
-        padding: var(--space-2) var(--space-4) var(--space-3);
-        border-bottom: 1px solid #f0f0f0;
-        font-size: 13px;
-      }
-      .mobile-sort-bar .sort-item { font-size: 13px; }
-    }
-
-    /* Hide mobile toggle on desktop */
-    @media (min-width: 769px) {
-      .mobile-col-toggle { display: none; }
-    }
-
-    /* ══════════════════════════════
-       MOBILE NAV OVERLAY
-    ══════════════════════════════ */
-    .mobile-nav-pill { display: none; }
-    .mobile-nav-overlay { display: none; }
-    .mobile-nav-close { display: none; }
-
-    @media (max-width: 768px) {
-      /* Hide desktop nav */
-      .nav-wrapper { display: none; }
-
-      /* Menu pill */
-      .mobile-nav-pill {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        position: fixed;
-        bottom: 28px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 1001;
-        background: #fff;
-        border-radius: 10px;
-        padding: 12px 28px;
-        font-size: 14px;
-        color: #4e4e4e;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 4px 20px rgba(0,0,0,0.10), 0 0 0 0.5px rgba(0,0,0,0.05);
-        cursor: pointer;
-        user-select: none;
-        -webkit-tap-highlight-color: transparent;
-        white-space: nowrap;
-      }
-
-      /* Full-screen overlay */
-      @keyframes navItemIn {
-        from { opacity: 0; transform: translateY(22px); }
-        to   { opacity: 1; transform: translateY(0); }
-      }
-
-      .mobile-nav-overlay {
-        display: flex;
-        flex-direction: column;
-        position: fixed;
-        inset: 0;
-        background: #fff;
-        z-index: 2000;
-        padding: 0 28px 120px;
-        overflow-y: auto;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity var(--dur-base) var(--ease-out);
-      }
-      .mobile-nav-overlay.is-open {
-        opacity: 1;
-        pointer-events: all;
-      }
-      /* Stagger children bottom-up when overlay opens */
-      .mobile-nav-overlay.is-open > * {
-        animation: navItemIn 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
-      }
-      .mobile-nav-overlay.is-open > *:nth-last-child(1)  { animation-delay: 0ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(2)  { animation-delay: 45ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(3)  { animation-delay: 85ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(4)  { animation-delay: 120ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(5)  { animation-delay: 150ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(6)  { animation-delay: 178ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(7)  { animation-delay: 203ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(8)  { animation-delay: 225ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(9)  { animation-delay: 244ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(10) { animation-delay: 260ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(11) { animation-delay: 274ms; }
-      .mobile-nav-overlay.is-open > *:nth-last-child(12) { animation-delay: 286ms; }
-
-      .mobile-nav-section-label {
-        font-size: 11px;
-        color: #a4a7ae;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        margin: 32px 0 8px;
-      }
-      .mobile-nav-section-label:first-child { margin-top: 0; }
-
-      .mobile-nav-link {
-        font-size: 17px;
-        font-weight: 500;
-        color: #1a1a1a;
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 10px 0;
-        border-bottom: 1px solid #f0f0f0;
-        cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
-        text-decoration: none;
-        letter-spacing: -0.01em;
-      }
-      .mobile-nav-link.is-current { color: #b0b0b0; }
-
-      .mobile-nav-sub {
-        font-size: 17px;
-        font-weight: 400;
-        color: #1a1a1a;
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 10px 0;
-        border-bottom: 1px solid #f0f0f0;
-        cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
-        letter-spacing: -0.01em;
-      }
-      .mobile-nav-sub:last-child { border-bottom: none; }
-      .mobile-nav-sub.is-current { color: #b0b0b0; }
-
-      .mobile-nav-thumb {
-        width: 52px;
-        height: 52px;
-        border-radius: 10px;
-        object-fit: cover;
-        flex-shrink: 0;
-        background: #f0f0f0;
-
-      }
-
-      /* Close pill */
-      .mobile-nav-close {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        position: fixed;
-        bottom: 28px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 2001;
-        background: #fff;
-        border-radius: 10px;
-        padding: 12px 28px;
-        font-size: 14px;
-        color: #4e4e4e;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 4px 20px rgba(0,0,0,0.10), 0 0 0 0.5px rgba(0,0,0,0.05);
-        cursor: pointer;
-        user-select: none;
-        white-space: nowrap;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.2s ease;
-      }
-      .mobile-nav-close.is-open {
-        opacity: 1;
-        pointer-events: all;
-      }
-
-    }
-
-    /* ── Footer ── */
-    .site-footer {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      padding: var(--space-6) var(--space-6) var(--space-7);
-      margin-top: var(--space-5);
-      border-top: 1px solid #ebebeb;
-      gap: var(--space-5);
-    }
-    .footer-right-group {
-      display: flex;
-      gap: var(--space-7);
-      align-items: flex-start;
-      flex-shrink: 0;
-    }
-    .footer-col {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    .footer-col--social { gap: 4px; }
-    .footer-col--resume { align-items: flex-end; }
-    .footer-label {
-      font-size: 14px;
-      font-weight: 400;
-      color: #1a1a1a;
-      margin-bottom: 2px;
-    }
-    .footer-muted {
-      font-size: 14px;
-      font-weight: 400;
-      color: #a0a0a0;
-    }
-    .footer-email-wrap {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .footer-copy-btn {
-      background: none;
-      border: none;
-      padding: 0;
-      cursor: pointer;
-      color: #c0c0c0;
-      display: flex;
-      align-items: center;
-      transition: color var(--dur-fast) var(--ease-out);
-    }
-    .footer-copy-btn:hover { color: #000; }
-    .footer-link {
-      font-size: 14px;
-      font-weight: 400;
-      color: #a0a0a0;
-      text-decoration: none;
-      transition: color var(--dur-fast) var(--ease-out);
-      white-space: nowrap;
-    }
-    .footer-link:hover { color: #000; }
-    .footer-link, .footer-label, .footer-muted { font-variant-emoji: text; }
-    @media (max-width: 500px) {
-      .footer-right-group { gap: 28px; }
-      .footer-label, .footer-muted, .footer-link { font-size: 13px; }
-    }
-    /* Bottom fade */
-    body::after {
-      content: '';
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      height: 60px;
-      background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.6));
-      pointer-events: none;
-      z-index: 999;
-    }
-
-    /* Page entrance is handled entirely by #page-overlay + per-card scroll fade-in */
-  
-    /* Room for the top nav */
-    body { padding-top: 72px; }
-    .sidebar { top: calc(var(--space-7) + 72px); }
-    @media (max-width: 768px) { body { padding-top: 76px; } .sidebar { top: 76px; } }
+    @media (prefers-reduced-motion:reduce) { .box { animation:none; } .vw, .vp, .vw * { transition:none !important; } }
   </style>
-  <style>/* Phones: the nav lives at the bottom now, so the page starts higher (48px) */@media (max-width:640px){body{padding-top:32px!important}.sidebar{top:0!important}}</style>
+  <script src="bw-nav.js" defer blocking="render"></script>
 </head>
 <body>
-
-  <div id="page-overlay" style="display:none"></div>
-
-  <div class="layout">
-
-    <!-- ── Sidebar ── -->
-    <aside class="sidebar">
-
-      <nav class="sidebar-nav">
-        <a class="filter-item active" href="#" data-filter="all">All</a>
-        <a class="filter-item" href="#" data-filter="posters">Posters</a>
-        <a class="filter-item" href="#" data-filter="ui">UI Design</a>
-        <a class="filter-item" href="#" data-filter="experimental">Experimental</a>
-        <a class="filter-item" href="#" data-filter="social">Social Media</a>
-      </nav>
-
-      <div class="sort-controls">
-        <span class="sort-item active" data-sort="shuffle">Shuffle</span>
-        <span class="sort-item" data-sort="desc">Latest</span>
-        <span class="sort-item" data-sort="asc">Oldest</span>
-      </div>
-
-      <div class="size-controls">
-        <span class="size-btn" data-cols="4">S</span>
-        <span class="size-btn active" data-cols="3">M</span>
-        <span class="size-btn" data-cols="2">L</span>
-        <span class="size-btn" data-cols="1">XL</span>
-      </div>
-
-      <!-- Mobile only: 2-col / 1-col toggle -->
-      <div class="mobile-col-toggle">
-        <span class="mobile-col-btn" id="mobileColToggle">View 2</span>
-      </div>
-
-    </aside>
-
-    <!-- Mobile sort bar (shown below filter bar on mobile) -->
-    <div class="mobile-sort-bar">
-      <span class="sort-item active" data-sort="shuffle">Shuffle</span>
-      <span class="sort-item" data-sort="desc">Latest</span>
-      <span class="sort-item" data-sort="asc">Oldest</span>
+  <main class="pg">
+    <div class="top">
+      <div class="tabs" id="tabs"></div>
+      <button class="shuffle" id="shuffle" type="button">Shuffle</button>
     </div>
+    <div id="grid"></div>
+  </main>
 
-    <!-- ── Grid ── -->
-    <main class="content">
-      <p class="page-bio">On 20250130, I made myself a birthday promise to learn graphic design and create something new every week, but it never held up. It taught me to simply enjoy designing on my own time. I now find the process meditative and look forward to expressing whatever I'm passionate about in that moment.</p>
-      <div class="columns-wrap" id="columnsWrap"></div>
-    </main>
-
+  <div class="vw" id="vw" role="dialog" aria-modal="true" aria-label="Piece" aria-hidden="true">
+    <div class="stage" id="vwStage"></div>
+    <div class="info" id="vwInfo"></div>
+  </div>
+  <div class="vp" id="vp">
+    <button class="ar" id="vwPrev" type="button" aria-label="Previous"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <span class="n" id="vwN"></span>
+    <button class="ar" id="vwNext" type="button" aria-label="Next"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="x" id="vwClose" type="button">Close</button>
   </div>
 
-  <!-- ══ Footer ══ -->
   <footer id="bw-footer"></footer>
 
-  <!-- ══ Floating Nav ══ -->
-  <div class="nav-wrapper">
-    <div class="nav-card" id="navCard">
-      <div class="nav-dropdown" id="navDropdown">
-        <div class="nav-dropdown-inner">
-          <div class="dropdown-list"     id="dropdownList"></div>
-          <div class="preview-container" id="previewContainer"></div>
-        </div>
-      </div>
-      <div class="nav-bar">
-        <div class="nav-item" id="btn-work">
-          Work
-          <svg class="chevron" viewBox="0 0 10 10" fill="none">
-            <path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div class="nav-item" id="btn-about">About</div>
-        <div class="nav-item" id="btn-playground">
-          Playground
-          <svg class="chevron" viewBox="0 0 10 10" fill="none">
-            <path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Mobile nav pill -->
-  <div class="mobile-nav-pill" id="mobileNavPill">
-    Playground
-    <svg width="14" height="10" viewBox="0 0 14 10" fill="none">
-      <path d="M1 1h12M1 5h12M1 9h12" stroke="#4e4e4e" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>
-  </div>
-
-  <!-- Mobile nav overlay -->
-  <div class="mobile-nav-overlay" id="mobileNavOverlay">
-    <span class="mobile-nav-link" onclick="mobileNavigate('/')" style="align-items:center; position:sticky; top:0; background:#fff; z-index:10; margin-left:-28px; margin-right:-28px; padding: 52px 28px 20px;">
-      <img class="mobile-nav-thumb" loading="lazy" src="pfp.png" alt="" style="object-fit:cover;">
-      <span style="display:flex; flex-direction:column; gap:2px;">
-        <span style="font-size:17px; font-weight:500; color:#1a1a1a; line-height:1.2;">Brandon Wan</span>
-        <span style="font-size:13px; font-weight:400; color:#a0a0a0; line-height:1.2;">A Product Designer based in YVR</span>
-      </span>
-    </span>
-    <p class="mobile-nav-section-label">Work</p>
-    <span class="mobile-nav-link" onclick="mobileNavigate('foodstash.html')">
-      <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/Foodstash/foodstash_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
-      Food Stash
-    </span>
-    <span class="mobile-nav-link" style="cursor:default;">
-      <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/MEC/mec_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
-      <span style="flex:1; display:flex; justify-content:space-between; align-items:center;">MEC <span style="font-weight:400; color:#c0c0c0;">(Coming Soon)</span></span>
-    </span>
-    <span class="mobile-nav-link" style="cursor:default;">
-      <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/Yeezy/yzy_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
-      <span style="flex:1; display:flex; justify-content:space-between; align-items:center;">Yeezy <span style="font-weight:400; color:#c0c0c0;">(Coming Soon)</span></span>
-    </span>
-
-    <p class="mobile-nav-section-label">About</p>
-    <span class="mobile-nav-link" onclick="mobileNavigate('about.html')">
-      <div class="mobile-nav-thumb" style="background:#0000FF; flex-shrink:0;"></div>
-      About
-    </span>
-
-    <p class="mobile-nav-section-label">Playground</p>
-    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=posters')">
-      <img class="mobile-nav-thumb" loading="lazy" src="NAV/Poster.png" alt="">
-      Posters
-    </span>
-    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=ui')">
-      <img class="mobile-nav-thumb" loading="lazy" src="NAV/UI Design.png" alt="">
-      UI Design
-    </span>
-    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=experimental')">
-      <img class="mobile-nav-thumb" loading="lazy" src="NAV/Experimental.png" alt="">
-      Experimental
-    </span>
-    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=social')">
-      <img class="mobile-nav-thumb" loading="lazy" src="NAV/Social Media.png" alt="">
-      Social Media
-    </span>
-  </div>
-
-  <!-- Mobile close pill -->
-  <div class="mobile-nav-close" id="mobileNavClose">
-    Playground
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-      <path d="M1 1l10 10M11 1L1 11" stroke="#4e4e4e" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>
-  </div>
-
   <script>
-    // Footer local time
-    function updateFooterTime() {
-      const el = document.getElementById('footerTime');
-      if (!el) return;
-      const now = new Date();
-      const h = String(now.getHours()).padStart(2, '0');
-      const m = String(now.getMinutes()).padStart(2, '0');
-      const s = String(now.getSeconds()).padStart(2, '0');
-      const offset = -now.getTimezoneOffset() / 60;
-      const tz = 'PST';
-      el.textContent = `${h}:${m}:${s} ${tz}`;
-    }
-    updateFooterTime();
-    setInterval(updateFooterTime, 1000);
-
-    function copyEmail(btn) {
-      navigator.clipboard.writeText('hello@brandonwan.ca').then(() => {
-        btn.classList.add('copied');
-        const original = btn.innerHTML;
-        btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 13 13" fill="none"><polyline points="2,7 5,10 11,3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-        setTimeout(() => { btn.innerHTML = original; btn.classList.remove('copied'); }, 1800);
-      });
-    }
-
-    // ── Page entrance: fade overlay out (1000ms ease-out) ──
-    const overlay = document.getElementById('page-overlay');
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      overlay.style.opacity = '0';
-    }));
-
-    function navigateTo(url) {
-      // Unified exit: 320ms ease-out fade.
-      // Double rAF guarantees the new transition is committed before
-      // the opacity change, so the browser actually animates instead of snapping.
-      overlay.style.transition = 'opacity 320ms cubic-bezier(0.16, 1, 0.3, 1)';
-      overlay.style.pointerEvents = 'all';
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        overlay.style.opacity = '1';
-      }));
-      window.location.href = url;
-    }
-
-    // ══════════════════════════════════════════════════
-    //  POSTER DATA
-    // ══════════════════════════════════════════════════
     const POSTERS = [
       { img: 'Executive Team.jpg', title: 'EXECUTIVE_TEAM',       code: 'SM-005', date: '20260403', tags: ['social'] },
       { img: 'FROSH.jpg',         title: 'FROSH',                code: 'SM-004', date: '20260315', tags: ['social'] },
@@ -967,370 +176,128 @@
       { img: 'man_in_the_garden.jpg', title: 'MAN_IN_THE_GARGEN',   code: 'P-002', date: '20250210', tags: ['posters'] },
       { img: 'ye.jpg',                title: 'YE',                  code: 'P-001', date: '20250130', tags: ['posters'] },
     ];
-
-    // ── IntersectionObserver for scroll fade-in ──
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
-
-    // Real sizes of every piece, so each card holds its shape before the media arrives (no jumping, and only what's on screen loads)
     const DIMS = {"Executive Team.jpg":[1289,818],"FROSH.jpg":[1200,761],"Nourish.jpg":[1200,1486],"Valentine.jpg":[1200,1486],"Boardgame.jpg":[1200,761],"Saddest truth.jpg":[1200,1215],"p 2.jpg":[1200,608],"test 1.jpg":[1200,612],"bonzenfan.jpg":[1200,793],"trying touch design.mov":[1120,728],"packky 1.jpg":[1200,1256],"Chapter 16.jpg":[1200,791],"Frame 319.jpg":[1200,857],"[ ]GRADING_AD2.jpg":[1200,784],"[ ]GRADING_AD1.jpg":[1200,783],"SIGMA.jpg":[1200,935],"xgrey.mp4":[860,1080],"UGLYGOD.mp4":[720,900],"X.mp4":[720,720],"MILEAGE.mp4":[720,900],"CARTISKEPT.mp4":[720,900],"riot.mp4":[720,378],"PERI.jpg":[1200,675],"STEM.mp4":[808,1080],"SPOTIFY.mp4":[1120,1640],"Duotang.mp4":[1120,1482],"JIRACHI3.mp4":[1120,786],"MEC EXPLORATION.jpg":[1200,937],"TRANSLINK.mp4":[1120,1468],"READER.mp4":[1120,1570],"IPOD.mp4":[1120,1426],"AUS.mp4":[1120,1440],"MIRROIR.jpg":[1200,779],"JIRACHI2.jpg":[1200,779],"JIRACHI.jpg":[1200,779],"[ ].jpg":[1200,937],"SPOTIFY.jpg":[1200,937],"POMODORO.jpg":[1200,634],"BLOOM.jpg":[1200,634],"archive.jpg":[1200,832],"ACNE STUDIO.jpg":[1200,937],"Discogs.jpg":[1200,937],"daisuke.jpg":[574,804],"ysts.jpg":[574,804],"loose.jpg":[574,804],"baby_blue2.jpg":[575,805],"baby_blue.jpg":[575,804],"love.jpg":[575,804],"bsoas.jpg":[574,804],"lotp.jpg":[574,804],"06_rooney.jpg":[574,804],"wolf_in_sheep_skin.jpg":[574,803],"bible.jpg":[574,804],"jennifers_body.jpg":[574,803],"nclb.jpg":[574,804],"horses.jpg":[574,803],"a_girl_is_a_gun.jpg":[573,803],"yullia.jpg":[574,804],"beabadoobee.jpg":[574,804],"lust.jpg":[1236,883],"lust2.jpg":[1236,883],"like_him.jpg":[575,804],"tonight.jpg":[575,804],"opm_babi2.jpg":[1236,883],"opmbabi.jpg":[1235,883],"owto_iwtn.jpg":[574,803],"dbd.jpg":[574,804],"crush.jpg":[574,803],"man_in_the_garden.jpg":[574,804],"ye.jpg":[574,803]};
-    // Videos: a light web copy (same look, sized for the grid) that only loads and plays while on screen
-    function webSrc(folder, name, ext) { return `${folder}/${encodeURIComponent(name.replace(/\.[^.]+$/, '') + '-web.' + ext)}`; }
-    const videoWatch = new IntersectionObserver((entries) => {
-      entries.forEach(({ target: v, isIntersecting }) => {
-        if (isIntersecting) {
-          if (!v.src) { v.poster = v.dataset.poster; v.src = v.dataset.src; v.preload = 'auto'; }
-          const p = v.play(); if (p && p.catch) p.catch(() => {});
-        } else if (!v.paused) v.pause();
-      });
-    }, { rootMargin: '400px 0px' });
-    function watchVideos(root) { (root || document).querySelectorAll('video[data-src]').forEach(v => videoWatch.observe(v)); }
 
-    function createCard(p) {
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.dataset.tags = p.tags.join(',');
-      const folder = p.tags.includes('ui') ? 'UI IMGS' : p.tags.includes('experimental') ? 'Experimental' : p.tags.includes('social') ? 'Social Media' : 'Posters';
-      const src = `${folder}/${encodeURIComponent(p.img)}`;
-      const isVideo = p.img.match(/\.(mp4|webm|mov)$/i);
-      const d = DIMS[p.img];
-      const size = d ? ` width="${d[0]}" height="${d[1]}" style="aspect-ratio:${d[0]}/${d[1]}"` : '';
-      const media = isVideo
-        ? `<video class="card-image" data-src="${webSrc(folder, p.img, 'mp4')}" data-poster="${webSrc(folder, p.img, 'jpg')}"${size} loop muted playsinline preload="none"></video>`
-        : `<img class="card-image" src="${src}" alt="${p.title}"${size} loading="lazy" decoding="async" />`;
-      card.innerHTML = `
-        <div class="card-meta-top">
-          <span class="card-title">${p.title}</span>
-          <span class="card-code">${p.code}</span>
-        </div>
-        ${media}
-        <div class="card-date">${p.date}</div>
-      `;
-      return card;
-    }
+    const TYPES = [['all', 'All'], ['posters', 'Poster'], ['ui', 'UI'], ['experimental', 'Experimental']];
+    const FOLDER = { ui: 'UI IMGS', experimental: 'Experimental', social: 'Social Media', posters: 'Posters' };
+    const ITEMS = POSTERS.map((p, i) => {
+      const folder = FOLDER[p.tags[0]] || 'Posters';
+      const d = DIMS[p.img] || [1200, 1500];
+      const vid = /\.(mp4|webm|mov)$/i.test(p.img);
+      const web = ext => `${folder}/${encodeURIComponent(p.img.replace(/\.[^.]+$/, '') + '-web.' + ext)}`;
+      return { ...p, i, w: d[0], h: d[1], r: d[1] / d[0], vid, src: vid ? web('mp4') : `${folder}/${encodeURIComponent(p.img)}`, poster: vid ? web('jpg') : null };
+    }).sort((a, b) => b.date.localeCompare(a.date));
+    const of = f => f === 'all' ? ITEMS : ITEMS.filter(x => x.tags.includes(f));
+    // "SADDEST_TRUTH" reads as "Saddest truth" in the single view
+    const nice = t => { const s = t.replace(/_/g, ' ').toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); };
+    const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
-    let currentFilter = 'all';
-    let currentCols   = window.innerWidth <= 768 ? 2 : 3;
-    let currentSort   = 'shuffle';
-
-
-    function getSorted(list) {
-      const copy = [...list];
-      if (currentSort === 'desc') {
-        copy.sort((a, b) => b.date.localeCompare(a.date));
-      } else if (currentSort === 'asc') {
-        copy.sort((a, b) => a.date.localeCompare(b.date));
-      } else if (currentSort === 'shuffle') {
-        for (let i = copy.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [copy[i], copy[j]] = [copy[j], copy[i]];
-        }
+    // videos only load and play while they're on screen
+    const vids = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting }) => {
+      if (isIntersecting) { if (!v.src) v.src = v.dataset.src; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+      else if (!v.paused) v.pause();
+    }), { rootMargin: '300px 0px' });
+    function media(it, cls, eager) {
+      let m;
+      if (it.vid) {
+        m = h('video', cls); m.muted = true; m.loop = true; m.playsInline = true; m.preload = 'none'; m.poster = it.poster;
+        if (eager) { m.src = it.src; m.autoplay = true; } else { m.dataset.src = it.src; vids.observe(m); }
+      } else {
+        m = h('img', cls); m.src = it.src; m.alt = it.title; m.decoding = 'async'; if (!eager) m.loading = 'lazy';
       }
-      return copy;
+      m.width = it.w; m.height = it.h; m.style.aspectRatio = `${it.w}/${it.h}`;
+      return m;
+    }
+    function box(it, list, k) {
+      const b = h('div', 'box'); b.tabIndex = 0; b.setAttribute('role', 'button'); b.setAttribute('aria-label', nice(it.title));
+      b.append(h('div', 'mt', `<span>${it.title}</span><span>${it.code}</span>`), media(it, 'md'), h('div', 'dt', it.date));
+      b.style.animationDelay = Math.min(k * 14, 280) + 'ms';
+      const open = () => viewer.open(list, list.indexOf(it));
+      b.addEventListener('click', open);
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+      return b;
+    }
+    const cols = () => { const w = innerWidth; return w >= 1500 ? 6 : w >= 1100 ? 5 : w >= 760 ? 4 : 2; };
+
+    let filter = 'all', order = null, built = 0;
+    const grid = document.getElementById('grid');
+    function current() { const l = of(filter); return order ? order.filter(x => l.includes(x)) : l; }
+    function draw() {
+      vids.disconnect();
+      const list = current(), n = cols(), wrap = h('div', 'mas'), cs = [], hs = [];
+      for (let k = 0; k < n; k++) { const c = h('div', 'col'); wrap.append(c); cs.push(c); hs.push(0); }
+      list.forEach((it, k) => { const j = hs.indexOf(Math.min(...hs)); cs[j].append(box(it, list, k)); hs[j] += it.r * 300 + 70; });
+      grid.replaceChildren(wrap); built = n;
     }
 
-    let currentVisible = [];
-    let currentCards   = []; // ordered card elements — used by rebalance
-    let cardRO = null; // ResizeObserver for card height changes
-
-    function distributeCards(cards, cols) {
-      cols.forEach(c => { c.innerHTML = ''; });
-      cards.forEach((card, i) => {
-        const heights = cols.map(c => c.offsetHeight);
-        const minH = Math.min(...heights);
-        const colIdx = heights.every(h => h === minH)
-          ? i % cols.length
-          : heights.indexOf(minH);
-        cols[colIdx].appendChild(card);
-      });
+    const tabs = document.getElementById('tabs');
+    const tabBtns = TYPES.map(([k, l]) => {
+      const b = h('button', '', `${l}<sup>${of(k).length}</sup>`); b.type = 'button';
+      b.onclick = () => setFilter(k, true);
+      tabs.append(b); return [k, b];
+    });
+    function setFilter(k, user) {
+      filter = k; tabBtns.forEach(([kk, b]) => b.classList.toggle('on', kk === k));
+      if (user) history.replaceState(null, '', location.pathname + (k === 'all' ? '' : '?filter=' + k));
+      draw();
     }
+    document.getElementById('shuffle').onclick = () => { order = [...ITEMS].sort(() => Math.random() - .5); draw(); };
+    addEventListener('resize', () => { clearTimeout(draw.t); draw.t = setTimeout(() => { if (cols() !== built) draw(); }, 150); });
 
-    // Debounce helper
-    function debounce(fn, ms) {
-      let t;
-      return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
-    }
-
-    function buildGrid() {
-      // Tear down previous ResizeObserver
-      if (cardRO) { cardRO.disconnect(); cardRO = null; }
-
-      const wrap = document.getElementById('columnsWrap');
-      wrap.innerHTML = '';
-      const cols = [];
-      for (let i = 0; i < currentCols; i++) {
-        const col = document.createElement('div');
-        col.className = 'col';
-        wrap.appendChild(col);
-        cols.push(col);
+    // ── single view ──
+    const viewer = (() => {
+      const el = document.getElementById('vw'), stage = document.getElementById('vwStage'), info = document.getElementById('vwInfo');
+      const prev = document.getElementById('vwPrev'), next = document.getElementById('vwNext'), n = document.getElementById('vwN');
+      let list = [], at = 0, opened = false;
+      function show(animate) {
+        const it = list[at];
+        const put = () => {
+          stage.replaceChildren(media(it, '', true));
+          info.innerHTML = `<b>${nice(it.title)}</b>${it.code}<br>${it.date}`;
+          n.textContent = `${at + 1} / ${list.length}`;
+          prev.disabled = at === 0; next.disabled = at === list.length - 1;
+          stage.classList.remove('swap'); info.classList.remove('swap');
+          const u = new URL(location.href); u.searchParams.set('p', it.code); history.replaceState(null, '', u);
+        };
+        if (animate) { stage.classList.add('swap'); info.classList.add('swap'); setTimeout(put, 140); } else put();
       }
-      const filtered = POSTERS.filter(p =>
-        currentFilter === 'all' || p.tags.includes(currentFilter)
-      );
-      currentVisible = getSorted(filtered);
-      videoWatch.disconnect();
-      currentCards   = currentVisible.map(p => createCard(p));
-      distributeCards(currentCards, cols);
-      watchVideos(wrap);
-      currentCards.forEach(card => observer.observe(card));
-
-      // Re-balance whenever any card changes height (image/video loaded)
-      // Use currentCards (sorted order) not DOM query order
-      const rebalance = debounce(() => {
-        const allCols = [...wrap.querySelectorAll('.col')];
-        if (allCols.length && currentCards.length) {
-          // Lock min-height so the page doesn't collapse to zero while columns
-          // are cleared, which would cause the browser to reset scrollY to 0.
-          wrap.style.minHeight = wrap.offsetHeight + 'px';
-          distributeCards(currentCards, allCols);
-          wrap.style.minHeight = '';
-        }
-      }, 80);
-
-      cardRO = new ResizeObserver(rebalance);
-      currentCards.forEach(card => cardRO.observe(card));
-    }
-
-    // ── Size buttons ──
-    document.querySelectorAll('.size-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentCols = parseInt(btn.dataset.cols);
-        buildGrid();
-      });
-    });
-
-    // ── Mobile col toggle — cycles 1 → 2 → 1 ──
-    const mobileColToggle = document.getElementById('mobileColToggle');
-    if (mobileColToggle) {
-      mobileColToggle.addEventListener('click', () => {
-        currentCols = currentCols === 2 ? 1 : 2;
-        mobileColToggle.textContent = `View ${currentCols}`;
-        buildGrid();
-      });
-    }
-
-
-    // ── Sort controls ──
-    document.querySelectorAll('.sort-item').forEach(item => {
-      item.addEventListener('click', () => {
-        document.querySelectorAll('.sort-item').forEach(n => n.classList.remove('active'));
-        item.classList.add('active');
-        currentSort = item.dataset.sort;
-        buildGrid();
-      });
-    });
-
-    // ── Filter nav ──
-    document.querySelectorAll('.filter-item').forEach(item => {
-      item.addEventListener('click', e => {
-        e.preventDefault();
-        document.querySelectorAll('.filter-item').forEach(n => n.classList.remove('active'));
-        item.classList.add('active');
-        currentFilter = item.dataset.filter;
-        buildGrid();
-        // Keep URL in sync so refresh lands on the same filter
-        const params = currentFilter === 'all' ? '' : `?filter=${currentFilter}`;
-        history.replaceState(null, '', window.location.pathname + params);
-      });
-    });
-
-    // ── Read URL filter param (e.g. playground.html?filter=posters) ──
-    const urlFilter = new URLSearchParams(window.location.search).get('filter');
-    if (urlFilter) {
-      const match = document.querySelector(`.filter-item[data-filter="${urlFilter}"]`);
-      if (match) {
-        document.querySelectorAll('.filter-item').forEach(n => n.classList.remove('active'));
-        match.classList.add('active');
-        currentFilter = urlFilter;
+      function open(l, i) {
+        list = l; at = Math.max(0, i); show(false); opened = true;
+        el.classList.add('open'); el.setAttribute('aria-hidden', 'false');
+        document.documentElement.style.overflow = 'hidden';
       }
-    }
-
-    // ── Initial build ──
-    buildGrid();
-
-
-    // ══════════════════════════════════════════════
-    //  FLOATING NAV
-    // ══════════════════════════════════════════════
-    const MENUS = {
-      work: [
-        { label: 'Food Stash', url: 'foodstash.html', img: 'VIDEO%20ASSETS/Foodstash/foodstash_logo.png' },
-        { label: 'MEC', comingSoon: true, img: 'VIDEO%20ASSETS/MEC/mec_logo.png' },
-        { label: 'Yeezy', comingSoon: true, img: 'VIDEO%20ASSETS/Yeezy/yzy_logo.png' },
-      ],
-      playground: [
-        { label: 'Posters',      url: 'playground.html?filter=posters',      img: 'NAV/Poster.png'       },
-        { label: 'UI Design',    url: 'playground.html?filter=ui',            img: 'NAV/UI Design.png'    },
-        { label: 'Experimental', url: 'playground.html?filter=experimental',  img: 'NAV/Experimental.png' },
-        { label: 'Social Media', url: 'playground.html?filter=social',        img: 'NAV/Social Media.png' },
-      ],
-    };
-
-    let openKey    = null;
-    let activeBox  = null;
-    let closeTimer = null;
-
-    const dropdown = document.getElementById('navDropdown');
-    const list     = document.getElementById('dropdownList');
-    const previews = document.getElementById('previewContainer');
-    const navCard  = document.getElementById('navCard');
-
-    function build(key) {
-      list.innerHTML     = '';
-      previews.innerHTML = '';
-      activeBox = null;
-
-      MENUS[key].forEach((item, i) => {
-        const el = document.createElement('div');
-        el.className   = 'dropdown-item';
-        el.innerHTML = item.comingSoon
-          ? `${item.label} <span style="font-weight:400; color:#c0c0c0;">(Coming Soon)</span>`
-          : item.label;
-        el.dataset.idx = i;
-
-        el.addEventListener('mouseenter', () => {
-          list.classList.add('has-hover');
-          list.querySelectorAll('.dropdown-item').forEach(d => d.classList.remove('item-hovered'));
-          el.classList.add('item-hovered');
-          showBox(i);
-        });
-        el.addEventListener('mouseleave', () => el.classList.remove('item-hovered'));
-        if (item.url) el.addEventListener('click', () => navigateTo(item.url));
-        list.appendChild(el);
-
-        const box = document.createElement('div');
-        box.className   = 'preview-box';
-        box.dataset.idx = i;
-        if (item.img) {
-          const img = document.createElement('img');
-          img.loading = 'lazy'; img.src = item.img;
-          img.style.cssText = 'width:100%;height:100%;object-fit:contain;display:block;border-radius:inherit;';
-          box.appendChild(img);
-        }
-        previews.appendChild(box);
-      });
-
-      list.addEventListener('mouseleave', () => {
-        list.classList.remove('has-hover');
-        list.querySelectorAll('.dropdown-item').forEach(d => d.classList.remove('item-hovered'));
-        hideBox();
-      });
-    }
-
-    function showBox(idx) {
-      const target = previews.querySelector(`[data-idx="${idx}"]`);
-      if (!target || activeBox === target) return;
-      const switching = !!activeBox;
-      if (activeBox) {
-        activeBox.classList.remove('is-active', 'no-anim');
-        activeBox.classList.add('is-leaving');
-        const prev = activeBox;
-        setTimeout(() => prev.classList.remove('is-leaving'), 250);
+      function close() {
+        if (!opened) return; opened = false;
+        el.classList.remove('open'); el.setAttribute('aria-hidden', 'true');
+        document.documentElement.style.overflow = '';
+        const u = new URL(location.href); u.searchParams.delete('p'); history.replaceState(null, '', u);
+        setTimeout(() => { if (!opened) stage.replaceChildren(); }, 240);
       }
-      target.classList.remove('is-leaving');
-      if (switching) target.classList.add('no-anim');
-      target.classList.add('is-active');
-      activeBox = target;
-    }
+      const go = d => { const j = at + d; if (j < 0 || j >= list.length) return; at = j; show(true); };
+      prev.onclick = () => go(-1); next.onclick = () => go(1);
+      document.getElementById('vwClose').onclick = close;
+      el.addEventListener('click', e => { if (e.target === el) close(); });
+      addEventListener('keydown', e => {
+        if (!opened) return;
+        if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1);
+      });
+      // phones: swipe sideways to step through
+      let sx = null, sy = 0;
+      el.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      el.addEventListener('touchend', e => {
+        if (sx === null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+      }, { passive: true });
+      return { open, close };
+    })();
 
-    function hideBox() {
-      if (!activeBox) return;
-      activeBox.classList.remove('is-active');
-      activeBox.classList.add('is-leaving');
-      const prev = activeBox;
-      setTimeout(() => prev.classList.remove('is-leaving'), 250);
-      activeBox = null;
-    }
-
-    function openDropdown(key, btn) {
-      if (openKey === key) return;
-      const currentH = dropdown.offsetHeight;
-      build(key);
-      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('is-active'));
-      btn.classList.add('is-active');
-      dropdown.style.transition = 'none';
-      dropdown.style.height     = 'auto';
-      const targetH = dropdown.scrollHeight;
-      dropdown.style.height = (openKey !== null ? currentH : 0) + 'px';
-      dropdown.getBoundingClientRect();
-      const isSwitch = openKey !== null;
-      dropdown.style.transition = isSwitch
-        ? 'height 320ms cubic-bezier(0.34, 1.2, 0.64, 1)'
-        : 'height 480ms cubic-bezier(0.34, 1.2, 0.64, 1)';
-      dropdown.style.height = targetH + 'px';
-      openKey = key;
-    }
-
-    function closeDropdown() {
-      if (openKey === null) return;
-      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('is-active'));
-      hideBox();
-      dropdown.style.transition = 'height 280ms cubic-bezier(0.16, 1, 0.3, 1)';
-      dropdown.style.height     = '0px';
-      openKey = null;
-    }
-
-    navCard.addEventListener('mouseleave', () => { closeTimer = setTimeout(closeDropdown, 120); });
-    navCard.addEventListener('mouseenter', () => { clearTimeout(closeTimer); });
-
-    const btnWork       = document.getElementById('btn-work');
-    const btnPlayground = document.getElementById('btn-playground');
-    const btnAbout      = document.getElementById('btn-about');
-
-    btnWork.addEventListener('mouseenter', () => {
-      clearTimeout(closeTimer);
-      openDropdown('work', btnWork);
-    });
-    btnWork.addEventListener('click', () => navigateTo('/'));
-
-    btnPlayground.addEventListener('mouseenter', () => {
-      clearTimeout(closeTimer);
-      openDropdown('playground', btnPlayground);
-    });
-    btnPlayground.addEventListener('click', () => navigateTo('playground.html'));
-
-    btnAbout.addEventListener('mouseenter', () => { clearTimeout(closeTimer); closeDropdown(); });
-    btnAbout.addEventListener('click', () => navigateTo('about.html'));
-
-    // ── Mobile nav overlay ──
-    const mobileNavPill    = document.getElementById('mobileNavPill');
-    const mobileNavOverlay = document.getElementById('mobileNavOverlay');
-    const mobileNavClose   = document.getElementById('mobileNavClose');
-
-    function openMobileNav() {
-      mobileNavOverlay.classList.add('is-open');
-      mobileNavClose.classList.add('is-open');
-      mobileNavPill.style.opacity = '0';
-      mobileNavPill.style.pointerEvents = 'none';
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closeMobileNav() {
-      mobileNavOverlay.classList.remove('is-open');
-      mobileNavClose.classList.remove('is-open');
-      mobileNavPill.style.opacity = '1';
-      mobileNavPill.style.pointerEvents = 'auto';
-      document.body.style.overflow = '';
-    }
-
-    function mobileNavigate(url) {
-      closeMobileNav();
-      setTimeout(() => navigateTo(url), 80);
-    }
-
-    if (mobileNavPill)  mobileNavPill.addEventListener('click', openMobileNav);
-    if (mobileNavClose) mobileNavClose.addEventListener('click', closeMobileNav);
+    // ?filter=posters (old links) and ?p=P-012 (a single piece) both still land in the right place
+    const q = new URLSearchParams(location.search);
+    setFilter(TYPES.some(([k]) => k === q.get('filter')) ? q.get('filter') : 'all', false);
+    const deep = q.get('p') && ITEMS.find(x => x.code === q.get('p'));
+    if (deep) viewer.open(current().includes(deep) ? current() : ITEMS, (current().includes(deep) ? current() : ITEMS).indexOf(deep));
+    addEventListener('pageshow', e => { if (e.persisted && !new URLSearchParams(location.search).get('p')) viewer.close(); });
   </script>
-
-  <script src="bw-nav.js" defer></script>
-<script src="bw-footer.js" defer></script>
+  <script src="bw-footer.js" defer></script>
 </body>
 </html>

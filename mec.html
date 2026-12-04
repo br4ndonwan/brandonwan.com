@@ -931,6 +931,7 @@
     .echo .row.is-section > .e-body > p:first-child { margin-top: 0; }
   </style>
   <style>/* Phones: no Back / section bar; the bottom nav takes you home, and the page starts at 48px like the others */@media (max-width:640px){.e-mbar,.e-msheet{display:none!important}.echo{padding-top:48px!important}}</style>
+  <script src="bw-nav.js" data-mobile-only data-case defer blocking="render"></script>
 </head>
 <body class="echo-body">
 
@@ -1796,7 +1797,6 @@
     if (mobileNavClose) mobileNavClose.addEventListener('click', closeMobileNav);
   </script>
 
-<script src="bw-nav.js" data-mobile-only data-case defer></script>
 <script src="bw-footer.js" defer></script>
 </body>
 </html>

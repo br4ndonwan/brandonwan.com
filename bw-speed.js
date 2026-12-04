@@ -4,6 +4,21 @@
      In Chrome and Edge it is fully pre-rendered, so the click just swaps it in.
    Loaded in <head> right after gate.js on every page. */
 (function () {
+  // Page changes: the nav stays put while the page under it fades over (after pedroajo.com).
+  // Chrome, Edge and Safari 18.2+; other browsers just change page as before.
+  var vt = document.createElement('style');
+  vt.textContent =
+    '@view-transition{navigation:auto}' +
+    '::view-transition-old(root){animation:bw-vt-out .18s cubic-bezier(.23,1,.32,1) both}' +
+    '::view-transition-new(root){animation:bw-vt-in .26s cubic-bezier(.23,1,.32,1) both}' +
+    '::view-transition-group(bw-nav){animation-duration:.26s;animation-timing-function:cubic-bezier(.77,0,.175,1)}' +
+    '::view-transition-old(bw-nav){animation:none;opacity:0}' +
+    '::view-transition-new(bw-nav){animation:none}' +
+    '@keyframes bw-vt-out{to{opacity:0}}' +
+    '@keyframes bw-vt-in{from{opacity:0;transform:translateY(4px)}}' +
+    '@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}';
+  document.head.appendChild(vt);
+
   var PAGES = ['/', '/about.html', '/playground.html', '/writings.html', '/refinery.html', '/mec.html', '/tcs.html'];
   var canSpeculate = !!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules'));
   var done = {};
