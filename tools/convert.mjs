@@ -93,6 +93,9 @@ for (const [route, file] of Object.entries(PAGES)) {
     .replace(/<footer id="bw-footer"><\/footer>/g, '')
     .replace(/<!--(?!\[)[\s\S]*?-->/g, '');
   html = fixLinks(html).replace(/\n\s*\n+/g, '\n').trim();
+  // the old nav, menu and footer are still in the markup for the pages' scripts but never shown; keep
+  // search engines from quoting them in results
+  html = html.replace(/<(div|span|nav|footer)(\s[^>]*class="(?:nav-wrapper|mobile-nav-pill|mobile-nav-overlay|site-footer)[" ])/g, '<$1 data-nosnippet$2');
 
   const footAuto = /#bw-footer\s*\{[^}]*margin-top:\s*auto/.test(css);
   fs.writeFileSync(path.join(OUT, route + '.json'), JSON.stringify({ route, title, metas, css, html, code, bodyClass, htmlAttrs, caseNav, mobileOnly, back, footAuto }));
