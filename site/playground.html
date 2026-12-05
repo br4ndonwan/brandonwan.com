@@ -18,7 +18,7 @@
     :root { --ink:rgba(42,38,34,.88); --mid:rgba(42,38,34,.55); --faint:rgba(42,38,34,.36); --meta:rgba(42,38,34,.45);
       --out:cubic-bezier(.23,1,.32,1); --move:cubic-bezier(.77,0,.175,1); --pad:clamp(20px,3.333vw,48px); --box:#f7f7f7; }
     html, body { background:#fff; overflow-x:clip; }
-    body { font:400 14px/1.4 'Geist',-apple-system,BlinkMacSystemFont,sans-serif; letter-spacing:.02em; color:var(--ink); -webkit-font-smoothing:antialiased; }
+    body { font:400 16px/1.4 'Geist',-apple-system,BlinkMacSystemFont,sans-serif; letter-spacing:.02em; color:var(--ink); -webkit-font-smoothing:antialiased; }
     button { appearance:none; border:0; background:none; font:inherit; letter-spacing:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
     button:active { scale:.98; }
     sup { font-size:10px; vertical-align:top; position:relative; top:-1px; margin-left:3px; color:var(--faint); }
@@ -29,7 +29,7 @@
     /* the quote centred on top, the filters centred under it with sort and shuffle to their right */
     .top { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); grid-template-areas:"q q q" ". tabs tools"; align-items:center; gap:32px 20px; margin-bottom:40px; }
     .top h1.quote { grid-area:q; justify-self:center; margin:0; text-align:center; font-size:20px; line-height:1.35; font-weight:400; letter-spacing:0; color:#000; text-wrap:pretty; }
-    .top h1.quote .by { display:block; margin-top:8px; font-size:14px; letter-spacing:.02em; color:rgba(42,38,34,.44); }
+    .top h1.quote .by { display:block; margin-top:8px; font-size:16px; letter-spacing:.02em; color:rgba(42,38,34,.44); }
     .top h1.quote .nw { white-space:nowrap; }
     .qlink { font:inherit; letter-spacing:inherit; line-height:inherit; color:inherit; text-align:inherit; cursor:pointer; transition:color .2s var(--out); }
     .qlink:hover { color:rgba(0,0,0,.6); }
@@ -105,7 +105,7 @@
     .box:hover { background:#f2f2f2; }
     .box:active { scale:.99; }
     .box .mt { display:flex; justify-content:space-between; gap:12px; margin-bottom:8px; }
-    .box .mt, .box .dt { font-size:14px; line-height:1.4; letter-spacing:normal; color:#a4a7ae; white-space:nowrap; }
+    .box .mt, .box .dt { font-size:16px; line-height:1.4; letter-spacing:normal; color:#a4a7ae; white-space:nowrap; }
     .box .mt span:first-child { overflow:hidden; text-overflow:ellipsis; }
     .box .dt { margin-top:8px; }
     .box .md { display:block; width:100%; height:auto; background:#efefef; border-radius:3px; object-fit:cover; }
