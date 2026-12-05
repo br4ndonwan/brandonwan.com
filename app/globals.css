@@ -14,7 +14,10 @@
 .bw-nav.is-dock{transition:padding .36s cubic-bezier(.23,1,.32,1),border-radius .36s cubic-bezier(.23,1,.32,1),height .36s cubic-bezier(.23,1,.32,1)}
 .bw-nav.is-dock a{transition:color .2s cubic-bezier(.23,1,.32,1),transform .15s cubic-bezier(.23,1,.32,1),height .36s cubic-bezier(.23,1,.32,1),font-size .36s cubic-bezier(.23,1,.32,1)}
 .bw-nav.is-dock i{transition:transform .24s cubic-bezier(.23,1,.32,1),width .24s cubic-bezier(.23,1,.32,1),top .36s cubic-bezier(.23,1,.32,1),height .36s cubic-bezier(.23,1,.32,1),border-radius .36s cubic-bezier(.23,1,.32,1)}
-.bw-nav.is-dock.is-big{padding:5px;border-radius:14px}
+.bw-nav.is-dock.is-big{padding:5px;border-radius:14px;margin-bottom:-10px}
+/* the 10px the big dock adds is taken back underneath it, so the page below never changes height while it
+   grows or shrinks; otherwise the footer moves, the dock flips size again, and the end of the page shakes */
+.bw-nav.is-dock{transition:padding .36s cubic-bezier(.23,1,.32,1),border-radius .36s cubic-bezier(.23,1,.32,1),height .36s cubic-bezier(.23,1,.32,1),margin-bottom .36s cubic-bezier(.23,1,.32,1)}
 .bw-nav.is-dock.is-big a{height:48px;font-size:15px}
 .bw-nav.is-dock.is-big i{top:5px;height:48px;border-radius:10px}
 .bw-case.is-dock.is-big{height:58px}

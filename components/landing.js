@@ -10,7 +10,9 @@ export function watchLanding(nav) {
     // the dock floats this far above the bottom of the screen; it has landed once the spot it rests in
     // (just above the footer) has scrolled up to meet it
     const floatGap = parseFloat(getComputedStyle(nav).bottom) || 24;
-    const landed = foot.getBoundingClientRect().top - 8 <= innerHeight - floatGap + 1;
+    // a few px of slack either way, so it never flips back and forth right at the edge
+    const d = foot.getBoundingClientRect().top - 8 - (innerHeight - floatGap);
+    const landed = big === false ? d <= 12 : d <= -4;
     if (big === !landed) return;
     const first = big === null;
     big = !landed;
