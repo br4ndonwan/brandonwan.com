@@ -949,11 +949,6 @@
     .echo .mx-stack img { display: block; width: 100%; height: auto; }
     .mx-panel { position: relative; width: 100%; aspect-ratio: 1556 / 1104; background: #f7f7f7; overflow: hidden; -webkit-tap-highlight-color: transparent; }
     .mx-stage { position: absolute; left: 0; top: 0; width: 778px; height: 552px; transform-origin: 0 0; font-family: 'Manrope', 'Geist RF', sans-serif; letter-spacing: 0; }
-    .mx-hint { position: absolute; right: 16px; bottom: 14px; z-index: 5; font-size: 13px; line-height: 16px; color: rgba(0,0,0,.5); letter-spacing: 0;
-      opacity: 0; transform: translateY(4px); transition: opacity 220ms cubic-bezier(.23,1,.32,1), transform 220ms cubic-bezier(.23,1,.32,1); pointer-events: none; }
-    .mx-panel:hover .mx-hint { opacity: 1; transform: none; }
-    @media (hover: none) { .mx-hint { opacity: 1; transform: none; } }
-    #mxFoot .mx-hint { color: rgba(0,0,0,.5); }
 
     /* two screens side by side, same height */
     .echo .mx-pair { display: grid; gap: 16px; align-items: start; }
@@ -978,7 +973,8 @@
     .mx-btn.is-on .mx-a2 { transform: translate(0, 0); }
 
     /* Footer: built at the site's own size (1288 x 564) and scaled down; it runs off the right edge like the other screens */
-    .mx-foot { position: absolute; left: 64px; top: 104px; width: 1288px; height: 564px; transform: scale(.62); transform-origin: 0 0; background: #010101; overflow: hidden; color: #fff; touch-action: pan-y; }
+    .mx-site { position: absolute; left: 64px; top: 56px; width: 1288px; height: 714px; transform: scale(.62); transform-origin: 0 0; background: #010101; overflow: hidden; }   /* a strip of the page above, then the footer */
+    .mx-foot { position: absolute; left: 0; top: 150px; width: 1288px; height: 564px; background: #010101; overflow: hidden; color: #fff; touch-action: pan-y; }
     .mx-foot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     .mx-foot-in { position: absolute; inset: 0; pointer-events: none; }
     .mx-foot-h { position: absolute; left: 25px; top: 196px; margin: 0; font-size: 55px; font-weight: 500; line-height: 1.02; letter-spacing: -.005em; }
@@ -1027,7 +1023,7 @@
     <section class="row is-section rf-section" id="section-screens">
       <div class="e-media mx-stack">
         <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/mx-hero.jpg" width="1556" height="1104" loading="lazy" alt="Homepage hero: Where Culture Comes Alive">
-        <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/mx-breakthrough.jpg" width="2078" height="1104" loading="lazy" alt="Breakthrough with Tony Robbins, premiering 2027">
+        <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/mx-breakthrough-2.jpg" width="1556" height="940" loading="lazy" alt="Breakthrough with Tony Robbins, premiering 2027">
         <div class="mx-pair" style="grid-template-columns: 1409fr 998fr">
           <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/mx-offer.jpg" width="1556" height="1104" loading="lazy" alt="What we offer: Everything you need to redefine how audiences engage with art, technology, and culture">
           <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/mx-vision.jpg" width="1094" height="1096" loading="lazy" alt="We protect your vision, over a Van Gogh projection">
@@ -1046,12 +1042,12 @@
               <span class="mx-btn-a"><span class="mx-a1"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M1 0V2H9.59L0 11.59L1.41 13L11 3.41V12H13V0H1Z" fill="currentColor"/></svg></span><span class="mx-a2"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M1 0V2H9.59L0 11.59L1.41 13L11 3.41V12H13V0H1Z" fill="currentColor"/></svg></span></span>
             </div>
           </div>
-          <span class="mx-hint" data-a="Hover the button" data-b="Tap the button">Hover the button</span>
         </div>
 
         <!-- Live component: the footer, where the colour follows the cursor -->
         <div class="mx-panel" id="mxFoot" aria-label="The Maestro footer. Move your cursor over it and the colour follows.">
           <div class="mx-stage">
+            <div class="mx-site">
             <div class="mx-foot" id="mxFootCard">
               <canvas></canvas>
               <div class="mx-foot-in">
@@ -1062,8 +1058,8 @@
                 <p class="mx-foot-b">&copy; 2026 Maestro Exhibits</p>
               </div>
             </div>
+            </div>
           </div>
-          <span class="mx-hint" data-a="Move your cursor over it" data-b="Drag across it">Move your cursor over it</span>
         </div>
         </div>
       </div>
@@ -1767,7 +1763,6 @@
   const ctaPanel = document.getElementById('mxCta'), footPanel = document.getElementById('mxFoot');
   if (!ctaPanel || !footPanel) return;
   const touch = matchMedia('(hover: none)').matches;
-  document.querySelectorAll('.mx-hint').forEach(h => { if (touch) h.textContent = h.dataset.b; });
 
   // each 778 x 552 stage is scaled to its grey box
   const fit = panel => { const st = panel.querySelector('.mx-stage'); st.style.transform = 'scale(' + panel.clientWidth / 778 + ')'; };
@@ -1906,7 +1901,7 @@
       const f1 = (n, v) => g.uniform1f(u(n), v);
       f1('u_time', (now - t0) / 1000); f1('u_speed', .35); f1('u_warp', .2); f1('u_blend', 1); f1('u_boost', act); f1('u_grain', .012);
       g.uniform2f(u('u_mouse'), ex, ey); g.uniform2f(u('u_mvec'), vx, vy); f1('u_mact', act);
-      f1('u_pull', .06); f1('u_drag', .1); f1('u_glow', .25); f1('u_dark', .92); f1('u_drop', .55); f1('u_vig', .35); f1('u_reveal', .6);
+      f1('u_pull', .06); f1('u_drag', .1); f1('u_glow', .25); f1('u_dark', .5); f1('u_drop', .55); f1('u_vig', .35); f1('u_reveal', .6);
       g.drawArrays(g.TRIANGLES, 0, 3);
       raf = visible ? requestAnimationFrame(frame) : 0;
     };
