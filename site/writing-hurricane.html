@@ -154,7 +154,7 @@
     .vc-bar{ position:relative; flex:1; min-width:0; height:32px; margin:8px 4px 0; cursor:pointer; touch-action:none; outline:none; }
     .vc-bar::before, .vc-bar i{ content:''; position:absolute; left:0; right:0; top:50%; height:6px; margin-top:-3px; border-radius:3px; transition:height .18s var(--out), margin .18s var(--out); }
     .vc-bar::before{ background:var(--track); }
-    .vc-bar i{ background:var(--head); transform-origin:left; transform:scaleX(0); }
+    .vc-bar i{ right:auto; width:0; min-width:6px; background:var(--head); }   /* real width, so both ends stay round */
     .vc-bar:hover::before, .vc-bar:hover i, .vc.is-drag .vc-bar::before, .vc.is-drag .vc-bar i, .vc-bar:focus-visible::before, .vc-bar:focus-visible i{ height:8px; margin-top:-4px; }
     .vc-time{ flex:none; font-variant-numeric:tabular-nums; }
     .vid:fullscreen video, .vid video:fullscreen{ object-fit:contain; }
@@ -340,7 +340,7 @@
       var total = t.textContent, raf = 0, wasPlaying = false, inView = false, held = false; v._card = card; hook(v);
       function d() { return isFinite(v.duration) ? v.duration : 0; }
       function draw() {
-        fill.style.transform = 'scaleX(' + (d() ? now(v) / d() : 0) + ')';
+        fill.style.width = (d() ? now(v) / d() * 100 : 0) + '%';
         t.textContent = mmss(now(v)) + ' / ' + (d() ? mmss(d()) : total);
         bar.setAttribute('aria-valuenow', Math.round(now(v)));
       }
