@@ -32,6 +32,7 @@
     .row + .row{ margin-top:4px; }
     .row .t{ color:var(--ink); }
     .row .d{ color:var(--mid); }
+    .row.is-soon{ cursor:default; opacity:.45; }
     a.row:active{ scale:.98; transition:scale .18s var(--out); }
     .row.wip .t, .row.wip .d{ color:var(--faint); }
     @media (hover:none){ .pill{ display:none; } }
@@ -50,7 +51,7 @@
         <div class="list">
           <span class="pill" aria-hidden="true"></span>
           <a class="row" href="writing-design-twitter.html"><span class="t">Design Twitter gives me anxiety</span><span class="d">The low barrier of entry is ruining the game I love.</span></a>
-          <a class="row" href="writing-tcs.html"><span class="t">Thank you TCS</span><span class="d">What a year at TCS taught me about being a creative.</span></a>
+          <div class="row is-soon" aria-disabled="true"><span class="t">Thank you TCS</span><span class="d">What a year at TCS taught me about being a creative.</span></div>
           <a class="row" href="writing-hurricane.html"><span class="t">Iterating ≠ perfecting</span><span class="d">Kanye made almost 150 versions of Hurricane</span></a>
         </div>
       </section>
@@ -68,7 +69,7 @@
       pill.style.opacity = 1;
     }
     function hide() { pill.style.opacity = 0; shown = false; }
-    list.querySelectorAll('.row').forEach(function (r) {
+    list.querySelectorAll('a.row').forEach(function (r) {
       if (r.classList.contains('wip')) { r.addEventListener('pointerenter', hide); return; }
       r.addEventListener('pointerenter', function () { to(r); });
       r.addEventListener('focus', function () { to(r); });
