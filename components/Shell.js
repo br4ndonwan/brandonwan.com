@@ -66,7 +66,20 @@ export default function Shell({ children }) {
         const el = id && document.getElementById(id);
         window.scrollTo({ top: el ? el.getBoundingClientRect().top + window.scrollY : 0, left: 0, behavior: 'instant' });
       }
-      const r = ready.current; ready.current = null; if (r) r(); // no frame wait: frames are paused until this resolves
+      const r = ready.current; ready.current = null;
+      if (!r) return;
+      // hold the fade a moment (never more than 450ms) until the images on the first screen are ready,
+      // so the new page comes in whole instead of popping in piece by piece
+      const page = document.getElementById('bw-page');
+      const first = page ? [...page.querySelectorAll('img, video[poster]')].filter(el => {
+        const b = el.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight && b.width > 0;
+      }).slice(0, 8) : [];
+      const decode = el => {
+        if (el.tagName === 'VIDEO') { const i = new Image(); i.src = el.poster; return i.decode().catch(() => {}); }
+        if (el.loading === 'lazy') el.loading = 'eager';
+        return el.decode ? el.decode().catch(() => {}) : Promise.resolve();
+      };
+      Promise.race([Promise.all(first.map(decode)), new Promise(res => setTimeout(res, 450))]).then(() => r());
     };
   }, [go]);
 
