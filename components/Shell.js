@@ -32,6 +32,7 @@ export default function Shell({ children }) {
   const path = usePathname();
   const meta = routeOf(path);
   const ready = useRef(null);
+  const vtNow = useRef(null), lastGo = useRef(0);
   const arrive = useRef(null); // where to land on the next page: its top, or the #section in the link
 
   // go to a page: the old one fades out, the new one fades in, the nav doesn't move
@@ -45,15 +46,26 @@ export default function Shell({ children }) {
     if (tp === here) { if (to.includes('#')) location.hash = to.split('#')[1]; else scrollTo({ top: 0, behavior: 'smooth' }); return; }
     arrive.current = to;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!document.startViewTransition || reduce) { router.push(to, { scroll: false }); return; }
+    // a page change already running (clicking quickly between pages): finish it on the spot and swap
+    // straight to the new page with no second fade, so nothing stacks up, flashes or replays half-way
+    const busy = vtNow.current;
+    if (busy) {
+      const r = ready.current; ready.current = null; if (r) r();
+      try { busy.skipTransition(); } catch (_) {}
+    }
+    if (!document.startViewTransition || reduce || busy || Date.now() - lastGo.current < 350) {
+      lastGo.current = Date.now(); router.push(to, { scroll: false }); return;
+    }
+    lastGo.current = Date.now();
     const html = document.documentElement;
     const vt = document.startViewTransition(() => new Promise((res) => {
       ready.current = res;
       router.push(to, { scroll: false });
       setTimeout(res, 1200); // never hold the page change longer than this
     }));
-    vt.ready.then(() => html.classList.add('bw-vt'), () => {});
-    const off = () => setTimeout(() => html.classList.remove('bw-vt'), 120);
+    vtNow.current = vt;
+    vt.ready.then(() => { if (vtNow.current === vt) html.classList.add('bw-vt'); }, () => {});
+    const off = () => { if (vtNow.current === vt) { vtNow.current = null; setTimeout(() => { if (!vtNow.current) html.classList.remove('bw-vt'); }, 120); } };
     vt.finished.then(off, off);
   }), [router]);
 

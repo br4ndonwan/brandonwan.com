@@ -31,3 +31,9 @@
   html .txt a, html .prose a, html .e-link, html .qlink, html .qlink .by {
     transition:color .2s cubic-bezier(.23,1,.32,1), text-decoration-color .2s cubic-bezier(.23,1,.32,1); }
 }
+
+/* hover pill that glides between tabs (nav and filter pills) */
+.bw-hp{position:absolute;z-index:0;left:0;background:rgba(255,255,255,.55);opacity:0;pointer-events:none;
+  transition:transform .32s cubic-bezier(.23,1,.32,1),width .32s cubic-bezier(.23,1,.32,1),opacity .18s ease-out}
+.bw-hp.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.bw-hp{transition:opacity .18s ease-out}}
