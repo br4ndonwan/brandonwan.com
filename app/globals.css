@@ -36,3 +36,8 @@
 @keyframes bw-fade{from{opacity:0}}
 .bw-page.bw-enter > *{animation:bw-fade .22s cubic-bezier(.23,1,.32,1) both}
 @media (prefers-reduced-motion:reduce){.bw-page.bw-enter > *{animation:none}}
+
+/* page-change cover: fades over the old page, the new one settles behind it, then it fades away */
+#bw-cover{position:fixed;inset:0;z-index:999;opacity:0;pointer-events:none;transition:opacity .16s cubic-bezier(.4,0,.2,1)}
+#bw-cover.on{opacity:1}
+@media (max-width:640px){#bw-cover{z-index:1001}}

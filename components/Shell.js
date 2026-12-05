@@ -28,12 +28,22 @@ export function toRoute(url) {
 }
 const routeOf = (path) => { const k = (path.replace(/^\//, '') || 'index'); return ROUTES[k] || ROUTES.index; };
 
+// the cover used for page changes (part of the shell, so a page swap never removes it)
+function cover() {
+  let c = document.getElementById('bw-cover');
+  if (!c.style.background) {
+    const bg = getComputedStyle(document.body).backgroundColor;
+    c.style.background = !bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent' ? '#fff' : bg;
+  }
+  return c;
+}
+
 export default function Shell({ children }) {
   const router = useRouter();
   const path = usePathname();
   const meta = routeOf(path);
   const ready = useRef(null);
-  const vtNow = useRef(null), lastGo = useRef(0), fadeIn = useRef(false);
+  const seqRef = useRef(0);
   const arrive = useRef(null); // where to land on the next page: its top, or the #section in the link
 
   // go to a page: the old one fades out, the new one fades in, the nav doesn't move
@@ -46,30 +56,27 @@ export default function Shell({ children }) {
     const [tp] = to.split('#');
     if (tp === here) { if (to.includes('#')) location.hash = to.split('#')[1]; else scrollTo({ top: 0, behavior: 'smooth' }); return; }
     arrive.current = to;
+    // Every browser (Safari included) gets the same simple, glitch-proof change: a cover in the page's own
+    // colour fades over the old page (the nav stays above it), the new page is swapped and settled behind
+    // it (scrolled to the top, first images decoded, layout done), then the cover fades away. Clicking
+    // again mid-change just swaps the page behind the cover; only the last one fades in.
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // a page change already running (clicking quickly between pages): finish it on the spot and swap
-    // straight to the new page with no second fade, so nothing stacks up, flashes or replays half-way
-    const busy = vtNow.current;
-    if (busy) {
-      const r = ready.current; ready.current = null; if (r) r();
-      try { busy.skipTransition(); } catch (_) {}
-    }
-    // Safari's page fade flickers, so it gets the plain fade-in instead
-    const safari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
-    if (!document.startViewTransition || safari || reduce || busy || Date.now() - lastGo.current < 350) {
-      lastGo.current = Date.now(); fadeIn.current = !reduce && !busy; router.push(to, { scroll: false }); return;
-    }
-    lastGo.current = Date.now();
-    const html = document.documentElement;
-    const vt = document.startViewTransition(() => new Promise((res) => {
-      ready.current = res;
+    const c = cover(), seq = ++seqRef.current, wasUp = c.classList.contains('on');
+    c.style.transitionDuration = reduce ? '0s' : '.16s';
+    c.classList.add('on');
+    const lift = () => {
+      if (seq !== seqRef.current) return;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (seq !== seqRef.current) return;
+        c.style.transitionDuration = reduce ? '0s' : '.3s'; c.classList.remove('on');
+      }));
+    };
+    setTimeout(() => {
+      if (seq !== seqRef.current) return;
+      ready.current = lift;
       router.push(to, { scroll: false });
-      setTimeout(res, 1200); // never hold the page change longer than this
-    }));
-    vtNow.current = vt;
-    vt.ready.then(() => { if (vtNow.current === vt) html.classList.add('bw-vt'); }, () => {});
-    const off = () => { if (vtNow.current === vt) { vtNow.current = null; setTimeout(() => { if (!vtNow.current) html.classList.remove('bw-vt'); }, 120); } };
-    vt.finished.then(off, off);
+      setTimeout(lift, 1600); // never hold the cover longer than this
+    }, wasUp || reduce ? 0 : 170);
   }), [router]);
 
   // pages tell the shell when they're on screen (ends the fade)
@@ -84,16 +91,18 @@ export default function Shell({ children }) {
         const el = id && document.getElementById(id);
         window.scrollTo({ top: el ? el.getBoundingClientRect().top + window.scrollY : 0, left: 0, behavior: 'instant' });
       }
-      if (fadeIn.current) {
-        fadeIn.current = false;
-        const pg = document.getElementById('bw-page');
-        if (pg) { pg.classList.remove('bw-enter'); void pg.offsetWidth; pg.classList.add('bw-enter'); setTimeout(() => pg.classList.remove('bw-enter'), 300); }
-      }
       const r = ready.current; ready.current = null;
       if (!r) return;
       // hold the fade a moment (never more than 450ms) until the images on the first screen are ready,
       // so the new page comes in whole instead of popping in piece by piece
       const page = document.getElementById('bw-page');
+      // Safari can take a moment to paint a video's poster, showing black or grey first; painting the same
+      // (already loaded) poster as the video's background means the frame is never empty
+      if (page) page.querySelectorAll('video[poster]').forEach(v => {
+        if (v.style.backgroundImage) return;
+        v.style.backgroundImage = 'url("' + v.getAttribute('poster') + '")';
+        v.style.backgroundSize = 'cover'; v.style.backgroundPosition = 'center'; v.style.backgroundRepeat = 'no-repeat';
+      });
       const first = page ? [...page.querySelectorAll('img, video[poster]')].filter(el => {
         const b = el.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight && b.width > 0;
       }).slice(0, 8) : [];
@@ -102,7 +111,7 @@ export default function Shell({ children }) {
         if (el.loading === 'lazy') el.loading = 'eager';
         return el.decode ? el.decode().catch(() => {}) : Promise.resolve();
       };
-      Promise.race([Promise.all(first.map(decode)), new Promise(res => setTimeout(res, 450))]).then(() => r());
+      Promise.race([Promise.all(first.map(decode)), new Promise(res => setTimeout(res, 700))]).then(() => r());
     };
   }, [go]);
 
@@ -151,6 +160,7 @@ export default function Shell({ children }) {
       {children}
       <Nav path={path} hidden={meta.caseNav} footAuto={meta.footAuto} go={go} />
       <Footer />
+      <div id="bw-cover" aria-hidden="true" data-bw-keep="" />
     </div>
   );
 }
