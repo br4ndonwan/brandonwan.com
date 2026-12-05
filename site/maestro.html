@@ -1905,7 +1905,7 @@
       const f1 = (n, v) => g.uniform1f(u(n), v);
       f1('u_time', (now - t0) / 1000); f1('u_speed', .35); f1('u_warp', .2); f1('u_blend', 1); f1('u_boost', act); f1('u_grain', .012);
       g.uniform2f(u('u_mouse'), ex, ey); g.uniform2f(u('u_mvec'), vx, vy); f1('u_mact', act);
-      f1('u_pull', .06); f1('u_drag', .1); f1('u_glow', .25); f1('u_dark', .5); f1('u_drop', .55); f1('u_vig', .35); f1('u_reveal', .6);
+      f1('u_pull', .06); f1('u_drag', .1); f1('u_glow', .25); f1('u_dark', .92); f1('u_drop', .55); f1('u_vig', .35); f1('u_reveal', .6);
       g.drawArrays(g.TRIANGLES, 0, 3);
       raf = visible ? requestAnimationFrame(frame) : 0;
     };
