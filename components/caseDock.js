@@ -26,7 +26,7 @@ export function buildCaseDock({ back, go, footer }) {
     if (n && secs[secs.length - 1].name !== n) secs.push({ el, name: n });
   });
   if (!secs[0].el) { // articles: the header, then each heading in the piece
-    secs = [{ el: document.querySelector('.page > .head') || document.querySelector('main'), name: 'Context' }];
+    secs = [{ el: document.querySelector('.page > .head') || document.querySelector('main'), name: 'Intro' }];
     document.querySelectorAll('.prose h3[id]').forEach(el => secs.push({ el, name: el.textContent.replace(/\.\s*$/, '') }));
   }
   secs = secs.filter(s => s.el);
