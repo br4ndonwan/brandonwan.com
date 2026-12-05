@@ -90,6 +90,18 @@
       .tool { width:48px; }
     }
 
+    /* list view: one row per piece, small thumbnail, name, code, type and date */
+    #viewBtn .i-grid { display:none; } .is-list #viewBtn .i-list { display:none; } .is-list #viewBtn .i-grid { display:block; }
+    .lst { display:flex; flex-direction:column; }
+    .row { display:grid; grid-template-columns:56px minmax(0,1fr) 120px 140px 96px; align-items:center; gap:20px; padding:8px 12px; border-radius:6px; cursor:pointer; font-size:14px; color:#a4a7ae; transition:background-color .15s cubic-bezier(.4,0,.2,1); }
+    .row + .row { margin-top:2px; }
+    .row:hover { background:rgba(242,242,242,.7); }
+    .row:active { scale:.995; }
+    .row .md { width:56px; height:42px; object-fit:cover; border-radius:3px; background:#efefef; }
+    .row .nm { color:#000; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .row .ty { }
+    .row .dt { text-align:right; font-variant-numeric:tabular-nums; }
+    @media (max-width:760px) { .row { grid-template-columns:48px minmax(0,1fr) auto; gap:14px; padding:8px; } .row .md { width:48px; height:36px; } .row .ty, .row .cd { display:none; } }
     /* masonry of boxes */
     /* boxes are placed by script (absolute), so wide pieces can take two columns */
     .mas { position:relative; }
@@ -154,8 +166,8 @@
       <div class="tabs" id="tabs" role="tablist"><i aria-hidden="true"></i></div>
       <div class="tools">
         <button class="tool" id="sortBtn" type="button" aria-label="Sort" aria-haspopup="menu" aria-expanded="false" title="Sort"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13V3M2.5 5.5 5 3l2.5 2.5M11 3v10M8.5 10.5 11 13l2.5-2.5"/></svg></button>
-        <button class="tool" id="shuffle" type="button" aria-label="Shuffle" title="Shuffle"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h2.3c1.4 0 2.3.6 3.1 1.8l1.9 3.4c.7 1.2 1.7 1.8 3.1 1.8H14M2 11.5h2.3c1.4 0 2.3-.6 3.1-1.8M9.6 6.3c.7-1.2 1.6-1.8 2.9-1.8H14"/><path d="M12.4 3 14 4.5 12.4 6M12.4 10l1.6 1.5-1.6 1.5"/></svg></button>
-        <div class="menu" id="sortMenu" role="menu"><button type="button" role="menuitemradio" data-sort="recent" class="on">Recent</button><button type="button" role="menuitemradio" data-sort="oldest">Oldest</button></div>
+        <button class="tool" id="viewBtn" type="button" aria-label="List view" title="List view"><svg class="i-list" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg><svg class="i-grid" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg></button>
+        <div class="menu" id="sortMenu" role="menu"><button type="button" role="menuitemradio" data-sort="recent" class="on">Recent</button><button type="button" role="menuitemradio" data-sort="oldest">Oldest</button><button type="button" role="menuitemradio" data-sort="random">Random</button></div>
       </div>
     </div>
     <div id="grid"></div>
@@ -367,8 +379,18 @@
       wrap.style.height = Math.max(0, Math.max(...hs) - GAP) + 'px'; built = n; placedW = W;
     }
     let placedW = 0;
+    let view = 'grid';
+    function row(it, list, k) {
+      const r = h('div', 'row'); r.tabIndex = 0; r.setAttribute('role', 'button'); r.setAttribute('aria-label', nice(it.title));
+      r.append(media(it, 'md'), h('span', 'nm', nice(it.title)), h('span', 'cd', it.code), h('span', 'ty', ((TYPES.find(([k]) => it.tags && it.tags.includes(k)) || [])[1]) || ''), h('span', 'dt', it.date));
+      const open = () => viewer.open(list, list.indexOf(it));
+      r.addEventListener('click', open);
+      r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+      return r;
+    }
     function draw() {
       vids.disconnect();
+      if (view === 'list') { const list = current(), l = h('div', 'lst'); list.forEach((it, k) => l.append(row(it, list, k))); boxes = []; grid.replaceChildren(l); return; }
       const list = current(), wrap = h('div', 'mas');
       boxes = list.map((it, k) => { const b = box(it, list, k); wrap.append(b); return [b, it]; });
       grid.replaceChildren(wrap); place();
@@ -395,19 +417,23 @@
       if (user) history.replaceState(null, '', location.pathname + (k === 'all' ? '' : '?filter=' + k));
       draw();
     }
-    // sort: Recent (newest first) or Oldest; Shuffle mixes everything and leaves neither ticked
+    // sort: Recent (newest first), Oldest, or Random (a new mix each time it's picked)
     const sortBtn = document.getElementById('sortBtn'), sortMenu = document.getElementById('sortMenu');
     const sortItems = [...sortMenu.querySelectorAll('button')];
     function openMenu(o) { sortMenu.classList.toggle('open', o); sortBtn.classList.toggle('open', o); sortBtn.setAttribute('aria-expanded', o); }
     sortBtn.onclick = () => openMenu(!sortMenu.classList.contains('open'));
     sortItems.forEach(b => b.onclick = () => {
       sortItems.forEach(x => x.classList.toggle('on', x === b));
-      order = b.dataset.sort === 'oldest' ? [...ITEMS].reverse() : null; openMenu(false); draw();
+      order = b.dataset.sort === 'oldest' ? [...ITEMS].reverse() : b.dataset.sort === 'random' ? [...ITEMS].sort(() => Math.random() - .5) : null; openMenu(false); draw();
     });
     addEventListener('pointerdown', e => { if (!e.target.closest('.tools')) openMenu(false); });
     addEventListener('keydown', e => { if (e.key === 'Escape') openMenu(false); });
-    document.getElementById('shuffle').onclick = () => { sortItems.forEach(x => x.classList.remove('on')); openMenu(false); order = [...ITEMS].sort(() => Math.random() - .5); draw(); };
-    addEventListener('resize', () => { clearTimeout(draw.t); draw.t = setTimeout(() => { const w = grid.firstChild && grid.firstChild.clientWidth; if (cols() !== built || w !== placedW) place(); }, 120); });
+    const viewBtn = document.getElementById('viewBtn');
+    viewBtn.onclick = () => {
+      view = view === 'grid' ? 'list' : 'grid'; document.body.classList.toggle('is-list', view === 'list');
+      const lbl = view === 'grid' ? 'List view' : 'Grid view'; viewBtn.setAttribute('aria-label', lbl); viewBtn.title = lbl; openMenu(false); draw();
+    };
+    addEventListener('resize', () => { clearTimeout(draw.t); draw.t = setTimeout(() => { const w = grid.firstChild && grid.firstChild.clientWidth; if (view === 'grid' && (cols() !== built || w !== placedW)) place(); }, 120); });
 
     // ── single view ──
     const viewer = (() => {
