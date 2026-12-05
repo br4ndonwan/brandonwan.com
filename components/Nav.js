@@ -38,19 +38,6 @@ export default function Nav({ path, hidden, footAuto, go }) {
     return () => removeEventListener('resize', settle);
   }, [hidden]);
 
-  // the soft hover pill (desktop only; on phones the nav is a dock)
-  useEffect(() => {
-    if (hidden || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
-    const n = nav.current; if (!n) return;
-    const over = (e) => {
-      const a = e.target.closest('a'); if (!a || !n.contains(a)) return;
-      const i = links.current.indexOf(a); if (i < 0) return;
-      n.classList.add('is-hovering'); links.current.forEach((l, k) => l && l.classList.toggle('is-hov', k === i)); place(i);
-    };
-    const leave = () => { n.classList.remove('is-hovering'); links.current.forEach(l => l && l.classList.remove('is-hov')); place(activeIndex(location.pathname)); };
-    n.addEventListener('pointerover', over); n.addEventListener('pointerleave', leave);
-    return () => { n.removeEventListener('pointerover', over); n.removeEventListener('pointerleave', leave); };
-  }, [hidden]);
 
   // phones: in the page above the footer, docked to the bottom
   useEffect(() => {
