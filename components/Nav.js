@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { watchLanding } from './landing';
 
 const ITEMS = [
-  ['Work', '/', /^\/($|index|home|foodstash|mec|refinery|tcs|devices|yeezy)/],
+  ['Work', '/', /^\/($|index|home|foodstash|mec|refinery|tcs|devices|yeezy|maestro)/],
   ['About', '/about', /^\/about/],
   ['Playground', '/playground', /^\/(playground|posters)/],
   ['Writings', '/writings', /^\/writing/],

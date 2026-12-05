@@ -1,5 +1,5 @@
 /* Old links keep working: about.html -> /about, posters.html -> /playground, and so on. */
-const PAGES = ['about', 'playground', 'writings', 'writing-tcs', 'writing-hurricane', 'refinery', 'mec', 'tcs', 'yeezy', 'foodstash', 'devices'];
+const PAGES = ['about', 'playground', 'writings', 'writing-tcs', 'writing-hurricane', 'refinery', 'mec', 'tcs', 'yeezy', 'maestro', 'foodstash', 'devices'];
 const forever = 'public, max-age=31536000, immutable';
 const root = new URL('.', import.meta.url).pathname;
 
