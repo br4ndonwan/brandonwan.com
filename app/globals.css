@@ -55,3 +55,6 @@ h1, h2, h3, h4, .quote { text-wrap: balance; }
   transition:transform .32s cubic-bezier(.23,1,.32,1),width .32s cubic-bezier(.23,1,.32,1),opacity .18s ease-out}
 .bw-hp.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.bw-hp{transition:opacity .18s ease-out}}
+
+/* case study and article side menus stay 14px (the reading text is 16px) */
+html .e-nav, html .side { font-size:14px; line-height:1.4; }
