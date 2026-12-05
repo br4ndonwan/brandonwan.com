@@ -29,7 +29,7 @@
 
 /* brand blue on hover: only links inside written text, and the Virgil quote. Nav and section states keep their own hover */
 @media (hover:hover) and (pointer:fine) {
-  html .txt a:hover, html .prose a:hover, html .e-link:hover, html .qlink:hover, html .qlink:hover .by,
+  html .home-links a:hover, html .txt a:hover, html .prose a:hover, html .e-link:hover, html .qlink:hover, html .qlink:hover .by,
   html .vw.is-note .note-text a:hover { color:#0000ff; text-decoration-color:#0000ff; }
   html .txt a, html .prose a, html .e-link, html .qlink, html .qlink .by {
     transition:color .2s cubic-bezier(.23,1,.32,1), text-decoration-color .2s cubic-bezier(.23,1,.32,1); }
