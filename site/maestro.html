@@ -942,8 +942,50 @@
     @media (max-width: 900px) { .cs-next { grid-template-columns: minmax(0,1fr); padding: 0 20px; } .cs-next-in { grid-column: 1; } }
     @media (max-width: 768px) { .cs-next-media { aspect-ratio: 4 / 3; } }
   </style>
-  <style>/* Maestro: several screens stacked in one section */
-    .echo .mx-stack img + img { margin-top: 16px; }</style>
+  <style>/* Maestro: screens stacked in one column, then two live components in grey boxes */
+    @font-face { font-family: 'Manrope'; src: url('FONT/Manrope-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'Manrope'; src: url('FONT/Manrope-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+    .echo .mx-stack > * + * { margin-top: 16px; }
+    .echo .mx-stack img { display: block; width: 100%; height: auto; }
+    .mx-panel { position: relative; width: 100%; aspect-ratio: 1556 / 1104; background: #f7f7f7; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+    .mx-stage { position: absolute; left: 0; top: 0; width: 778px; height: 552px; transform-origin: 0 0; font-family: 'Manrope', 'Geist RF', sans-serif; letter-spacing: 0; }
+    .mx-hint { position: absolute; right: 16px; bottom: 14px; z-index: 5; font-size: 13px; line-height: 16px; color: rgba(0,0,0,.5); letter-spacing: 0;
+      opacity: 0; transform: translateY(4px); transition: opacity 220ms cubic-bezier(.23,1,.32,1), transform 220ms cubic-bezier(.23,1,.32,1); pointer-events: none; }
+    .mx-panel:hover .mx-hint { opacity: 1; transform: none; }
+    @media (hover: none) { .mx-hint { opacity: 1; transform: none; } }
+    #mxFoot .mx-hint { color: rgba(0,0,0,.5); }
+
+    /* CTA: the site's button at 1.5x, white with a black border; the gradient wipes in from the left on hover */
+    .mx-btn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 24px; padding: 18px 24px;
+      border: 1.5px solid #0a0a0a; background: #fff; color: #0a0a0a; overflow: hidden; cursor: pointer; user-select: none; -webkit-user-select: none; outline: none;
+      font-size: 24px; font-weight: 400; line-height: 1; transition: color .45s cubic-bezier(.22,1,.36,1), scale .16s cubic-bezier(.23,1,.32,1); }
+    .mx-btn:active { scale: .98; }
+    .mx-btn.is-on { color: #fff; }
+    .mx-btn canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+    .mx-btn > span { position: relative; z-index: 1; }
+    .mx-btn-t { white-space: nowrap; }
+    .mx-btn-d { width: 1.5px; align-self: stretch; background: currentColor; opacity: .25; }
+    .mx-btn-a { width: 19px; height: 19px; overflow: hidden; flex-shrink: 0; }
+    .mx-btn-a > span { position: absolute; inset: 0; transition: transform .45s cubic-bezier(.22,1,.36,1); }
+    .mx-btn-a svg { display: block; width: 19px; height: 19px; }
+    .mx-a2 { transform: translate(-110%, 110%); }
+    .mx-btn.is-on .mx-a1 { transform: translate(110%, -110%); }
+    .mx-btn.is-on .mx-a2 { transform: translate(0, 0); }
+
+    /* Footer: black up top, the brand gradient pooling up from the bottom, and it follows the cursor */
+    .mx-foot { position: absolute; left: 48px; top: 56px; width: 682px; height: 440px; background: #010101; overflow: hidden; color: #fff; touch-action: pan-y; }
+    .mx-foot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .mx-foot-in { position: absolute; inset: 0; pointer-events: none; }
+    .mx-foot-l { position: absolute; left: 32px; top: 168px; }
+    .mx-foot-h { margin: 0; font-size: 34px; font-weight: 500; line-height: 1.08; letter-spacing: -.01em; }
+    .mx-ghost { display: inline-flex; align-items: center; gap: 12px; margin-top: 22px; padding: 9px 12px; background: rgba(255,255,255,.18); font-size: 12px; line-height: 1; }
+    .mx-ghost-d { width: 1px; align-self: stretch; background: currentColor; opacity: .35; }
+    .mx-ghost svg { width: 10px; height: 10px; }
+    .mx-foot-c { position: absolute; top: 172px; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.35; }
+    .mx-foot-c:nth-of-type(1) { left: 360px; } .mx-foot-c:nth-of-type(2) { left: 520px; }
+    .mx-foot-c li::before { content: none; } .echo .mx-foot-c li { padding: 0; }
+    .mx-foot-b { position: absolute; left: 32px; right: 32px; bottom: 18px; margin: 0; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.28); font-size: 9px; color: rgba(255,255,255,.8); }
+  </style>
   <script src="bw-nav.js" data-mobile-only data-case defer blocking="render"></script>
 </head>
 <body class="echo-body">
@@ -980,14 +1022,43 @@
 
     <section class="row is-section rf-section" id="section-screens">
       <div class="e-media mx-stack">
-        <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/maestro-1.jpg" width="1600" height="944" loading="lazy" alt="Maestro Exhibits homepage hero over footage from an immersive exhibit">
-        <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/maestro-2.jpg" width="1600" height="944" loading="lazy" alt="Homepage statement: From Van Gogh to Tony Robbins, Maestro Exhibits builds immersive experiences that reach millions">
-        <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/maestro-3.jpg" width="1600" height="944" loading="lazy" alt="Breakthrough with Tony Robbins section">
-        <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/maestro-4.jpg" width="1600" height="944" loading="lazy" alt="Who we are section with a photo from an exhibit">
-        <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/maestro-5.jpg" width="1600" height="944" loading="lazy" alt="We start with you, We see it through and We protect your vision">
-        <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/maestro-6.jpg" width="1600" height="944" loading="lazy" alt="Services list: Studio, Exhibition, Retail and Operations">
-        <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/maestro-7.jpg" width="1600" height="944" loading="lazy" alt="Testimonial from Tony Robbins with a team photo">
-        <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/maestro-8.jpg" width="1600" height="944" loading="lazy" alt="Footer: Let's create something unforgettable, with a Contact Us button">
+        <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/mx-hero.jpg" width="1556" height="1104" loading="lazy" alt="Homepage hero: Where Culture Comes Alive">
+        <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/mx-breakthrough.jpg" width="2078" height="1104" loading="lazy" alt="Breakthrough with Tony Robbins, premiering 2027">
+        <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/mx-offer.jpg" width="1556" height="1104" loading="lazy" alt="What we offer: Everything you need to redefine how audiences engage with art, technology, and culture">
+        <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/mx-genius.jpg" width="1556" height="1104" loading="lazy" alt="The Soul of a Genius, an immersive Mozart experience">
+        <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/mx-vision.jpg" width="1094" height="1096" loading="lazy" alt="We protect your vision, over a Van Gogh projection">
+
+        <!-- Live component: the CTA's liquid gradient fill (same shader as the Framer component) -->
+        <div class="mx-panel" id="mxCta" aria-label="The Exhibit With Us button. Hover it to see the gradient fill.">
+          <div class="mx-stage">
+            <div class="mx-btn" id="mxBtn" role="button" tabindex="0">
+              <canvas></canvas>
+              <span class="mx-btn-t">Exhibit With Us</span>
+              <span class="mx-btn-d"></span>
+              <span class="mx-btn-a"><span class="mx-a1"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M1 0V2H9.59L0 11.59L1.41 13L11 3.41V12H13V0H1Z" fill="currentColor"/></svg></span><span class="mx-a2"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M1 0V2H9.59L0 11.59L1.41 13L11 3.41V12H13V0H1Z" fill="currentColor"/></svg></span></span>
+            </div>
+          </div>
+          <span class="mx-hint" data-a="Hover the button" data-b="Tap the button">Hover the button</span>
+        </div>
+
+        <!-- Live component: the footer, where the colour follows the cursor -->
+        <div class="mx-panel" id="mxFoot" aria-label="The Maestro footer. Move your cursor over it and the colour follows.">
+          <div class="mx-stage">
+            <div class="mx-foot" id="mxFootCard">
+              <canvas></canvas>
+              <div class="mx-foot-in">
+                <div class="mx-foot-l">
+                  <p class="mx-foot-h">Let&rsquo;s create<br>something<br>unforgettable</p>
+                  <span class="mx-ghost">Contact Us<span class="mx-ghost-d"></span><svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M1 0V2H9.59L0 11.59L1.41 13L11 3.41V12H13V0H1Z" fill="currentColor"/></svg></span>
+                </div>
+                <ul class="mx-foot-c"><li>Experiences</li><li>Services</li><li>About Us</li><li>Media</li></ul>
+                <ul class="mx-foot-c"><li>Instagram</li><li>LinkedIn</li></ul>
+                <p class="mx-foot-b">&copy; 2026 Maestro Exhibits</p>
+              </div>
+            </div>
+          </div>
+          <span class="mx-hint" data-a="Move your cursor over it" data-b="Drag across it">Move your cursor over it</span>
+        </div>
       </div>
     </section>
 
@@ -1682,6 +1753,166 @@
     }); }, { rootMargin: '300px 0px' });
     vs.forEach(function (v) { io.observe(v); });
   })();
+</script>
+<script>
+/* Maestro live components. Both gradients use the shaders from the Framer components on maestroexhibits.com. */
+(function () {
+  const ctaPanel = document.getElementById('mxCta'), footPanel = document.getElementById('mxFoot');
+  if (!ctaPanel || !footPanel) return;
+  const touch = matchMedia('(hover: none)').matches;
+  document.querySelectorAll('.mx-hint').forEach(h => { if (touch) h.textContent = h.dataset.b; });
+
+  // each 778 x 552 stage is scaled to its grey box
+  const fit = panel => { const st = panel.querySelector('.mx-stage'); st.style.transform = 'scale(' + panel.clientWidth / 778 + ')'; };
+  const ro = new ResizeObserver(es => es.forEach(e => fit(e.target)));
+  [ctaPanel, footPanel].forEach(p => { fit(p); ro.observe(p); });
+
+  const hex = h => { h = h.replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255); };
+  const VERT = 'attribute vec2 a_pos; varying vec2 v_uv; void main(){ v_uv = a_pos * 0.5 + 0.5; gl_Position = vec4(a_pos, 0.0, 1.0); }';
+  const NOISE = `
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); float a = hash(i), b = hash(i + vec2(1.0,0.0)); float c = hash(i + vec2(0.0,1.0)), d = hash(i + vec2(1.0,1.0)); vec2 u = f*f*(3.0-2.0*f); return mix(mix(a,b,u.x), mix(c,d,u.x), u.y); }
+    float fbm(vec2 p){ float v=0.0,a=0.5; for(int i=0;i<4;i++){v+=a*vnoise(p);p*=2.0;a*=0.5;} return v; }
+    vec3 toLinear(vec3 c){ return pow(c, vec3(2.2)); }
+    vec3 toSRGB(vec3 c){ return pow(c, vec3(1.0/2.2)); }`;
+
+  function gl(canvas, frag, stops) {
+    const g = canvas.getContext('webgl', { antialias: true, premultipliedAlpha: false });
+    if (!g) return null;
+    const sh = (type, src) => { const s = g.createShader(type); g.shaderSource(s, src); g.compileShader(s); return s; };
+    const pr = g.createProgram(); g.attachShader(pr, sh(g.VERTEX_SHADER, VERT)); g.attachShader(pr, sh(g.FRAGMENT_SHADER, frag)); g.linkProgram(pr); g.useProgram(pr);
+    const buf = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, buf); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+    const ap = g.getAttribLocation(pr, 'a_pos'); g.enableVertexAttribArray(ap); g.vertexAttribPointer(ap, 2, g.FLOAT, false, 0, 0);
+    const u = n => g.getUniformLocation(pr, n);
+    const n = stops.length, pts = new Float32Array(n * 2), rad = new Float32Array(n), al = new Float32Array(n), col = new Float32Array(n * 3);
+    stops.forEach((s, i) => { pts[i * 2] = s.point[0]; pts[i * 2 + 1] = s.point[1]; rad[i] = s.radius; al[i] = s.alpha; col.set(hex(s.color), i * 3); });
+    g.uniform2fv(u('u_points'), pts); g.uniform1fv(u('u_radius'), rad); g.uniform1fv(u('u_alpha'), al); g.uniform3fv(u('u_colors'), col);
+    g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA);
+    const size = () => { const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2), w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; g.viewport(0, 0, w, h); } };
+    return { g, u, size };
+  }
+
+  /* ── CTA button ── */
+  const BTN_STOPS = [
+    { color: '#3E63D9', point: [.5, .5], radius: 2, alpha: 1 }, { color: '#0041BE', point: [0, 1.02], radius: 1.05, alpha: .92 },
+    { color: '#5885E9', point: [0, .35], radius: .7, alpha: .7 }, { color: '#8F32E2', point: [.52, .5], radius: .7, alpha: .8 },
+    { color: '#FF589C', point: [.95, .78], radius: .62, alpha: .85 }, { color: '#FFB000', point: [1.05, -.05], radius: .95, alpha: 1 }];
+  const BTN_FRAG = `precision highp float; varying vec2 v_uv;
+    uniform float u_time, u_speed, u_warp, u_e, u_soft;
+    uniform vec3 u_colors[6]; uniform vec2 u_points[6]; uniform float u_radius[6]; uniform float u_alpha[6];
+    uniform vec3 u_base; uniform vec2 u_mouse; uniform vec2 u_mvec; uniform float u_mact, u_drag, u_glow;
+    ${NOISE}
+    void main(){
+      vec2 uv = v_uv; float t = u_time * u_speed;
+      vec2 fp = uv * 1.2;
+      vec2 fa = vec2(fbm(fp + t*0.12), fbm(fp + vec2(5.2,1.3) - t*0.10));
+      vec2 fb = vec2(fbm(fp + 1.6*fa + vec2(1.7,9.2) + t*0.09), fbm(fp + 1.6*fa + vec2(8.3,2.8) - t*0.08));
+      vec2 suv = uv + (fb - 0.5) * u_warp;
+      vec2 toM = uv - u_mouse; float infl = exp(-dot(toM, toM) * 4.0) * u_mact;
+      vec2 off = clamp(u_mvec * infl * u_drag + toM * infl * 0.04, vec2(-0.08), vec2(0.08)); suv -= off;
+      vec3 col = toLinear(u_colors[0]);
+      for (int i = 1; i < 6; i++) { float d = length(suv - u_points[i]); col = mix(col, toLinear(u_colors[i]), u_alpha[i] * smoothstep(u_radius[i], 0.0, d)); }
+      vec3 grad = toSRGB(col); grad += grad * (infl * u_glow);
+      float reveal = 1.0 - pow(1.0 - clamp(u_e, 0.0, 1.0), 3.0);
+      float exitp = 1.0 - pow(1.0 - clamp(u_e - 1.0, 0.0, 1.0), 3.0);
+      float head = mix(-u_soft, 1.0 + u_soft, reveal), tail = mix(-u_soft, 1.0 + u_soft, exitp);
+      float x = uv.x + (fbm(vec2(uv.y * 3.0 + t, t)) - 0.5) * 0.05;
+      float mask = (1.0 - smoothstep(head - u_soft, head + u_soft, x)) * smoothstep(tail - u_soft, tail + u_soft, x);
+      vec3 outc = mix(u_base, grad, mask);
+      outc += (hash(gl_FragCoord.xy + fract(u_time)) - 0.5) * 0.012;
+      gl_FragColor = vec4(outc, 1.0);
+    }`;
+  const btn = document.getElementById('mxBtn'), bgl = gl(btn.querySelector('canvas'), BTN_FRAG, BTN_STOPS);
+  if (bgl) {
+    const { g, u, size } = bgl, DUR = .45;
+    let on = false, prev = false, F = 0, mx = .5, my = .5, ex = .5, ey = .5, vx = 0, vy = 0, last = 0, t0 = performance.now(), raf = 0, running = false;
+    const frame = now => {
+      const dt = Math.min((now - last) / 1000, .05); last = now; size();
+      if (on && !prev && F > 1 && 1 - Math.pow(1 - Math.min(F - 1, 1), 3) > .5) F = 0;   // re-hover mid exit: start a fresh fill
+      prev = on;
+      const goal = on ? 1 : 2, step = dt / DUR;
+      F = F < goal ? Math.min(F + step, goal) : Math.max(F - step, goal);
+      if (!on && F > 1.999) F = 0;
+      const px = ex, py = ey, k = Math.min(dt * 7, 1); ex += (mx - ex) * k; ey += (my - ey) * k;
+      let wx = (ex - px) / Math.max(dt, .001), wy = (ey - py) / Math.max(dt, .001); const sp = Math.hypot(wx, wy); if (sp > 1.5) { wx = wx / sp * 1.5; wy = wy / sp * 1.5; }
+      vx += (wx - vx) * Math.min(dt * 5, 1); vy += (wy - vy) * Math.min(dt * 5, 1);
+      g.uniform1f(u('u_time'), (now - t0) / 1000); g.uniform1f(u('u_speed'), .4); g.uniform1f(u('u_warp'), .16); g.uniform1f(u('u_e'), F); g.uniform1f(u('u_soft'), .12);
+      g.uniform3f(u('u_base'), 1, 1, 1); g.uniform2f(u('u_mouse'), ex, ey); g.uniform2f(u('u_mvec'), vx, vy); g.uniform1f(u('u_mact'), Math.min(Math.max(F, 0), 1));
+      g.uniform1f(u('u_drag'), .1); g.uniform1f(u('u_glow'), .18);
+      g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); g.drawArrays(g.TRIANGLES, 0, 3);
+      if (on || (F > .001 && F < 1.999)) raf = requestAnimationFrame(frame); else running = false;
+    };
+    const kick = () => { if (!running) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); } };
+    const set = v => { on = v; btn.classList.toggle('is-on', v); kick(); };
+    btn.addEventListener('pointermove', e => { const r = btn.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width; my = 1 - (e.clientY - r.top) / r.height; });
+    if (touch) btn.addEventListener('click', () => set(!on));
+    else {
+      btn.addEventListener('mouseenter', () => set(true)); btn.addEventListener('mouseleave', () => set(false));
+      btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) set(true); }); btn.addEventListener('blur', () => set(false));
+    }
+    kick();   // paints the white button once
+  }
+
+  /* ── Footer ── */
+  const FOOT_STOPS = [
+    { color: '#5885E9', point: [.85, .6], radius: 2.4, alpha: 1 }, { color: '#0041BE', point: [.75, .35], radius: 1.2, alpha: .45 },
+    { color: '#2EC1F2', point: [1.05, -.05], radius: .8, alpha: .7 }, { color: '#00FF66', point: [.45, -.15], radius: .65, alpha: .8 },
+    { color: '#D6FFEE', point: [.62, -.08], radius: .4, alpha: .5 }, { color: '#8F32E2', point: [.05, .42], radius: .6, alpha: .85 },
+    { color: '#FF589C', point: [-.06, .2], radius: .55, alpha: .88 }, { color: '#FFB000', point: [0, -.08], radius: .5, alpha: .92 }];
+  const FOOT_FRAG = `precision highp float; varying vec2 v_uv;
+    uniform float u_time, u_speed, u_warp, u_blend, u_boost, u_grain;
+    uniform vec3 u_colors[8]; uniform vec2 u_points[8]; uniform float u_radius[8]; uniform float u_alpha[8];
+    uniform vec2 u_mouse; uniform vec2 u_mvec; uniform float u_mact, u_pull, u_drag, u_glow, u_dark, u_drop, u_vig, u_reveal;
+    ${NOISE}
+    void main(){
+      vec2 uv = v_uv; float t = u_time * u_speed;
+      vec2 fp = uv * 1.15;
+      vec2 fa = vec2(fbm(fp + t * 0.12), fbm(fp + vec2(5.2, 1.3) - t * 0.10));
+      vec2 fb = vec2(fbm(fp + 1.6 * fa + vec2(1.7, 9.2) + t * 0.09), fbm(fp + 1.6 * fa + vec2(8.3, 2.8) - t * 0.08));
+      vec2 suv = uv + (fb - 0.5) * (u_warp * (1.0 + u_boost * 0.5));
+      vec2 toM = uv - u_mouse; float dM2 = dot(toM, toM);
+      float inflLight = exp(-dM2 * 5.0) * u_mact;
+      float inflBroad = (exp(-dM2 * 2.5) * 0.7 + 0.18) * u_mact;
+      suv -= clamp(u_mvec * inflBroad * u_drag + toM * inflLight * u_pull, vec2(-0.1), vec2(0.1));
+      vec3 col = toLinear(u_colors[0]);
+      for (int i = 1; i < 8; i++) { float d = length(suv - u_points[i]); col = mix(col, toLinear(u_colors[i]), u_alpha[i] * smoothstep(u_radius[i] * u_blend, 0.0, d)); }
+      col = toSRGB(col); vec3 base = col;
+      float dd = length((uv - vec2(0.5, 1.15)) * vec2(0.65, 1.0));
+      float md = smoothstep(u_drop + 0.45, u_drop - 0.05, dd);
+      float vig = smoothstep(0.5, 1.15, length((uv - 0.5) * vec2(0.9, 1.0)));
+      float dark = clamp(md + vig * u_vig, 0.0, 1.0);
+      col = mix(base, vec3(0.00392), clamp(dark * u_dark * (1.0 - inflLight * u_reveal), 0.0, 1.0));
+      col += base * (inflLight * u_glow);
+      col += (hash(gl_FragCoord.xy + fract(u_time)) - 0.5) * u_grain;
+      gl_FragColor = vec4(col, 1.0);
+    }`;
+  const card = document.getElementById('mxFootCard'), fgl = gl(card.querySelector('canvas'), FOOT_FRAG, FOOT_STOPS);
+  if (fgl) {
+    const { g, u, size } = fgl;
+    let inside = false, mx = .5, my = .5, ex = .5, ey = .5, vx = 0, vy = 0, act = 0, last = performance.now(), t0 = last, visible = false, raf = 0;
+    const frame = now => {
+      const dt = Math.min((now - last) / 1000, .05); last = now; size();
+      const px = ex, py = ey, k = Math.min(dt * 7, 1); ex += (mx - ex) * k; ey += (my - ey) * k;
+      let wx = (ex - px) / Math.max(dt, .001), wy = (ey - py) / Math.max(dt, .001); const sp = Math.hypot(wx, wy); if (sp > 1.5) { wx = wx / sp * 1.5; wy = wy / sp * 1.5; }
+      vx += (wx - vx) * Math.min(dt * 5, 1); vy += (wy - vy) * Math.min(dt * 5, 1);
+      act += ((inside ? 1 : 0) - act) * Math.min(dt * 3, 1);
+      const f1 = (n, v) => g.uniform1f(u(n), v);
+      f1('u_time', (now - t0) / 1000); f1('u_speed', .35); f1('u_warp', .2); f1('u_blend', 1); f1('u_boost', act); f1('u_grain', .012);
+      g.uniform2f(u('u_mouse'), ex, ey); g.uniform2f(u('u_mvec'), vx, vy); f1('u_mact', act);
+      f1('u_pull', .06); f1('u_drag', .1); f1('u_glow', .25); f1('u_dark', .92); f1('u_drop', .55); f1('u_vig', .35); f1('u_reveal', .6);
+      g.drawArrays(g.TRIANGLES, 0, 3);
+      raf = visible ? requestAnimationFrame(frame) : 0;
+    };
+    const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }, { rootMargin: '100px' });
+    io.observe(footPanel);
+    const move = e => { const r = card.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width; my = 1 - (e.clientY - r.top) / r.height; inside = mx >= 0 && mx <= 1 && my >= 0 && my <= 1; };
+    card.addEventListener('pointermove', move);
+    card.addEventListener('pointerdown', move);
+    card.addEventListener('pointerleave', () => { inside = false; });
+    card.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') inside = false; });
+  }
+})();
+
 </script>
 </body>
 </html>
