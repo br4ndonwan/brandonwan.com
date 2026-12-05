@@ -1,30 +1,40 @@
-/* One click sound for the whole site. Opening or pressing something plays it as is;
-   closing or going back (Close, Back, Escape) plays it an octave lower (half speed). */
-const SRC = '/SOUND/click.mp3';
+/* Three click sounds for the whole site, kept quiet:
+   click1  nav, sidebars, links and every other control
+   click2  opening a case study, a Playground piece or an article
+   click3  leaving one of those (Close, Back, Escape) */
+const SRC = ['/SOUND/click1.mp3', '/SOUND/click2.mp3', '/SOUND/click3.mp3'];
+const VOL = 0.42;
 const TARGET = 'a[href],button,[role="button"],[role="tab"],[onclick],summary,label,input[type="checkbox"],input[type="radio"],.box,.project-card,.cs-next-card';
 const CLOSE = '#vwClose,.vp .x,.mback,.e-back,.cs-back,[aria-label^="Close" i],[aria-label^="Back" i],[data-sound="close"]';
-let ctx, buf, loading;
+const OPEN_EL = '.box,.project-card,.cs-next-card,[data-sound="open"]';
+const OPEN_URL = /\/(mec|refinery|tcs|yeezy|maestro|foodstash|devices|writing-[\w-]+)(\.html)?([?#]|$)/;
+let ctx, bufs = [], loading;
 
 function load() {
-  if (buf || loading) return loading;
+  if (loading) return loading;
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
   ctx = ctx || new AC();
-  loading = fetch(SRC).then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => ctx.decodeAudioData(a, ok, no)))
-    .then(b => { buf = b; }).catch(() => { loading = null; });
+  loading = Promise.all(SRC.map((u, i) => fetch(u).then(r => r.arrayBuffer())
+    .then(a => new Promise((ok, no) => ctx.decodeAudioData(a, ok, no))).then(b => { bufs[i] = b; }).catch(() => {})));
   return loading;
 }
-function play(deep) {
-  if (!ctx) load();
-  if (!ctx) return;
+function play(i) {
+  load(); if (!ctx) return;
   if (ctx.state === 'suspended') ctx.resume();
   const go = () => {
+    if (!bufs[i]) return;
     const s = ctx.createBufferSource(), g = ctx.createGain();
-    s.buffer = buf; s.playbackRate.value = deep ? 0.5 : 1; g.gain.value = 0.6;
-    s.connect(g).connect(ctx.destination); s.start();
+    s.buffer = bufs[i]; g.gain.value = VOL; s.connect(g).connect(ctx.destination); s.start();
   };
-  if (buf) go(); else load() && loading.then(() => buf && go());
+  if (bufs[i]) go(); else loading.then(go);
 }
-const isClose = el => !!el.closest(CLOSE) || /^\s*(close|back)\s*$/i.test(el.textContent || '');
+function kind(el) {
+  if (el.closest(CLOSE) || /^\s*(close|back)\s*$/i.test(el.textContent || '')) return 2;
+  if (el.closest(OPEN_EL)) return 1;
+  const href = el.getAttribute('href') || ((el.getAttribute('onclick') || '').match(/['"]([^'"]+\.html[^'"]*)['"]/) || [])[1];
+  if (href && OPEN_URL.test(href) && !el.closest('.bw-nav')) return 1;
+  return 0;
+}
 
 export function initClickSound() {
   if (window.__bwClick) return; window.__bwClick = true;
@@ -32,9 +42,7 @@ export function initClickSound() {
   addEventListener('click', e => {
     const el = e.target.closest && e.target.closest(TARGET);
     if (!el || el.disabled) return;
-    play(isClose(el));
+    play(kind(el));
   }, true);
-  addEventListener('keydown', e => {
-    if (e.key === 'Escape') { const vw = document.querySelector('.vw.open'); if (vw) play(true); }
-  }, true);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.vw.open')) play(2); }, true);
 }
