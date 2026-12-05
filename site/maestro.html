@@ -955,36 +955,40 @@
     @media (hover: none) { .mx-hint { opacity: 1; transform: none; } }
     #mxFoot .mx-hint { color: rgba(0,0,0,.5); }
 
-    /* CTA: the site's button at 1.5x, white with a black border; the gradient wipes in from the left on hover */
-    .mx-btn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 24px; padding: 18px 24px;
-      border: 1.5px solid #0a0a0a; background: #fff; color: #0a0a0a; overflow: hidden; cursor: pointer; user-select: none; -webkit-user-select: none; outline: none;
-      font-size: 24px; font-weight: 400; line-height: 1; transition: color .45s cubic-bezier(.22,1,.36,1), scale .16s cubic-bezier(.23,1,.32,1); }
+    /* two screens side by side, same height */
+    .echo .mx-pair { display: grid; gap: 16px; align-items: start; }
+    .echo .mx-pair > * + * { margin-top: 0; }
+    @media (max-width: 600px) { .echo .mx-pair { grid-template-columns: 1fr !important; } }
+
+    /* CTA: the site's button, no border; the gradient wipes in from the left on hover */
+    .mx-btn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 34px; padding: 26px 34px;
+      background: #fff; color: #0a0a0a; overflow: hidden; cursor: pointer; user-select: none; -webkit-user-select: none; outline: none;
+      font-size: 34px; font-weight: 400; line-height: 1; transition: color .45s cubic-bezier(.22,1,.36,1), scale .16s cubic-bezier(.23,1,.32,1); }
     .mx-btn:active { scale: .98; }
     .mx-btn.is-on { color: #fff; }
     .mx-btn canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
     .mx-btn > span { position: relative; z-index: 1; }
     .mx-btn-t { white-space: nowrap; }
-    .mx-btn-d { width: 1.5px; align-self: stretch; background: currentColor; opacity: .25; }
-    .mx-btn-a { width: 19px; height: 19px; overflow: hidden; flex-shrink: 0; }
+    .mx-btn-d { width: 2px; align-self: stretch; background: currentColor; opacity: .25; }
+    .mx-btn-a { width: 27px; height: 27px; overflow: hidden; flex-shrink: 0; }
     .mx-btn-a > span { position: absolute; inset: 0; transition: transform .45s cubic-bezier(.22,1,.36,1); }
-    .mx-btn-a svg { display: block; width: 19px; height: 19px; }
+    .mx-btn-a svg { display: block; width: 27px; height: 27px; }
     .mx-a2 { transform: translate(-110%, 110%); }
     .mx-btn.is-on .mx-a1 { transform: translate(110%, -110%); }
     .mx-btn.is-on .mx-a2 { transform: translate(0, 0); }
 
-    /* Footer: black up top, the brand gradient pooling up from the bottom, and it follows the cursor */
-    .mx-foot { position: absolute; left: 48px; top: 56px; width: 682px; height: 440px; background: #010101; overflow: hidden; color: #fff; touch-action: pan-y; }
+    /* Footer: built at the site's own size (1288 x 564) and scaled down; it runs off the right edge like the other screens */
+    .mx-foot { position: absolute; left: 64px; top: 104px; width: 1288px; height: 564px; transform: scale(.62); transform-origin: 0 0; background: #010101; overflow: hidden; color: #fff; touch-action: pan-y; }
     .mx-foot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     .mx-foot-in { position: absolute; inset: 0; pointer-events: none; }
-    .mx-foot-l { position: absolute; left: 32px; top: 168px; }
-    .mx-foot-h { margin: 0; font-size: 34px; font-weight: 500; line-height: 1.08; letter-spacing: -.01em; }
-    .mx-ghost { display: inline-flex; align-items: center; gap: 12px; margin-top: 22px; padding: 9px 12px; background: rgba(255,255,255,.18); font-size: 12px; line-height: 1; }
-    .mx-ghost-d { width: 1px; align-self: stretch; background: currentColor; opacity: .35; }
-    .mx-ghost svg { width: 10px; height: 10px; }
-    .mx-foot-c { position: absolute; top: 172px; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.35; }
-    .mx-foot-c:nth-of-type(1) { left: 360px; } .mx-foot-c:nth-of-type(2) { left: 520px; }
+    .mx-foot-h { position: absolute; left: 25px; top: 196px; margin: 0; font-size: 55px; font-weight: 500; line-height: 1.02; letter-spacing: -.005em; }
+    .mx-ghost { position: absolute; left: 25px; top: 385px; display: inline-flex; align-items: center; gap: 19px; height: 32px; padding: 0 12px; background: rgba(255,255,255,.2); font-size: 13px; line-height: 1; }
+    .mx-ghost-d { width: 1px; align-self: stretch; background: currentColor; opacity: .3; }
+    .mx-ghost svg { width: 11px; height: 11px; }
+    .mx-foot-c { position: absolute; top: 196px; margin: 0; padding: 0; list-style: none; font-size: 20px; line-height: 28px; }
+    .mx-c1 { left: 644px; } .mx-c2 { left: 954px; }
     .mx-foot-c li::before { content: none; } .echo .mx-foot-c li { padding: 0; }
-    .mx-foot-b { position: absolute; left: 32px; right: 32px; bottom: 18px; margin: 0; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.28); font-size: 9px; color: rgba(255,255,255,.8); }
+    .mx-foot-b { position: absolute; left: 25px; right: 25px; bottom: 26px; margin: 0; padding-top: 13px; border-top: 1px solid rgba(255,255,255,.22); font-size: 13px; color: rgba(255,255,255,.8); }
   </style>
   <script src="bw-nav.js" data-mobile-only data-case defer blocking="render"></script>
 </head>
@@ -1024,9 +1028,13 @@
       <div class="e-media mx-stack">
         <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/mx-hero.jpg" width="1556" height="1104" loading="lazy" alt="Homepage hero: Where Culture Comes Alive">
         <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/mx-breakthrough.jpg" width="2078" height="1104" loading="lazy" alt="Breakthrough with Tony Robbins, premiering 2027">
-        <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/mx-offer.jpg" width="1556" height="1104" loading="lazy" alt="What we offer: Everything you need to redefine how audiences engage with art, technology, and culture">
+        <div class="mx-pair" style="grid-template-columns: 1409fr 998fr">
+          <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/mx-offer.jpg" width="1556" height="1104" loading="lazy" alt="What we offer: Everything you need to redefine how audiences engage with art, technology, and culture">
+          <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/mx-vision.jpg" width="1094" height="1096" loading="lazy" alt="We protect your vision, over a Van Gogh projection">
+        </div>
         <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/mx-genius.jpg" width="1556" height="1104" loading="lazy" alt="The Soul of a Genius, an immersive Mozart experience">
-        <img class="rf-reveal" src="VIDEO%20ASSETS/Maestro/mx-vision.jpg" width="1094" height="1096" loading="lazy" alt="We protect your vision, over a Van Gogh projection">
+
+        <div class="mx-pair" style="grid-template-columns: 1fr 1fr">
 
         <!-- Live component: the CTA's liquid gradient fill (same shader as the Framer component) -->
         <div class="mx-panel" id="mxCta" aria-label="The Exhibit With Us button. Hover it to see the gradient fill.">
@@ -1047,17 +1055,16 @@
             <div class="mx-foot" id="mxFootCard">
               <canvas></canvas>
               <div class="mx-foot-in">
-                <div class="mx-foot-l">
-                  <p class="mx-foot-h">Let&rsquo;s create<br>something<br>unforgettable</p>
-                  <span class="mx-ghost">Contact Us<span class="mx-ghost-d"></span><svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M1 0V2H9.59L0 11.59L1.41 13L11 3.41V12H13V0H1Z" fill="currentColor"/></svg></span>
-                </div>
-                <ul class="mx-foot-c"><li>Experiences</li><li>Services</li><li>About Us</li><li>Media</li></ul>
-                <ul class="mx-foot-c"><li>Instagram</li><li>LinkedIn</li></ul>
+                <p class="mx-foot-h">Let&rsquo;s create<br>something<br>unforgettable</p>
+                <span class="mx-ghost">Contact Us<span class="mx-ghost-d"></span><svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M1 0V2H9.59L0 11.59L1.41 13L11 3.41V12H13V0H1Z" fill="currentColor"/></svg></span>
+                <ul class="mx-foot-c mx-c1"><li>Experiences</li><li>Services</li><li>About Us</li><li>Media</li></ul>
+                <ul class="mx-foot-c mx-c2"><li>Instagram</li><li>LinkedIn</li></ul>
                 <p class="mx-foot-b">&copy; 2026 Maestro Exhibits</p>
               </div>
             </div>
           </div>
           <span class="mx-hint" data-a="Move your cursor over it" data-b="Drag across it">Move your cursor over it</span>
+        </div>
         </div>
       </div>
     </section>
