@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" data-f="sans" data-s="M">
+<head>
+  <script src="gate.js"></script>
+  <script src="bw-speed.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Design Twitter gives me anxiety | Brandon Wan</title>
+  <meta name="description" content="The barrier of entry into design is too low.">
+  <link rel="icon" type="image/png" href="pfp.png">
+  <style>
+    @font-face { font-family:'Geist RF'; src:url('FONT/Geist-Regular.woff2') format('woff2'); font-weight:400; font-display:swap; }
+    @font-face { font-family:'Geist RF'; src:url('FONT/Geist-Medium.woff2') format('woff2'); font-weight:500; font-display:swap; }
+    @font-face { font-family:'Geist Mono RF'; src:url('FONT/GeistMono-Regular.woff2') format('woff2'); font-weight:400; font-display:swap; }
+    @font-face { font-family:'IM Fell DW Pica'; src:url('FONT/IMFellDWPica-Regular.woff2') format('woff2'); font-weight:400; font-display:swap; }
+    @font-face { font-family:'IM Fell DW Pica'; src:url('FONT/IMFellDWPica-Italic.woff2') format('woff2'); font-weight:400; font-style:italic; font-display:swap; }
+    @font-face { font-family:'IM Fell DW Pica SC'; src:url('FONT/IMFellDWPicaSC-Regular.woff2') format('woff2'); font-weight:400; font-display:swap; }
+    @font-face { font-family:'Goudy Initialen'; src:url('FONT/GoudyInitialen.woff2') format('woff2'); font-display:block; }
+
+    *{ box-sizing:border-box; margin:0; padding:0; }
+    :root{ --ink:rgba(42,38,34,.88); --body:rgba(42,38,34,.72); --faint:rgba(42,38,34,.36); --head:#000;
+      --out:cubic-bezier(.23,1,.32,1); --move:cubic-bezier(.77,0,.175,1); --pad:clamp(20px,3.333vw,48px); }
+    html.rd-dark{ --ink:rgba(255,255,255,.88); --body:rgba(255,255,255,.7); --faint:rgba(255,255,255,.38); --head:#fff; }
+    html, body{ background:#fff; overflow-x:clip; transition:background-color .26s var(--out); }
+    html.rd-dark, html.rd-dark body{ background:#0e0e0e; }
+    body{ font:400 16px/1.4 'Geist RF','Geist',-apple-system,BlinkMacSystemFont,sans-serif; letter-spacing:.02em; color:var(--ink); -webkit-font-smoothing:antialiased; }
+    a{ color:inherit; text-decoration:none; }
+    button{ appearance:none; border:0; background:none; font:inherit; letter-spacing:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    button:active{ scale:.98; }
+
+    /* three columns: sidebar space, the text, reading settings */
+    .page{ display:grid; grid-template-columns:minmax(208px,1fr) minmax(0,560px) minmax(208px,1fr); column-gap:48px; align-items:start; padding:120px var(--pad) 0; }
+    .head{ grid-column:2; grid-row:1; margin-bottom:48px; }
+    .date{ display:block; font-size:15px; color:var(--faint); }
+    h1{ margin-top:10px; font-size:20px; font-weight:500; line-height:1.3; letter-spacing:-.005em; color:var(--head); }
+    .mback{ display:none; }
+    .dek{ margin-top:16px; font-size:15px; line-height:1.4; color:var(--faint); }
+    h1 + .dek{ margin-top:4px; }
+    .txt{ grid-column:2; grid-row:2; min-width:0; }
+
+    /* sidebar, same as the case studies */
+    .side{ position:fixed; z-index:20; top:120px; left:var(--pad); width:204px; }
+    .side a{ display:block; color:var(--faint); transition:color .2s var(--out); }
+    .side a:hover, .side a.is-on{ color:var(--ink); }
+    .side .back{ display:inline-flex; align-items:center; gap:8px; }
+    .side .back svg{ display:block; }
+    .side ol{ list-style:none; margin:40px 0 0; padding:0 0 0 22px; position:relative; }
+    .side li + li{ margin-top:8px; }
+    .side .ind{ position:absolute; left:10px; top:0; width:2px; height:14px; border-radius:1px; background:var(--ink); opacity:0; transition:transform .45s cubic-bezier(.22,1,.36,1), height .45s cubic-bezier(.22,1,.36,1), opacity .2s; }
+
+
+    /* the text */
+    .prose{ --fs:16px; --lh:1.7; font-size:var(--fs); line-height:var(--lh); color:var(--body);
+      --lhp:calc(var(--fs) * var(--lh)); --dh:calc(2 * var(--lhp) + .685 * var(--fs)); }
+    html[data-f=sans][data-s=S] .prose{ --fs:15px; --lh:1.7; }
+    html[data-f=sans][data-s=L] .prose{ --fs:18px; --lh:1.65; }
+    html[data-f=serif] .prose{ --fs:20px; --lh:1.45; font-family:'IM Fell DW Pica',Georgia,serif; letter-spacing:0; font-kerning:normal; text-align:justify; hyphens:auto; -webkit-hyphens:auto; }
+    html[data-f=serif][data-s=S] .prose{ --fs:18px; }
+    html[data-f=serif][data-s=L] .prose{ --fs:23px; --lh:1.42; }
+    html[data-f=mono] .prose{ --fs:14px; --lh:1.75; font-family:'Geist Mono RF',ui-monospace,monospace; letter-spacing:0; }
+    html[data-f=mono][data-s=S] .prose{ --fs:13px; }
+    html[data-f=mono][data-s=L] .prose{ --fs:16px; --lh:1.7; }
+    .prose p + p{ margin-top:var(--lhp); }
+    .prose h3{ font:500 max(20px, var(--fs))/1.3 'Geist RF','Geist',-apple-system,sans-serif; letter-spacing:-.005em; color:var(--head); margin:calc(var(--lhp) * 4.5) 0 16px; }
+    .prose p.outro{ margin-top:calc(var(--lhp) * 4.5); }
+    html[data-f=serif] .prose .sc{ font-family:'IM Fell DW Pica SC',serif; letter-spacing:.03em; }
+    .drop{ display:none; float:left; width:var(--dh); height:var(--dh); font-family:'Goudy Initialen',serif; font-size:calc(var(--dh) * 1.25); line-height:var(--dh); letter-spacing:0;
+      margin:calc((var(--lhp) - 1.25 * var(--fs)) / 2 + .227 * var(--fs)) calc(var(--fs) * .4) 0 0; color:var(--head); }
+    html[data-f=serif] .drop{ display:block; }
+    html[data-f=serif] .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+    /* dark: nav and footer */
+    html.rd-dark .bw-nav{ background:rgba(40,40,40,.55)!important; }
+    html.rd-dark .bw-nav a{ color:rgba(255,255,255,.4)!important; } html.rd-dark .bw-nav a.is-on{ color:#000!important; }
+    html.rd-dark .bw-footer .f-pill{ background:#181818!important; color:rgba(255,255,255,.88)!important; }
+    html.rd-dark .bw-footer .f-mail .m{ color:rgba(255,255,255,.4)!important; }
+
+    .page > *, .side{ animation:in .26s var(--out) both; }
+    @keyframes in{ from{ opacity:0; transform:translateY(6px); } }
+
+    @media (max-width:900px){
+      .page{ grid-template-columns:minmax(0,1fr); padding-top:88px; }
+      .side{ display:none; }
+      .head, .txt{ grid-column:1; }
+      .head{ margin-bottom:24px; }
+      .mback{ display:inline-flex; align-items:center; gap:8px; color:var(--faint); margin-bottom:40px; }
+      .mback svg{ display:block; }
+      .txt{ grid-row:2; }
+    }
+    @media (max-width:640px){
+      .page{ padding-top:48px; }
+      .mback{ display:none; }
+    .dek{ margin-top:16px; font-size:15px; line-height:1.4; color:var(--faint); }
+    h1 + .dek{ margin-top:4px; }
+    }
+  </style>
+  <script src="bw-nav.js" data-mobile-only data-case data-back="writings.html" defer blocking="render"></script>
+</head>
+<body>
+  <nav class="side" aria-label="Sections">
+    <a class="back" href="writings.html"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M12 7H2.5M6.5 2.5 2 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</a>
+    <ol><span class="ind" aria-hidden="true"></span>
+      <li><a href="#top">Intro</a></li>
+    </ol>
+  </nav>
+
+  <main class="page" id="top">
+    <header class="head">
+      <a class="mback" href="writings.html"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M12 7H2.5M6.5 2.5 2 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</a>
+      <span class="date">December 5, 2026</span>
+      <h1>Design Twitter gives me anxiety</h1>
+      <p class="dek">The barrier of entry into design is too low.</p>
+    </header>
+
+    <article class="txt">
+      <div class="prose">
+        <p><span class="drop" aria-hidden="true">I</span><span class="sr">I</span><span class="sc"> used to tell people</span> that the fastest way to grow as a designer starts with the content you consume. The idea was that if you curate your feed with only good design, it’ll help you develop taste and give you ideas when you didn’t even know you needed them.</p>
+        <p>A few weeks ago I made a Twitter account under a different alias, and I really wanted it to do well. I designed one or two posts a day, tweeted often, and engaged with people in the community. I wanted a platform where I could say what was on my mind while also inspiring others.</p>
+        <p>A fresh account meant starting over with a fresh feed. I followed a few designers I already knew and started bookmarking their posts so my feed would show me design Twitter.</p>
+        <p>Along the way, I started seeing patterns I never saw on my older accounts, which have been around for quite some time.</p>
+        <p>It’s no secret that engagement farming is a thing, and for some reason a lot of people on this platform are obsessed with the numbers. They chase the most “optimized” tweet so they can get followers. I could go on a whole different rant about the type of people who do that.</p>
+        <p>But anyway, there’s a trend that’s probably been going on for about six months. People post a vague link, and I’m assuming the algorithm works so that if someone clicks it, the post gets 10x the engagement.</p>
+        <p>As someone working on their portfolio and looking forward to posting it, opening Twitter, clicking these links and finding some of the worst slop is so discouraging. It’s not just that it’s bad. It’s the amount of attention it gets. So many people in the comments are praising it, and seeing those tweets rise to the top worries me.</p>
+        <p>Why does that concern me? Honestly, I have no clue. Maybe I’m jealous that it’s not my tweet getting the attention. But something deep inside me is frustrated that these are the people who are “winning.”</p>
+        <p>I genuinely care about the design scene I live in. I get inspired by creators of all different sizes, so seeing some of the worst designers rise to the top is really frustrating.</p>
+        <p>And don’t get me started on the larpers. When I say larping, I don’t mean faking a lifestyle or how much work someone does. I mean larping taste.</p>
+        <p>This is where I think the real problem is: the barrier of entry into design has never been lower. AI lets anyone take a design they like, feed it in, and post whatever comes out. A few years ago, getting something to look like that took months of practice. Now it takes a prompt, and at a glance nobody can tell the difference.</p>
+        <p>You can tell if you look closely, though, and it’s painful. The original always has small details that make it feel intentional: why the type sits where it does, why that grain, why that spacing. The copy has the look without any of the reasons, because the person posting it never had to learn them.</p>
+        <p>That’s my biggest pet peeve, and it’s bigger than a skill issue. I know I’m not a great designer. There are so many talented people on this platform who remind me how far I am from where I want to be, designs I stop on and think, I don’t think I could ever come up with something like that.</p>
+        <p>So trust me, I’m not attacking people who are still learning, because I’m in that category too. A low barrier should be a good thing, since more people get to make things. What bothers me is people skipping the learning entirely and getting rewarded for it. When the algorithm can’t tell the difference and the comments can’t either, the people who put in the years get drowned out, and every aesthetic gets oversaturated as hell. Renaissance paintings, dithers and ASCII are all canned now, because a thousand people copied them without knowing why they worked.</p>
+        <p>If there’s a positive way to look at it, the gap is still there. Anyone can get in the door now. Getting the details right still takes as long as it always has.</p>
+        <p>At the end of the day, as designers, we are all larpers. I can’t speak for everyone, but my taste didn’t come out of nowhere. I’ll never take full credit for my designs, because most of my ideas came from others, and I’m fully aware of that. The difference is that it took me years of studying why I like certain things and why others don’t. I’m not plugging random references into an AI and letting it decide for me. A low barrier gets you in. It doesn’t do the studying for you.</p>
+        <p class="sign">Designers need to respect the game. Respect the designers you’re borrowing from, and honestly, respect yourself.</p>
+      </div>
+    </article>
+  </main>
+
+  <footer id="bw-footer"></footer>
+
+  <script>
+  (function () {
+
+    // sidebar: the bar follows the section you're reading
+    var links = [].slice.call(document.querySelectorAll('.side ol a')), ind = document.querySelector('.side .ind');
+    var targets = links.map(function (a, i) { return i ? document.getElementById(a.hash.slice(1)) : null; });
+    links.forEach(function (a, i) { a.addEventListener('click', function (e) { e.preventDefault(); scrollTo({ top: i ? Math.max(0, targets[i].getBoundingClientRect().top + scrollY - 120) : 0, behavior: 'smooth' }); }); });
+    function mark() {
+      var mid = innerHeight * .35, on = 0;
+      targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top < mid) on = i; });
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) on = links.length - 1;
+      links.forEach(function (a, i) { a.classList.toggle('is-on', i === on); });
+      var a = links[on], lh = a.offsetHeight; ind.style.height = Math.max(14, lh - 6) + 'px'; ind.style.transform = 'translateY(' + (a.parentElement.offsetTop + 3) + 'px)'; ind.style.opacity = 1;
+    }
+    addEventListener('scroll', function () { requestAnimationFrame(mark); }, { passive: true });
+    addEventListener('resize', mark);
+    mark();
+    if (document.fonts) document.fonts.ready.then(mark);
+  })();
+  </script>
+  <script src="bw-footer.js" defer></script>
+</body>
+</html>
