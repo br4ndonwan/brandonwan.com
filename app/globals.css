@@ -24,11 +24,10 @@
 .bw-case.is-dock.is-big .cs-sec{height:40px;font-size:15px!important}
 @media (prefers-reduced-motion:reduce){.bw-nav.is-dock,.bw-nav.is-dock *{transition-duration:0s!important}}
 
-/* brand blue on hover for text links only. Nav, pills, tabs, menus and media buttons keep their own hover */
+/* brand blue on hover: only links inside written text, and the Virgil quote. Nav and section states keep their own hover */
 @media (hover:hover) and (pointer:fine) {
-  html .txt a:hover, html .header-links a:hover, html .home-links a:hover, html .footer-link:hover,
-  html .e-back:hover, html .e-link:hover, html .side a:hover, html .qlink:hover, html .qlink:hover .by,
-  html .sugg .more:hover, html .vw.is-note .note-text a:hover { color:#0000ff; text-decoration-color:#0000ff; }
-  html .txt a, html .header-links a, html .home-links a, html .footer-link, html .e-back, html .e-link, html .side a, html .qlink, html .qlink .by {
+  html .txt a:hover, html .prose a:hover, html .e-link:hover, html .qlink:hover, html .qlink:hover .by,
+  html .vw.is-note .note-text a:hover { color:#0000ff; text-decoration-color:#0000ff; }
+  html .txt a, html .prose a, html .e-link, html .qlink, html .qlink .by {
     transition:color .2s cubic-bezier(.23,1,.32,1), text-decoration-color .2s cubic-bezier(.23,1,.32,1); }
 }
