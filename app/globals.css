@@ -8,3 +8,18 @@
 /* browsers without view transitions: the new page fades in on its own */
 .bw-enter { animation: bw-vt-in .26s cubic-bezier(.23,1,.32,1) both; }
 @media (prefers-reduced-motion: reduce) { .bw-enter { animation: none; } }
+
+/* phones: the dock is roomier while it floats over the page (58px) and eases down to the footer's size
+   (48px) as it lands on it */
+.bw-nav.is-dock{transition:padding .36s cubic-bezier(.23,1,.32,1),border-radius .36s cubic-bezier(.23,1,.32,1),height .36s cubic-bezier(.23,1,.32,1)}
+.bw-nav.is-dock a{transition:color .2s cubic-bezier(.23,1,.32,1),transform .15s cubic-bezier(.23,1,.32,1),height .36s cubic-bezier(.23,1,.32,1),font-size .36s cubic-bezier(.23,1,.32,1)}
+.bw-nav.is-dock i{transition:transform .24s cubic-bezier(.23,1,.32,1),width .24s cubic-bezier(.23,1,.32,1),top .36s cubic-bezier(.23,1,.32,1),height .36s cubic-bezier(.23,1,.32,1),border-radius .36s cubic-bezier(.23,1,.32,1)}
+.bw-nav.is-dock.is-big{padding:5px;border-radius:14px}
+.bw-nav.is-dock.is-big a{height:48px;font-size:15px}
+.bw-nav.is-dock.is-big i{top:5px;height:48px;border-radius:10px}
+.bw-case.is-dock.is-big{height:58px}
+.bw-nav.is-dock a.cs-back{transition:color .2s cubic-bezier(.23,1,.32,1),transform .15s cubic-bezier(.23,1,.32,1),height .36s cubic-bezier(.23,1,.32,1),font-size .36s cubic-bezier(.23,1,.32,1),border-radius .36s cubic-bezier(.23,1,.32,1)}
+.bw-case.is-dock .cs-sec{transition:background-color .2s cubic-bezier(.23,1,.32,1),color .2s cubic-bezier(.23,1,.32,1),transform .15s cubic-bezier(.23,1,.32,1),height .36s cubic-bezier(.23,1,.32,1),font-size .36s cubic-bezier(.23,1,.32,1)}
+.bw-case.is-dock.is-big a.cs-back{height:48px;font-size:15px}
+.bw-case.is-dock.is-big .cs-sec{height:40px;font-size:15px!important}
+@media (prefers-reduced-motion:reduce){.bw-nav.is-dock,.bw-nav.is-dock *{transition-duration:0s!important}}

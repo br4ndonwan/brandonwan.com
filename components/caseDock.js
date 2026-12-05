@@ -1,6 +1,7 @@
 /* Case study and article dock on phones: Back, plus the section you're reading with arrows to step
    through. Same as before (bw-nav.js, version 2); built when a case study or article is shown and
    removed with it. Desktop doesn't show it: those pages have their own side nav. */
+import { watchLanding } from './landing';
 const OUT = 'cubic-bezier(.23,1,.32,1)';
 
 export function buildCaseDock({ back, go, footer }) {
@@ -65,5 +66,6 @@ export function buildCaseDock({ back, go, footer }) {
   addEventListener('scrollend', () => { lock = 0; mark(); });
   addEventListener('resize', mark);
   mark();
+  watchLanding(nav); // its listeners belong to the page, so they're cleaned up with it
   return nav;
 }

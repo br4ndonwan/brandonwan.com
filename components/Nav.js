@@ -3,6 +3,7 @@
    just slides to the page you pick. On phones it rests above the footer and sticks to the bottom.
    Case studies and articles hide it (they have their own dock on phones). */
 import { useEffect, useLayoutEffect, useRef } from 'react';
+import { watchLanding } from './landing';
 
 const ITEMS = [
   ['Work', '/', /^\/($|index|home|foodstash|mec|refinery|tcs|devices|yeezy)/],
@@ -50,7 +51,8 @@ export default function Nav({ path, hidden, footAuto, go }) {
     };
     dock();
     phone.addEventListener('change', dock);
-    return () => { phone.removeEventListener('change', dock); document.documentElement.classList.remove('bw-docked'); };
+    const stop = watchLanding(nav.current);
+    return () => { stop(); phone.removeEventListener('change', dock); document.documentElement.classList.remove('bw-docked'); };
   }, [hidden, footAuto]);
 
   if (hidden) return null;
