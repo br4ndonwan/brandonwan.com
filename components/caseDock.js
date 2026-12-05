@@ -20,13 +20,13 @@ export function buildCaseDock({ back, go, footer }) {
   phone.addEventListener('change', dock);
 
   const grouped = !!document.querySelector('.echo section[data-group]');
-  let secs = [{ el: document.querySelector('.echo > header'), name: 'Intro' }];
+  let secs = [{ el: document.querySelector('.echo > header'), name: 'Context' }];
   document.querySelectorAll(grouped ? '.echo section[data-group]' : '.echo section[data-nav]').forEach(el => {
     const n = grouped ? el.dataset.group : el.dataset.nav;
     if (n && secs[secs.length - 1].name !== n) secs.push({ el, name: n });
   });
   if (!secs[0].el) { // articles: the header, then each heading in the piece
-    secs = [{ el: document.querySelector('.page > .head') || document.querySelector('main'), name: 'Intro' }];
+    secs = [{ el: document.querySelector('.page > .head') || document.querySelector('main'), name: 'Context' }];
     document.querySelectorAll('.prose h3[id]').forEach(el => secs.push({ el, name: el.textContent.replace(/\.\s*$/, '') }));
   }
   secs = secs.filter(s => s.el);

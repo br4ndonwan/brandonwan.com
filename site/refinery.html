@@ -1472,7 +1472,7 @@
     (function () {
       const list = document.getElementById('eNavList');
       if (!list) return;
-      const secs = [{ el: document.querySelector('.echo > header'), name: 'Intro' }];
+      const secs = [{ el: document.querySelector('.echo > header'), name: 'Context' }];
       document.querySelectorAll('.echo section[data-group]').forEach(el => {
         if (secs[secs.length - 1].name !== el.dataset.group) secs.push({ el, name: el.dataset.group });
       });
@@ -1505,7 +1505,7 @@
     // ── Phone top bar: Back + current section, tap to jump ──
     (function () {
       const grouped = !!document.querySelector('.echo section[data-group]');
-      const secs = [{ el: document.querySelector('.echo > header'), name: 'Intro' }];
+      const secs = [{ el: document.querySelector('.echo > header'), name: 'Context' }];
       document.querySelectorAll(grouped ? '.echo section[data-group]' : '.echo section[data-nav]').forEach(el => {
         const name = grouped ? el.dataset.group : el.dataset.nav;
         if (secs[secs.length - 1].name !== name) secs.push({ el, name });
