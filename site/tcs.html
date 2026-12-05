@@ -1693,7 +1693,20 @@
     /* Wine: the island expands into the toast once the panel scrolls into view */
     const wine = document.getElementById('tcsWine');
     const openWine = () => wine.classList.add('is-open');
-    new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { setTimeout(openWine, 350); io.disconnect(); } }, { threshold: 0.5 }).observe(wine);
+    /* plays each time the panel comes into view; once it's fully off screen it quietly resets so it can play again */
+    let wineT = 0;
+    new IntersectionObserver(es => es.forEach(e => {
+      if (e.intersectionRatio >= 0.5) { clearTimeout(wineT); wineT = setTimeout(openWine, 350); }
+      else if (!e.isIntersecting) {
+        clearTimeout(wineT);
+        if (!wine.classList.contains('is-open')) return;
+        const all = [wine, ...wine.querySelectorAll('*')];
+        all.forEach(el => { el.style.transition = 'none'; el.style.animation = 'none'; });
+        wine.classList.remove('is-open');
+        void wine.offsetWidth;
+        all.forEach(el => { el.style.transition = ''; el.style.animation = ''; });
+      }
+    }), { threshold: [0, 0.5] }).observe(wine);
 
     const RUN = { tcsTaste: layoutTaste, tcsWine: on => { if (on) openWine(); }, tcsCare: layoutCare };
     /* Each panel gets a visible switch under it (works the same with touch, no hover needed) */
