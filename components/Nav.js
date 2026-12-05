@@ -4,6 +4,7 @@
    Case studies and articles hide it (they have their own dock on phones). */
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { watchLanding } from './landing';
+import { hoverPill } from './hoverPill';
 
 const ITEMS = [
   ['Work', '/', /^\/($|index|home|foodstash|mec|refinery|tcs|devices|yeezy|maestro)/],
@@ -38,6 +39,9 @@ export default function Nav({ path, hidden, footAuto, go }) {
     return () => removeEventListener('resize', settle);
   }, [hidden]);
 
+
+  // the soft hover pill that glides between tabs (desktop only; on phones the nav is a dock)
+  useEffect(() => { if (hidden) return; return hoverPill(nav.current, 'a', { top: 5, height: 38, radius: 10 }); }, [hidden]);
 
   // phones: in the page above the footer, docked to the bottom
   useEffect(() => {

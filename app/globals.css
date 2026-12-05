@@ -49,3 +49,9 @@
 p, li, figcaption, .home-bio, .prose, .dek { text-wrap: pretty; }
 h1, h2, h3, h4, .quote { text-wrap: balance; }
 @media (max-width:640px){.bw-nav.is-dock a{font-size:14px}}
+
+/* hover pill that glides between tabs (nav and filter pills) */
+.bw-hp{position:absolute;z-index:0;left:0;background:rgba(255,255,255,.55);opacity:0;pointer-events:none;
+  transition:transform .32s cubic-bezier(.23,1,.32,1),width .32s cubic-bezier(.23,1,.32,1),opacity .18s ease-out}
+.bw-hp.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.bw-hp{transition:opacity .18s ease-out}}
