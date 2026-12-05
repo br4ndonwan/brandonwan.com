@@ -16,8 +16,6 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* soft password gate: hides the page until it's unlocked on this device */}
-        <script src="/gate.js" />
         <link rel="preload" href="/FONT/Geist-Regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body suppressHydrationWarning>
