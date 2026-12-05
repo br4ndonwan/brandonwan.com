@@ -1,8 +1,9 @@
 /* Three click sounds for the whole site, kept quiet:
    click1  nav, sidebars, links and every other control
    click2  opening a case study, a Playground piece or an article
-   click3  leaving one of those (Close, Back, Escape) */
-const SRC = ['/SOUND/click1.mp3', '/SOUND/click2.mp3', '/SOUND/click3.mp3'];
+   click3  leaving one of those (Close, Back, Escape)
+   carousel.mp3  each slide a case-study carousel lands on */
+const SRC = ['/SOUND/click1.mp3', '/SOUND/click2.mp3', '/SOUND/click3.mp3', '/SOUND/carousel.mp3'];
 const VOL = 0.42;
 const TARGET = 'a[href],button,[role="button"],[role="tab"],[onclick],summary,label,input[type="checkbox"],input[type="radio"],.box,.project-card,.cs-next-card';
 const CLOSE = '#vwClose,.vp .x,.mback,.e-back,.cs-back,[aria-label^="Close" i],[aria-label^="Back" i],[data-sound="close"]';
@@ -39,6 +40,7 @@ function kind(el) {
 export function initClickSound() {
   if (window.__bwClick) return; window.__bwClick = true;
   addEventListener('pointerdown', () => load(), { once: true, capture: true });
+  addEventListener('bw-carousel', () => play(3));
   addEventListener('click', e => {
     const el = e.target.closest && e.target.closest(TARGET);
     if (!el || el.disabled) return;

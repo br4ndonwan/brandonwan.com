@@ -1297,6 +1297,7 @@
       const caps   = slides.map(sl => sl.querySelector('figcaption'));
       const capEl  = root.querySelector('.rf-caption');
       let capIdx = 0, capTimer;
+      let soundIdx = 0;
       if (capEl) capEl.textContent = caps[0] ? caps[0].textContent : '';
 
       const sec = root.closest('section');
@@ -1343,6 +1344,10 @@
       function paint() {
         const p = progress();
         const c = Math.round(p);
+        if (c !== soundIdx) {
+          soundIdx = c;
+          if (!raf) window.dispatchEvent(new Event('bw-carousel'));
+        }
         dots.forEach((d, i) => {
           const t = Math.max(0, 1 - Math.abs(p - i));
           d.style.width = (DOT_MIN + (DOT_MAX - DOT_MIN) * t).toFixed(2) + 'px';
