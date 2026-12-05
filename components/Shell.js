@@ -10,6 +10,7 @@ import Footer from './Footer';
 import ROUTES from '../content/routes.json';
 import { asApp } from './runtime';
 import { initClickSound } from './clickSound';
+import './hoverPill';
 
 const NAMES = new Set(Object.keys(ROUTES).filter(r => r !== 'index'));
 const MAIN = ['/', '/about', '/playground', '/writings', '/refinery', '/mec', '/tcs'];
@@ -32,7 +33,7 @@ export default function Shell({ children }) {
   const path = usePathname();
   const meta = routeOf(path);
   const ready = useRef(null);
-  const vtNow = useRef(null), lastGo = useRef(0);
+  const vtNow = useRef(null), lastGo = useRef(0), fadeIn = useRef(false);
   const arrive = useRef(null); // where to land on the next page: its top, or the #section in the link
 
   // go to a page: the old one fades out, the new one fades in, the nav doesn't move
@@ -53,8 +54,10 @@ export default function Shell({ children }) {
       const r = ready.current; ready.current = null; if (r) r();
       try { busy.skipTransition(); } catch (_) {}
     }
-    if (!document.startViewTransition || reduce || busy || Date.now() - lastGo.current < 350) {
-      lastGo.current = Date.now(); router.push(to, { scroll: false }); return;
+    // Safari's page fade flickers, so it gets the plain fade-in instead
+    const safari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+    if (!document.startViewTransition || safari || reduce || busy || Date.now() - lastGo.current < 350) {
+      lastGo.current = Date.now(); fadeIn.current = !reduce && !busy; router.push(to, { scroll: false }); return;
     }
     lastGo.current = Date.now();
     const html = document.documentElement;
@@ -80,6 +83,11 @@ export default function Shell({ children }) {
         const id = to.includes('#') ? decodeURIComponent(to.split('#')[1]) : '';
         const el = id && document.getElementById(id);
         window.scrollTo({ top: el ? el.getBoundingClientRect().top + window.scrollY : 0, left: 0, behavior: 'instant' });
+      }
+      if (fadeIn.current) {
+        fadeIn.current = false;
+        const pg = document.getElementById('bw-page');
+        if (pg) { pg.classList.remove('bw-enter'); void pg.offsetWidth; pg.classList.add('bw-enter'); setTimeout(() => pg.classList.remove('bw-enter'), 300); }
       }
       const r = ready.current; ready.current = null;
       if (!r) return;

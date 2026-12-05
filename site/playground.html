@@ -387,7 +387,7 @@
       tabs.append(b); return [k, b];
     });
     const tabPill = tabs.querySelector('i');
-    if (window.__bwHoverPill) window.__bwHoverPill(tabs, 'button', { top: 5, height: 38, radius: 10 });
+    if (window.__bwHoverPill) window.__bwHoverPill(tabs, 'button', tabPill, '.on');
     function movePill(instant) {
       const on = tabBtns.find(([kk]) => kk === filter); if (!on) return; const b = on[1];
       if (instant) tabPill.style.transition = 'none';

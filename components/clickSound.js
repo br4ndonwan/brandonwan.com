@@ -15,7 +15,7 @@ function load() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
   ctx = ctx || new AC();
   loading = Promise.all(SRC.map((u, i) => fetch(u).then(r => r.arrayBuffer())
-    .then(a => new Promise((ok, no) => ctx.decodeAudioData(a, ok, no))).then(b => { bufs[i] = b; }).catch(() => {})));
+    .then(a => ctx.decodeAudioData(a)).then(b => { bufs[i] = b; }).catch(() => {})));
   return loading;
 }
 function play(i) {

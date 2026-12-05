@@ -1,23 +1,18 @@
-/* A soft pill that follows the pointer across a row of tabs. The first time you point in, it fades in
-   where you are; after that it glides from tab to tab; when you leave the row it fades out. */
-export function hoverPill(row, itemSel, { top = 5, height = 38, radius = 10 } = {}) {
-  if (!row || row.__hp || !matchMedia('(hover:hover) and (pointer:fine)').matches) return () => {};
-  const pill = document.createElement('b');
-  pill.className = 'bw-hp'; pill.setAttribute('aria-hidden', 'true');
-  pill.style.cssText = `top:${top}px;height:${height}px;border-radius:${radius}px`;
-  row.prepend(pill); row.__hp = true;
-  let shown = false;
-  const to = (el) => {
-    if (!shown) { pill.style.transition = 'none'; }
-    pill.style.width = el.offsetWidth + 'px';
-    pill.style.transform = `translateX(${el.offsetLeft}px)`;
-    if (!shown) { void pill.offsetWidth; pill.style.transition = ''; shown = true; }
-    pill.classList.add('on');
+/* The white pill in a row of tabs follows the pointer: it slides to whatever you point at and slides
+   back to the selected tab when you leave the row. Desktop only. */
+export function hoverPill(row, itemSel, pill, onSel = '.on') {
+  if (!row || !pill || row.__hp || !matchMedia('(hover:hover) and (pointer:fine)').matches) return () => {};
+  row.__hp = true;
+  const to = (el) => { pill.style.width = el.offsetWidth + 'px'; pill.style.transform = `translateX(${el.offsetLeft}px)`; };
+  const over = (e) => {
+    const el = e.target.closest(itemSel); if (!el || !row.contains(el)) return;
+    row.classList.add('is-hovering'); row.querySelectorAll(itemSel).forEach(x => x.classList.toggle('is-hov', x === el)); to(el);
   };
-  const over = (e) => { const el = e.target.closest(itemSel); if (el && row.contains(el)) to(el); };
-  const leave = () => { pill.classList.remove('on'); shown = false; };
-  row.addEventListener('pointerover', over);
-  row.addEventListener('pointerleave', leave);
-  return () => { row.removeEventListener('pointerover', over); row.removeEventListener('pointerleave', leave); pill.remove(); row.__hp = false; };
+  const leave = () => {
+    row.classList.remove('is-hovering'); row.querySelectorAll(itemSel).forEach(x => x.classList.remove('is-hov'));
+    const on = row.querySelector(itemSel + onSel); if (on) to(on);
+  };
+  row.addEventListener('pointerover', over); row.addEventListener('pointerleave', leave);
+  return () => { row.removeEventListener('pointerover', over); row.removeEventListener('pointerleave', leave); row.__hp = false; };
 }
 if (typeof window !== 'undefined') window.__bwHoverPill = hoverPill;
