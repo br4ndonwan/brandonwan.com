@@ -9,6 +9,7 @@ import Nav from './Nav';
 import Footer from './Footer';
 import ROUTES from '../content/routes.json';
 import { asApp } from './runtime';
+import { initClickSound } from './clickSound';
 
 const NAMES = new Set(Object.keys(ROUTES).filter(r => r !== 'index'));
 const MAIN = ['/', '/about', '/playground', '/writings', '/refinery', '/mec', '/tcs'];
@@ -34,6 +35,8 @@ export default function Shell({ children }) {
   const arrive = useRef(null); // where to land on the next page: its top, or the #section in the link
 
   // go to a page: the old one fades out, the new one fades in, the nav doesn't move
+  useEffect(() => { initClickSound(); }, []);
+
   const go = useCallback((url) => asApp(() => {
     const to = toRoute(url);
     if (!to) { location.href = url; return; }
