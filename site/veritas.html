@@ -1040,16 +1040,27 @@
     </section>
 
 
-    <section class="row is-section rf-section" id="section-labels" data-group="Design Decision" data-short="Labels" data-nav="Labels">
+    <section class="row is-section rf-section is-split" id="section-labels" data-group="Design Decision" data-short="Labels" data-nav="Labels">
       <p class="e-label">Design Decision</p>
+      <div class="e-side"><ol class="e-index" aria-label="Slides"></ol></div>
       <div class="e-media">
-        <div class="vph rf-reveal" style="aspect-ratio:21 / 9"><span>Exploration: four browser states in a row, Unclaimed, Owned by You, Owned by someone else, Authenticated, with the chosen one marked</span></div>
+        <div class="rf-carousel" id="labelsCarousel">
+        <div class="rf-track" tabindex="0" aria-label="Label explorations">
+          <figure class="rf-slide"><img src="VIDEO%20ASSETS/Veritas/labels-1.jpg" width="1980" height="1336" loading="lazy" alt="Four label options: Unclaimed in grey, Unclaimed with a green check, Owned by You, and Authenticated, each with a note on how it reads"><figcaption>Label explorations</figcaption></figure>
+          <figure class="rf-slide"><img src="VIDEO%20ASSETS/Veritas/labels-2.jpg" width="1980" height="1336" loading="lazy" alt="The browser screen before and after: Unclaimed in the initial exploration, Authenticated in the final"><figcaption>Before and after</figcaption></figure>
+        </div>
+        <div class="rf-controls">
+          <div class="rf-nav">
+            <div class="rf-dots" role="tablist" aria-label="Label exploration slides"></div>
+          </div>
+        </div>
+        </div>
       </div>
       <div class="e-body">
         <p class="e-eyebrow">Design Decision</p>
         <h2>A first scan can&#39;t look like a warning</h2>
-        <p>I first made ownership the main label, showing &quot;Unclaimed&quot; until you claim the item. But to someone tapping an expensive bag for the first time, a grey &quot;Unclaimed&quot; reads as something wrong.</p>
-        <p>So the browser leads with &quot;Authenticated,&quot; and the app shows &quot;Owned by You&quot; once it&#39;s in your collection.</p>
+        <p>I first led with ownership, showing &quot;Unclaimed&quot; until you claim the item. But to someone tapping an expensive bag for the first time, an incomplete state reads as a fake one.</p>
+        <p>So the browser leads with &quot;Authenticated,&quot; and &quot;Owned by You&quot; waits until it&#39;s in your app.</p>
       </div>
     </section>
 
