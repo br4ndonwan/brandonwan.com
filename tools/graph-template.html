@@ -299,7 +299,8 @@ stage.addEventListener('pointermove', e => {
 });
 function up(e) {
   pointers.delete(e.pointerId); if (pointers.size < 2) pinch = null;
-  if (drag && !moved) { if (drag.kind === 'work') open(drag); else focusHub(drag); }
+  if (drag && !moved) { if (drag.kind === 'work') open(drag); else { sound(0); focusHub(drag); } }
+  else if (pan && !moved && document.body.classList.contains('open')) close();
   drag = null; pan = null; stage.classList.remove('panning');
 }
 stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
@@ -331,7 +332,9 @@ function focusHub(n) { const r = stage.getBoundingClientRect(), s = Math.max(vie
 const panel = document.getElementById('panel'), media = panel.querySelector('.media');
 const order = nodes.filter(n => n.kind === 'work');
 let cur = null;
-function open(n) {
+const sound = i => { if (parent !== window) parent.postMessage({ bwSound: i }, location.origin); };
+function open(n, quiet) {
+  if (!quiet) sound(document.body.classList.contains('open') ? 0 : 1);
   cur = n; const it = n.it;
   media.innerHTML = '';
   const m = it.vid ? Object.assign(document.createElement('video'), { src: it.full, poster: it.poster, muted: true, loop: true, autoplay: true, playsInline: true })
@@ -348,7 +351,7 @@ function open(n) {
   setTimeout(() => { const r = stage.getBoundingClientRect(), sx = view.x + n.x * view.s, sy = view.y + n.y * view.s;
     if (sx < 60 || sx > r.width - 60 || sy < 60 || sy > r.height - 60) glide(r.width / 2 - n.x * view.s, r.height / 2 - n.y * view.s, view.s); }, wasOpen ? 0 : 560);
 }
-function close() { document.body.classList.remove('open'); panel.setAttribute('aria-hidden', 'true'); nodes.forEach(x => x.el.classList.remove('sel')); cur = null; setTimeout(() => { if (!cur) media.innerHTML = ''; }, 560); }
+function close() { if (!document.body.classList.contains('open')) return; sound(2); document.body.classList.remove('open'); panel.setAttribute('aria-hidden', 'true'); nodes.forEach(x => x.el.classList.remove('sel')); cur = null; setTimeout(() => { if (!cur) media.innerHTML = ''; }, 560); }
 panel.querySelector('.x').onclick = close;
 const step = d => { if (!cur) return; const i = order.indexOf(cur); open(order[(i + d + order.length) % order.length]); };
 panel.querySelector('.prev').onclick = () => step(-1);

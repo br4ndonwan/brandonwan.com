@@ -41,7 +41,11 @@ export function initClickSound() {
   if (window.__bwClick) return; window.__bwClick = true;
   addEventListener('pointerdown', () => load(), { once: true, capture: true });
   addEventListener('bw-carousel', () => play(3));
+  // the Playground map runs in its own frame and asks for its sounds by message
+  addEventListener('message', e => { if (e.origin === location.origin && e.data && typeof e.data.bwSound === 'number') play(e.data.bwSound); });
   addEventListener('click', e => {
+    // clicking the empty space around an open Playground piece closes it
+    if (e.target.classList && e.target.classList.contains('vw') && e.target.classList.contains('open')) { play(2); return; }
     const el = e.target.closest && e.target.closest(TARGET);
     if (!el || el.disabled) return;
     play(kind(el));
