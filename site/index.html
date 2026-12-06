@@ -830,25 +830,11 @@
         <div class="card-date">Product Design</div>
       </div>
 
-      <!-- MEC -->
-      <div class="project-card" onclick="navigateTo('mec.html')">
-        <div class="card-meta">
-          <span>MEC</span>
-          <span>CS-002</span>
-        </div>
-        <div class="card-video-wrap">
-          <video class="card-img" data-autoplay loop muted playsinline preload="none" poster="VIDEO%20ASSETS/MEC/mec-cover-motion-poster-v6.jpg" aria-label="MEC Events" style="aspect-ratio:16/9; object-fit:cover; background:#eee;">
-            <source src="VIDEO%20ASSETS/MEC/mec-cover-motion-v6.mp4" type="video/mp4" />
-          </video>
-        </div>
-        <div class="card-date">Product Design</div>
-      </div>
-
       <!-- Refinery -->
       <div class="project-card" onclick="navigateTo('refinery.html')">
         <div class="card-meta">
           <span>Refinery</span>
-          <span>CS-003</span>
+          <span>CS-002</span>
         </div>
         <div class="card-video-wrap">
           <video class="card-img" data-autoplay loop muted playsinline preload="none" poster="VIDEO%20ASSETS/Refinery/cover-motion-poster-v4.jpg" aria-label="Refinery" style="aspect-ratio:16/9; object-fit:cover; background:#000;">
@@ -856,6 +842,20 @@
           </video>
         </div>
         <div class="card-date">Branding</div>
+      </div>
+
+      <!-- MEC -->
+      <div class="project-card" onclick="navigateTo('mec.html')">
+        <div class="card-meta">
+          <span>MEC</span>
+          <span>CS-003</span>
+        </div>
+        <div class="card-video-wrap">
+          <video class="card-img" data-autoplay loop muted playsinline preload="none" poster="VIDEO%20ASSETS/MEC/mec-cover-motion-poster-v6.jpg" aria-label="MEC Events" style="aspect-ratio:16/9; object-fit:cover; background:#eee;">
+            <source src="VIDEO%20ASSETS/MEC/mec-cover-motion-v6.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div class="card-date">Product Design</div>
       </div>
 
       <!-- The Creative Solution -->
@@ -965,13 +965,13 @@
       <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/Foodstash/foodstash_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
       Food Stash
     </span>
-    <span class="mobile-nav-link" onclick="mobileNavigate('mec.html')">
-      <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/MEC/mec_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
-      MEC
-    </span>
     <span class="mobile-nav-link" onclick="mobileNavigate('refinery.html')">
       <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/Refinery/cover.jpg" alt="" style="object-fit:cover; background:#000;">
       Refinery
+    </span>
+    <span class="mobile-nav-link" onclick="mobileNavigate('mec.html')">
+      <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/MEC/mec_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
+      MEC
     </span>
     <span class="mobile-nav-link" onclick="mobileNavigate('tcs.html')">
       <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/TCS/tcs-cover.jpg" alt="" style="object-fit:cover; background:#191919;">
@@ -1117,9 +1117,9 @@
     const MENUS = {
       work: [
         { label: 'Veritas', url: 'veritas.html', img: 'VIDEO%20ASSETS/Veritas/veritas-cover-v3.jpg' },
-        { label: 'Food Stash', url: 'foodstash.html', img: 'VIDEO%20ASSETS/Foodstash/foodstash_logo.png' },
-        { label: 'MEC', url: 'mec.html', img: 'VIDEO%20ASSETS/MEC/mec_logo.png' },
         { label: 'Refinery', url: 'refinery.html', img: 'VIDEO%20ASSETS/Refinery/cover.jpg' },
+        { label: 'MEC', url: 'mec.html', img: 'VIDEO%20ASSETS/MEC/mec_logo.png' },
+        { label: 'Food Stash', url: 'foodstash.html', img: 'VIDEO%20ASSETS/Foodstash/foodstash_logo.png' },
         { label: 'The Creative Solution', url: 'tcs.html', img: 'VIDEO%20ASSETS/TCS/tcs-cover.jpg' },
         { label: 'Yeezy', url: 'yeezy.html', img: 'VIDEO%20ASSETS/Yeezy/yzy_logo.png' },
       ],
