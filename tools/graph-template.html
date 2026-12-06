@@ -10,9 +10,9 @@
   :root { --bg:#F8F8F8; --ink:#111; --mid:#8a8a8a; --line:rgba(0,0,0,.14); --hot:rgba(0,0,0,.55); --ease:cubic-bezier(.32,.72,0,1); --panel:420px; }
   * { box-sizing:border-box; }
   html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family:'Geist', system-ui, sans-serif; overflow:hidden; }
-  #stage { position:fixed; inset:0; cursor:grab; touch-action:none; transition:right .55s var(--ease); }
+  #stage { position:fixed; inset:0; cursor:default; touch-action:none; transition:right .55s var(--ease); }
   body.open #stage { right:var(--panel); }
-  #stage.panning { cursor:grabbing; }
+  #stage.panning, #stage.panning * { cursor:grabbing !important; }
   #world { position:absolute; left:0; top:0; transform-origin:0 0; }
   svg#links { position:absolute; left:0; top:0; overflow:visible; pointer-events:none; }
   svg#links path { fill:none; stroke:var(--line); stroke-width:1; vector-effect:non-scaling-stroke; transition:stroke .2s, opacity .2s; }
@@ -287,7 +287,7 @@ stage.addEventListener('pointerdown', e => {
   if (pointers.size === 2) { const [p, q] = [...pointers.values()]; pinch = { d: Math.hypot(p[0] - q[0], p[1] - q[1]), s: view.s }; drag = null; pan = null; return; }
   moved = false; stage.setPointerCapture(e.pointerId);
   const hit = e.target.closest('.n'); const n = hit && nodes.find(m => m.el === hit);
-  if (n) { drag = n; const [wx, wy] = toWorld(e.clientX, e.clientY); drag.dx = drag.x - wx; drag.dy = drag.y - wy; alpha = Math.max(alpha, .3); }
+  if (n) { stage.classList.add('panning'); drag = n; const [wx, wy] = toWorld(e.clientX, e.clientY); drag.dx = drag.x - wx; drag.dy = drag.y - wy; alpha = Math.max(alpha, .3); }
   else { touched = true; pan = { x: e.clientX - view.x, y: e.clientY - view.y }; stage.classList.add('panning'); }
 });
 stage.addEventListener('pointermove', e => {
