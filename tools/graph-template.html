@@ -236,7 +236,7 @@ let touched = false;
 function fit() { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; nodes.forEach(n => { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x); y1 = Math.max(y1, n.y); });
   // embedded on the Playground page: leave room for the nav on top and the switch at the bottom
   const phone = innerWidth <= 640, pt = QS.has('embed') ? (phone ? 40 : 100) : 70, pb = QS.has('embed') ? (phone ? 190 : 100) : 70, px = phone ? 24 : 70;
-  const W = innerWidth, Hh = innerHeight, s = Math.max(.45, Math.min((W - px * 2) / (x1 - x0), (Hh - pt - pb) / (y1 - y0), 1.2));
+  const W = innerWidth, Hh = innerHeight, s = 1.2 * Math.max(.45, Math.min((W - px * 2) / (x1 - x0), (Hh - pt - pb) / (y1 - y0), 1.2));
   view = { s, x: W / 2 - (x0 + x1) / 2 * s, y: pt + (Hh - pt - pb) / 2 - (y0 + y1) / 2 * s }; apply(); }
 fit();
 addEventListener('resize', () => { if (!touched && !document.body.classList.contains('open')) fit(); });
@@ -244,7 +244,7 @@ apply();
 stage.addEventListener('wheel', e => {
   e.preventDefault(); touched = true;
   const r = stage.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-  const s = Math.min(3, Math.max(.3, view.s * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0018))));
+  const s = Math.min(3, Math.max(.3, view.s * Math.exp((e.ctrlKey ? -e.deltaY * .01 : e.deltaY * .0018))));
   view.x = mx - (mx - view.x) * s / view.s; view.y = my - (my - view.y) * s / view.s; view.s = s; apply();
 }, { passive: false });
 
