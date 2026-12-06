@@ -148,6 +148,24 @@
       .vw .info .cd { display:none; }
       .vp { width:calc(100% - 40px); justify-content:space-between; }
     }
+
+    /* Grid / Map switch: two icons in a frosted pill, the white one slides */
+    .mode { position:relative; display:flex; padding:5px; border-radius:10px; background:rgba(241,241,241,.5); -webkit-backdrop-filter:blur(50px); backdrop-filter:blur(50px); }
+    .mode i { position:absolute; z-index:0; top:5px; left:5px; width:38px; height:38px; border-radius:10px; background:#fff; pointer-events:none; transition:transform .24s var(--out); }
+    .is-map .mode i { transform:translateX(38px); }
+    .mode button { position:relative; z-index:1; display:flex; align-items:center; justify-content:center; width:38px; height:38px; color:rgba(0,0,0,.3); transition:color .15s cubic-bezier(.4,0,.2,1); }
+    .mode button:hover { color:rgba(0,0,0,.6); }
+    .mode button.on { color:#000; }
+    .mode svg { display:block; width:16px; height:16px; }
+    /* map view: the map fills the screen behind the nav; the switch moves to the bottom centre */
+    #map { display:none; position:fixed; inset:0; z-index:1; background:#fff; }
+    #map iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:#fff; }
+    .is-map #map { display:block; animation:mapin .4s var(--out) both; }
+    @keyframes mapin { from { opacity:0; } }
+    .is-map #grid, .is-map .quote, .is-map .tabs, .is-map #sortBtn, .is-map #viewBtn { display:none; }
+    .is-map .mode { position:fixed; z-index:20; left:50%; bottom:calc(32px + env(safe-area-inset-bottom)); transform:translateX(-50%); }
+    .pg.is-map { min-height:100svh; }
+    @media (max-width:640px) { .is-map .mode { bottom:calc(108px + env(safe-area-inset-bottom)); } }
     @media (prefers-reduced-motion:reduce) { .box { animation:none; } .vw, .vp, .vw * { transition:none !important; } }
   </style>
   <script src="bw-nav.js" defer blocking="render"></script>
@@ -158,12 +176,14 @@
       <h1 class="quote"><button class="qlink" id="qlink" type="button" aria-label="Everything I do is for the 17-year-old version of myself. Virgil Abloh. Open the mural">“Everything I do is for the<br><span class="nw">17-year-old version of myself.”</span><span class="by">Virgil Abloh<svg class="info-i" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.1" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M7 6.2v3.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="7" cy="4.3" r=".75" fill="currentColor"/></svg></span></button></h1>
       <div class="tabs" id="tabs" role="tablist"><i aria-hidden="true"></i></div>
       <div class="tools">
+        <div class="mode" id="mode" role="group" aria-label="View"><i aria-hidden="true"></i><button type="button" id="modeGrid" class="on" aria-label="Grid" title="Grid" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg></button><button type="button" id="modeMap" aria-label="Map" title="Map" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M4 4.5 8 8l4.5-2.5M8 8l-2.5 4.5M8 8l4 4" stroke-dasharray="1.6 1.6"/><circle cx="4" cy="4.5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12.5" cy="5.5" r="1.7" fill="currentColor" stroke="none"/><circle cx="5.5" cy="12.5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="1.3" fill="currentColor" stroke="none"/></svg></button></div>
         <button class="tool" id="sortBtn" type="button" aria-label="Sort" aria-haspopup="menu" aria-expanded="false" title="Sort"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13V3M2.5 5.5 5 3l2.5 2.5M11 3v10M8.5 10.5 11 13l2.5-2.5"/></svg></button>
         <button class="tool" id="viewBtn" type="button" aria-label="Hide frames" aria-pressed="false" title="Hide frames"><svg class="i-bare" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5" fill="currentColor"/></svg><svg class="i-frame" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="5" y="5" width="6" height="6" rx="1" fill="currentColor"/></svg></button>
         <div class="menu" id="sortMenu" role="menu"><button type="button" role="menuitemradio" data-sort="recent" class="on">Recent</button><button type="button" role="menuitemradio" data-sort="oldest">Oldest</button><button type="button" role="menuitemradio" data-sort="random">Random</button></div>
       </div>
     </div>
     <div id="grid"></div>
+    <div id="map"></div>
   </main>
 
   <div class="vw" id="vw" role="dialog" aria-modal="true" aria-label="Piece" aria-hidden="true">
@@ -420,6 +440,20 @@
     };
     addEventListener('resize', () => { clearTimeout(draw.t); draw.t = setTimeout(() => { const w = grid.firstChild && grid.firstChild.clientWidth; if (cols() !== built || w !== placedW) place(); }, 120); });
 
+
+    // Grid / Map: the map is its own page, loaded the first time it's opened
+    const mapEl = document.getElementById('map'), modeGrid = document.getElementById('modeGrid'), modeMap = document.getElementById('modeMap');
+    function setMode(map, user) {
+      if (map && !mapEl.firstChild) { const f = document.createElement('iframe'); f.src = 'playground-graph-lab.html?embed'; f.title = 'Playground map'; mapEl.append(f); }
+      document.querySelector('.pg').classList.toggle('is-map', map);
+      modeGrid.classList.toggle('on', !map); modeMap.classList.toggle('on', map);
+      modeGrid.setAttribute('aria-pressed', !map); modeMap.setAttribute('aria-pressed', map);
+      openMenu(false);
+      if (user) { const u = new URL(location.href); map ? u.searchParams.set('view', 'map') : u.searchParams.delete('view'); u.searchParams.delete('p'); history.replaceState(null, '', u); }
+      if (!map) place();
+    }
+    modeGrid.onclick = () => setMode(false, true);
+    modeMap.onclick = () => setMode(true, true);
     // ── single view ──
     const viewer = (() => {
       const el = document.getElementById('vw'), stage = document.getElementById('vwStage'), info = document.getElementById('vwInfo');
@@ -488,6 +522,7 @@
     const deep = q.get('p') && ITEMS.find(x => x.code === q.get('p'));
     if (q.get('p') === 'virgil') viewer.open([NOTE], 0);
     else if (deep) viewer.open(current().includes(deep) ? current() : ITEMS, (current().includes(deep) ? current() : ITEMS).indexOf(deep));
+    if (q.get('view') === 'map') setMode(true, false);
     addEventListener('pageshow', e => { if (e.persisted && !new URLSearchParams(location.search).get('p')) viewer.close(); });
   </script>
   <script src="bw-footer.js" defer></script>
