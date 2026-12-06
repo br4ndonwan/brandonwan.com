@@ -242,7 +242,7 @@ function apply() { world.style.transform = `translate(${view.x}px, ${view.y}px) 
   // embedded: tell the Playground page the zoom, as a percent of the opening view
   if (QS.has('embed') && parent !== window) parent.postMessage({ bwMapZoom: Math.round(view.s / baseS * 100) }, '*'); }
 // the Playground page can ask for the opening view back
-addEventListener('message', e => { if (e.data && e.data.bwMapZoomBy) zoomBy(e.data.bwMapZoomBy); if (e.data && e.data.bwMapIn) intro(); if (e.data && e.data.bwMapFit) { touched = false; const to = fitView(); glide(to.x, to.y, to.s); } });
+addEventListener('message', e => { if (e.data && e.data.bwMapZoomBy) zoomBy(e.data.bwMapZoomBy); if (e.data && e.data.bwMapFit) { touched = false; const to = fitView(); glide(to.x, to.y, to.s); } });
 let touched = false;
 function fitView() { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; nodes.forEach(n => { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x); y1 = Math.max(y1, n.y); });
   // embedded on the Playground page: leave room for the nav on top and the switch at the bottom
@@ -256,7 +256,6 @@ function intro() {
   nodes.forEach(n => n.el.style.setProperty('--dl', Math.round(120 + Math.hypot(n.x, n.y) / r * 420) + 'ms'));
   document.body.classList.remove('intro'); void document.body.offsetWidth; document.body.classList.add('intro');
 }
-intro();
 addEventListener('resize', () => { if (!touched && !document.body.classList.contains('open')) fit(); });
 apply();
 // trackpad: two fingers move around the canvas; pinch (ctrlKey) zooms. A mouse wheel moves it too.
