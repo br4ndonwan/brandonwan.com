@@ -218,7 +218,7 @@ function draw() {
     n.el.style.transform = `translate(${n.px}px, ${n.py}px) translate(-50%, -${n.ox}px)`;
   }
   for (const l of links) {
-    const [a, b] = l, curve = V === 4 ? l.bend : 0;
+    const [a, b] = l, curve = 0; // straight, so every line points at the centre of the pill or piece
     const mx = (a.px + b.px) / 2 - (b.py - a.py) * curve, my = (a.py + b.py) / 2 + (b.px - a.px) * curve;
     l.el.setAttribute('d', `M${a.px},${a.py} Q${mx},${my} ${b.px},${b.py}`);
   }
