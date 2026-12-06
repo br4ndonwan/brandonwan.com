@@ -90,6 +90,12 @@
 
   .v1 .n.hub .lbl, .v5 .n.hub .lbl { pointer-events:auto; cursor:pointer; }
   .embed, .embed body { background:#fff; } .embed #hint { display:none; }
+
+  /* a quiet fade in when the map opens: lines first, then the pieces from the middle out */
+  .intro svg#links { animation:fadein 1.1s ease both; }
+  .intro .n { animation:fadein .9s ease both; animation-delay:var(--dl, 0ms); }
+  @keyframes fadein { from { opacity:0; } }
+  @media (prefers-reduced-motion:reduce) { .intro svg#links, .intro .n { animation:none; } }
   #hint { position:fixed; left:20px; bottom:18px; font-size:11px; color:var(--mid); pointer-events:none; }
   @media (max-width:700px) {
     :root { --panel:100vw; }
@@ -105,7 +111,7 @@
   <div class="meta"><div class="t"></div><div class="s"><span class="c"></span><span class="d"></span><span class="g"></span></div>
     <div class="nav"><button class="prev">Previous</button><button class="next">Next</button></div></div>
 </aside>
-<p id="hint">Drag to move · scroll to zoom · click a piece</p>
+<p id="hint">Drag or swipe to move · pinch to zoom · click a piece</p>
 <script>
 // seeded so the layout is the same on every visit
 const QS = new URLSearchParams(location.search), V = +(QS.get('v') || 4); document.documentElement.classList.add('v' + V); if (QS.has('embed')) document.documentElement.classList.add('embed');
@@ -316,7 +322,7 @@ function apply() { world.style.transform = `translate(${view.x}px, ${view.y}px) 
   // embedded: tell the Playground page the zoom, as a percent of the opening view
   if (QS.has('embed') && parent !== window) parent.postMessage({ bwMapZoom: Math.round(view.s / baseS * 100) }, '*'); }
 // the Playground page can ask for the opening view back
-addEventListener('message', e => { if (e.data && e.data.bwMapFit) { touched = false; const to = fitView(); glide(to.x, to.y, to.s); } });
+addEventListener('message', e => { if (e.data && e.data.bwMapZoomBy) zoomBy(e.data.bwMapZoomBy); if (e.data && e.data.bwMapIn) intro(); if (e.data && e.data.bwMapFit) { touched = false; const to = fitView(); glide(to.x, to.y, to.s); } });
 let touched = false;
 function fitView() { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; nodes.forEach(n => { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x); y1 = Math.max(y1, n.y); });
   // embedded on the Playground page: leave room for the nav on top and the switch at the bottom
@@ -325,14 +331,35 @@ function fitView() { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; nodes.forEach
   baseS = s; return { s, x: W / 2 - (x0 + x1) / 2 * s, y: pt + (Hh - pt - pb) / 2 - (y0 + y1) / 2 * s }; }
 function fit() { view = fitView(); apply(); }
 fit();
+function intro() {
+  const r = Math.max(...nodes.map(n => Math.hypot(n.x, n.y))) || 1;
+  nodes.forEach(n => n.el.style.setProperty('--dl', Math.round(120 + Math.hypot(n.x, n.y) / r * 420) + 'ms'));
+  document.body.classList.remove('intro'); void document.body.offsetWidth; document.body.classList.add('intro');
+}
+intro();
 addEventListener('resize', () => { if (!touched && !document.body.classList.contains('open')) fit(); });
 apply();
+// trackpad: two fingers move around the canvas; pinch (ctrlKey) zooms. A mouse wheel moves it too.
 stage.addEventListener('wheel', e => {
   e.preventDefault(); touched = true;
-  const r = stage.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-  const s = Math.min(3, Math.max(.3, view.s * Math.exp((e.ctrlKey ? -e.deltaY * .01 : e.deltaY * .0018))));
-  view.x = mx - (mx - view.x) * s / view.s; view.y = my - (my - view.y) * s / view.s; view.s = s; apply();
+  if (e.ctrlKey) {
+    const r = stage.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    const s = Math.min(3, Math.max(.3, view.s * Math.exp(-e.deltaY * .01)));
+    view.x = mx - (mx - view.x) * s / view.s; view.y = my - (my - view.y) * s / view.s; view.s = s;
+  } else { const k = e.deltaMode === 1 ? 16 : 1; view.x -= e.deltaX * k; view.y -= e.deltaY * k; }
+  apply();
 }, { passive: false });
+// + and − on the Playground page: zoom around the middle of the screen
+let zoomTo = null, zoomRun = 0;
+function zoomBy(f) {
+  touched = true;
+  // quick taps stack: each one builds on where the last was heading
+  const r = stage.getBoundingClientRect(), cx = r.width / 2, cy = r.height / 2;
+  const s0 = view.s, x0 = view.x, y0 = view.y, s1 = zoomTo = Math.min(3, Math.max(.3, (zoomTo || s0) * f)), t0 = performance.now(), run = ++zoomRun;
+  (function step(t) { if (run !== zoomRun) return; const p = Math.min(1, (t - t0) / 320), e = 1 - Math.pow(1 - p, 3), s = s0 + (s1 - s0) * e;
+    view.s = s; view.x = cx - (cx - x0) * s / s0; view.y = cy - (cy - y0) * s / s0; apply();
+    if (p < 1) requestAnimationFrame(step); else zoomTo = null; })(t0);
+}
 
 function toWorld(cx, cy) { const r = stage.getBoundingClientRect(); return [(cx - r.left - view.x) / view.s, (cy - r.top - view.y) / view.s]; }
 stage.addEventListener('pointerdown', e => {
