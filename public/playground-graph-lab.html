@@ -71,7 +71,8 @@
   .v3 .n.hub .lbl { color:#888; }
 
   /* ── iteration 4: soft curves, hubs as grey pills */
-  .v4 svg#links path { stroke:rgba(0,0,0,.18); stroke-dasharray:3 5; }
+  .v4 svg#links path { stroke:#E2E2E2; }
+  .v4 svg#links path.hot { stroke:#9A9A9A; }
   .v4 .n.hub .dot { display:none; }
   .v4 .n.hub .lbl { background:#ECECEC; color:#555; padding:6px 10px; border-radius:20px; font-size:11px; line-height:1; pointer-events:auto; cursor:pointer; }
   .v4 .n.root .lbl { background:#111; color:#fff; }
@@ -261,6 +262,8 @@ for (const n of nodes) {
     n.ox = h / 2;
   }
   world.appendChild(el);
+  // pills: the lines meet at the middle of the label, behind it
+  if (n.kind === 'hub' && V === 4) n.ox = el.offsetHeight - el.querySelector('.lbl').offsetHeight / 2;
 }
 
 // ── Force simulation (light Obsidian-style)
@@ -285,7 +288,7 @@ function tick() {
     if (n === drag) { n.vx = n.vy = 0; continue; }
     n.vx *= .6; n.vy *= .6; n.x += n.vx; n.y += n.vy;
   }
-  alpha = Math.max(alpha * .992, drag ? .3 : 0);
+  alpha = drag ? .3 : alpha * decay;
 }
 function draw() {
   const t = performance.now() / 1000;
@@ -300,8 +303,10 @@ function draw() {
     l.el.setAttribute('d', `M${a.px},${a.py} Q${mx},${my} ${b.px},${b.py}`);
   }
 }
+// settle fully before the first frame, so nothing drifts once it's on screen
+let decay = .992;
 for (let i = 0; i < 900; i++) tick();
-alpha = .25;
+alpha = 0; decay = .93;
 (function loop() { if (alpha > .002) tick(); draw(); requestAnimationFrame(loop); })();
 
 // ── Pan / zoom
