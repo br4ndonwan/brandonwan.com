@@ -7,7 +7,7 @@ import { watchLanding } from './landing';
 import { hoverPill } from './hoverPill';
 
 const ITEMS = [
-  ['Work', '/', /^\/($|index|home|foodstash|mec|refinery|tcs|devices|yeezy|maestro)/],
+  ['Work', '/', /^\/($|index|home|foodstash|veritas|mec|refinery|tcs|devices|yeezy|maestro)/],
   ['About', '/about', /^\/about/],
   ['Playground', '/playground', /^\/(playground|posters)/],
   ['Writings', '/writings', /^\/writing/],

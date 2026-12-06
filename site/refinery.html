@@ -1069,10 +1069,10 @@
   <section class="cs-next" aria-label="Next case study">
     <div class="cs-next-in">
       <p class="cs-next-label">Next case study</p>
-      <a class="cs-next-card" href="mec.html">
-        <div class="cs-next-meta"><span>MEC</span><span>CS-001</span></div>
-        <div class="cs-next-media" style="background:#eee"><video muted loop playsinline preload="none" poster="VIDEO%20ASSETS/MEC/cover-still.jpg" aria-label="MEC Events"><source src="VIDEO%20ASSETS/MEC/mec-cover-motion-v6.mp4" type="video/mp4"></video></div>
-        <div class="cs-next-tags">Product Design</div>
+      <a class="cs-next-card" href="tcs.html">
+        <div class="cs-next-meta"><span>The Creative Solution</span><span>CS-004</span></div>
+        <div class="cs-next-media" style="background:#191919"><video muted loop playsinline preload="none" poster="VIDEO%20ASSETS/TCS/cover-still.jpg" aria-label="The Creative Solution"><source src="VIDEO%20ASSETS/TCS/tcs-cover-motion-v2.mp4" type="video/mp4"></video></div>
+        <div class="cs-next-tags">Retrospective</div>
       </a>
     </div>
   </section>
@@ -1125,6 +1125,10 @@
       </span>
     </span>
     <p class="mobile-nav-section-label">Work</p>
+    <span class="mobile-nav-link" onclick="mobileNavigate('veritas.html')">
+      <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/Veritas/veritas-cover-v3.jpg" alt="" style="object-fit:cover; background:#eee;">
+      Veritas
+    </span>
     <span class="mobile-nav-link is-current" onclick="mobileNavigate('refinery.html')">
       <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/Refinery/cover.jpg" alt="" style="object-fit:cover;">
       Refinery
@@ -1546,6 +1550,7 @@
     // ══════════════════════════════════════════════
     const MENUS = {
       work: [
+        { label: 'Veritas', url: 'veritas.html', img: 'VIDEO%20ASSETS/Veritas/veritas-cover-v3.jpg' },
         { label: 'Refinery', url: 'refinery.html', img: 'VIDEO%20ASSETS/Refinery/cover.jpg' },
         { label: 'Food Stash', url: 'foodstash.html', img: 'VIDEO%20ASSETS/Foodstash/foodstash_logo.png' },
         { label: 'MEC', url: 'mec.html', img: 'VIDEO%20ASSETS/MEC/mec_logo.png' },
