@@ -238,7 +238,7 @@
       { img: 'baby_blue.jpg',         title: 'BABY_BLUE',           code: 'P-024', date: '20251025', tags: ['posters'] },
       { img: 'love.jpg',              title: 'WDTEGUPTL',           code: 'P-023', date: '20251018', tags: ['posters'] },
       { img: 'bsoas.jpg',             title: 'BSOAS',               code: 'P-021', date: '20251007', tags: ['posters'] },
-      { img: 'lotp.jpg',              title: 'TLOP',                code: 'P-022', date: '20251007', tags: ['posters'] },
+      { img: 'lotp.jpg',              title: 'LOTP',                code: 'P-022', date: '20251007', tags: ['posters'] },
       { img: '06_rooney.jpg',         title: '06_ROONEY',           code: 'P-020', date: '20251006', tags: ['posters'] },
       { img: 'wolf_in_sheep_skin.jpg',title: 'WOLF_IN_SHEEP_SKIN',  code: 'P-019', date: '20251005', tags: ['posters'] },
       { img: 'bible.jpg',             title: 'BIBLE',               code: 'P-018', date: '20251003', tags: ['posters'] },
@@ -279,7 +279,7 @@
     }).sort((a, b) => b.date.localeCompare(a.date));
     const of = f => f === 'all' ? ITEMS : ITEMS.filter(x => x.tags.includes(f));
     // "SADDEST_TRUTH" reads as "Saddest truth" in the single view
-    // Display names for the uppercase titles (acronyms like TLOP, NCLB, YSTS stay as they are)
+    // Display names for the uppercase titles (acronyms like LOTP, NCLB, YSTS stay as they are)
     const NAMES = {"RECESS_STUDIO": "Recess Studio", "AGENT_SPIKE": "Agent Spike", "TIWWD_SHIRT": "TIWWD Shirt", "ALL_ROADS": "All Roads", "SCALE": "Scale", "RECESS_STUDIO2": "Recess Studio 2", "YE_QUARTR_AD": "Ye Quartr Ad", "NATIONAL_TREASURES": "National Treasures", "EXECUTIVE_TEAM": "Executive Team", "FROSH": "Frosh", "THIS_IS_NOURISH": "This Is Nourish", "VALENTINES_TELEGRAM": "Valentine's Telegram", "BOARD_GAME": "Board Game", "SADDEST_TRUTH": "Saddest Truth", "INNOCENCE": "Innocence", "MOODBOARD": "Moodboard", "BON_ZENFAN": "Bon Zenfan", "TOUCH_DESIGNER": "TouchDesigner", "IATSU_STICKERS": "IATSU Stickers", "CHAPTER_16": "Chapter 16", "SPEAKER": "Speaker", "[ ]_GRADING_AD2": "[ ] Grading Ad 2", "[ ]_GRADING_AD1": "[ ] Grading Ad 1", "SIGMA": "Sigma", "X_GREY": "X Grey", "UGLYGOD": "Uglygod", "X": "X", "MILEAGE": "Mileage", "CARTISKEPT": "Cartiskept", "RIOT": "Riot", "PERI": "Peri", "STEM_PLAYER": "Stem Player", "MOOD_MIX_PROTO": "Mood Mix Prototype", "DUOTANG": "Duotang", "JIRACHI3": "Jirachi 3", "MEC_DISCOVERY": "MEC Discovery", "TRANSLINK": "TransLink", "READER": "Reader", "IPOD_MAX": "iPod Max", "AUS_TAYLOR": "AUS Taylor", "MIRRIOR": "Mirrior", "JIRACHI2": "Jirachi 2", "JIRACHI1": "Jirachi 1", "[ ]_GRADING": "[ ] Grading", "MOOD_MIX": "Mood Mix", "POMODORO": "Pomodoro", "BLOOM": "Bloom", "ARCHIVED": "Archived", "ACNE_STUDIO": "Acne Studios", "DISCOGS": "Discogs", "DAISUKE": "Daisuke", "LOOSE": "Loose", "BABY_BLUE2": "Baby Blue 2", "BABY_BLUE": "Baby Blue", "06_ROONEY": "06 Rooney", "WOLF_IN_SHEEP_SKIN": "Wolf in Sheep's Skin", "BIBLE": "Bible", "JENNIFERS_BODY": "Jennifer's Body", "HORSES": "Horses", "A_GIRL_IS_A_GUN": "A Girl Is a Gun", "YULLIA": "Yullia", "BEABADOOBEE": "Beabadoobee", "LUST": "Lust", "LIKE_HIM": "Like Him", "TONIGHT": "Tonight", "OPM_BABI2": "OPM Babi 2", "OPM_BABI": "OPM Babi", "OWTO_IWTN": "OWTO IWTN", "CRUSH": "Crush", "MAN_IN_THE_GARGEN": "Man in the Garden", "YE": "Ye"};
     const nice = t => NAMES[t] || t.replace(/_/g, ' ');
     const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };

@@ -123,7 +123,7 @@
       { img: 'baby_blue.jpg',         title: 'BABY_BLUE',           code: 'P-024', date: '20251025', tags: ['posters'] },
       { img: 'love.jpg',              title: 'WDTEGUPTL',           code: 'P-023', date: '20251018', tags: ['posters'] },
       { img: 'bsoas.jpg',             title: 'BSOAS',               code: 'P-021', date: '20251007', tags: ['posters'] },
-      { img: 'lotp.jpg',              title: 'TLOP',                code: 'P-022', date: '20251007', tags: ['posters'] },
+      { img: 'lotp.jpg',              title: 'LOTP',                code: 'P-022', date: '20251007', tags: ['posters'] },
       { img: '06_rooney.jpg',         title: '06_ROONEY',           code: 'P-020', date: '20251006', tags: ['posters'] },
       { img: 'wolf_in_sheep_skin.jpg',title: 'WOLF_IN_SHEEP_SKIN',  code: 'P-019', date: '20251005', tags: ['posters'] },
       { img: 'bible.jpg',             title: 'BIBLE',               code: 'P-018', date: '20251003', tags: ['posters'] },
@@ -147,13 +147,14 @@
     ];
     const DIMS = {"recess_studio.jpg": [1200, 675], "agent_spike.jpg": [1200, 1200], "tiwwd_shirt.jpg": [1200, 1440], "all_roads.mp4": [990, 1080], "scale.mp4": [996, 1080], "recess_studio2.jpg": [1200, 675], "ye_quartr.jpg": [1200, 1453], "national_treasures.jpg": [1200, 1680],"Executive Team.jpg":[1289,818],"FROSH.jpg":[1200,761],"Nourish.jpg":[1200,1486],"Valentine.jpg":[1200,1486],"Boardgame.jpg":[1200,761],"Saddest truth.jpg":[1200,1215],"p 2.jpg":[1200,608],"test 1.jpg":[1200,612],"bonzenfan.jpg":[1200,793],"trying touch design.mov":[1120,728],"packky 1.jpg":[1200,1256],"Chapter 16.jpg":[1200,791],"Frame 319.jpg":[1200,857],"[ ]GRADING_AD2.jpg":[1200,784],"[ ]GRADING_AD1.jpg":[1200,783],"SIGMA.jpg":[1200,935],"xgrey.mp4":[860,1080],"UGLYGOD.mp4":[720,900],"X.mp4":[720,720],"MILEAGE.mp4":[720,900],"CARTISKEPT.mp4":[720,900],"riot.mp4":[720,378],"PERI.jpg":[1200,675],"STEM.mp4":[808,1080],"SPOTIFY.mp4":[1120,1640],"Duotang.mp4":[1120,1482],"JIRACHI3.mp4":[1120,786],"MEC EXPLORATION.jpg":[1200,937],"TRANSLINK.mp4":[1120,1468],"READER.mp4":[1120,1570],"IPOD.mp4":[1120,1426],"AUS.mp4":[1120,1440],"MIRROIR.jpg":[1200,779],"JIRACHI2.jpg":[1200,779],"JIRACHI.jpg":[1200,779],"[ ].jpg":[1200,937],"SPOTIFY.jpg":[1200,937],"POMODORO.jpg":[1200,634],"BLOOM.jpg":[1200,634],"archive.jpg":[1200,832],"ACNE STUDIO.jpg":[1200,937],"Discogs.jpg":[1200,937],"daisuke.jpg":[574,804],"ysts.jpg":[574,804],"loose.jpg":[574,804],"baby_blue2.jpg":[575,805],"baby_blue.jpg":[575,804],"love.jpg":[575,804],"bsoas.jpg":[574,804],"lotp.jpg":[574,804],"06_rooney.jpg":[574,804],"wolf_in_sheep_skin.jpg":[574,803],"bible.jpg":[574,804],"jennifers_body.jpg":[574,803],"nclb.jpg":[574,804],"horses.jpg":[574,803],"a_girl_is_a_gun.jpg":[573,803],"yullia.jpg":[574,804],"beabadoobee.jpg":[574,804],"lust.jpg":[1236,883],"lust2.jpg":[1236,883],"like_him.jpg":[575,804],"tonight.jpg":[575,804],"opm_babi2.jpg":[1236,883],"opmbabi.jpg":[1235,883],"owto_iwtn.jpg":[574,803],"dbd.jpg":[574,804],"crush.jpg":[574,803],"man_in_the_garden.jpg":[574,804],"ye.jpg":[574,803]};
 
-// ── Edit these: which pieces sit under each sub-branch. Use the codes from the list above.
-// Anything not listed hangs straight off its category.
-const GROUPS = {
-  posters:      { 'My favourite': ['P-019', 'P-035', 'P-022', 'P-012'], 'Least favourite': ['P-001', 'P-003'] },
-  ui:           { 'My favourite': ['UI-022', 'UI-023', 'UI-019', 'UI-012'], 'Least favourite': ['UI-001', 'UI-004'] },
-  experimental: { 'My favourite': ['EX-020', 'EX-019', 'EX-013'], 'Least favourite': ['EX-001', 'EX-002'] },
-};
+// ── Edit these: shared branches. A piece can sit in several, and they pull the categories together.
+// Use the codes from the list above.
+const SHARED = [
+  { name: 'My favourites', codes: ['P-035', 'EX-019', 'P-034', 'UI-018', 'UI-017', 'P-024', 'UI-013', 'UI-011', 'UI-012', 'EX-008', 'EX-009', 'EX-005', 'EX-014'] },
+  { name: 'Least favourites', codes: ['P-009', 'P-027', 'UI-015', 'P-023', 'P-032', 'P-004'] },
+  { name: 'Inspired by music', codes: ['P-002', 'P-003', 'P-008', 'P-006', 'P-007', 'P-015', 'P-016', 'P-017', 'P-019', 'P-020', 'P-022', 'P-021', 'P-023', 'P-024', 'P-025', 'P-026', 'P-027', 'P-034', 'UI-019', 'UI-012', 'EX-003', 'EX-001', 'EX-002', 'EX-005'] },
+  { name: 'Q1 to Q2 2025', range: ['20250130', '20250519'] },
+];
 const CATS = [['posters', 'Posters'], ['ui', 'UI'], ['experimental', 'Exploration']];
 
 const FOLDER = { ui: 'UI IMGS', experimental: 'Experimental', posters: 'Posters' };
@@ -172,17 +173,23 @@ const items = POSTERS.map(p => {
 const nodes = [], links = [], byId = {};
 function add(n) { n.x = (Math.random() - .5) * 400; n.y = (Math.random() - .5) * 400; n.vx = 0; n.vy = 0; nodes.push(n); byId[n.id] = n; return n; }
 const root = add({ id: 'root', kind: 'hub', root: true, label: 'Playground', d: 14, fs: 13 });
-for (const [key, name] of CATS) {
+const work = {};
+CATS.forEach(([key, name], ci) => {
   const c = add({ id: 'c:' + key, kind: 'hub', label: name, d: 11, fs: 12 });
-  links.push([root, c, 300]); c.x = Math.cos(c.ang = CATS.findIndex(x => x[0] === key) / CATS.length * Math.PI * 2 - Math.PI / 2) * 300; c.y = Math.sin(c.ang) * 300;
-  const placed = new Set();
-  for (const [g, codes] of Object.entries(GROUPS[key] || {})) {
-    const s = add({ id: 's:' + key + g, kind: 'hub', label: g, d: 7, fs: 11 });
-    links.push([c, s, 150]); s.x = c.x * 1.5 + (Math.random() - .5) * 80; s.y = c.y * 1.5 + (Math.random() - .5) * 80;
-    for (const code of codes) { const it = items.find(i => i.code === code); if (!it) continue; placed.add(code); { const w = add({ id: code, kind: 'work', it }); w.x = s.x + (Math.random() - .5) * 60; w.y = s.y + (Math.random() - .5) * 60; links.push([s, w, 80]); } }
+  c.ang = ci / CATS.length * Math.PI * 2 - Math.PI / 2; c.x = Math.cos(c.ang) * 340; c.y = Math.sin(c.ang) * 340;
+  links.push([root, c, 340]);
+  for (const it of items.filter(i => i.cat === key)) {
+    const w = work[it.code] = add({ id: it.code, kind: 'work', it });
+    w.x = c.x * 1.35 + (Math.random() - .5) * 160; w.y = c.y * 1.35 + (Math.random() - .5) * 160;
+    links.push([c, w, 150]);
   }
-  for (const it of items.filter(i => i.cat === key && !placed.has(i.code))) { const w = add({ id: it.code, kind: 'work', it }); w.x = c.x * 1.3 + (Math.random() - .5) * 120; w.y = c.y * 1.3 + (Math.random() - .5) * 120; links.push([c, w, 130]); }
-}
+});
+SHARED.forEach((g, gi) => {
+  const h = add({ id: 'g:' + g.name, kind: 'hub', label: g.name, d: 9, fs: 11.5 });
+  const ang = (gi + .5) / SHARED.length * Math.PI * 2 - Math.PI / 2; h.x = Math.cos(ang) * 160; h.y = Math.sin(ang) * 160;
+  const members = g.range ? items.filter(i => i.date >= g.range[0] && i.date <= g.range[1]).map(i => i.code) : g.codes;
+  for (const code of members) if (work[code]) links.push([h, work[code], 170]);
+});
 const nbrs = new Map(nodes.map(n => [n, new Set()]));
 links.forEach(([a, b]) => { nbrs.get(a).add(b); nbrs.get(b).add(a); });
 
