@@ -231,13 +231,19 @@ alpha = 0; decay = .93;
 
 // ── Pan / zoom
 let view = { x: innerWidth / 2, y: innerHeight / 2, s: Math.min(innerWidth, innerHeight) / 1300 };
-function apply() { world.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.s})`; }
+let baseS = 1;
+function apply() { world.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.s})`;
+  // embedded: tell the Playground page the zoom, as a percent of the opening view
+  if (QS.has('embed') && parent !== window) parent.postMessage({ bwMapZoom: Math.round(view.s / baseS * 100) }, '*'); }
+// the Playground page can ask for the opening view back
+addEventListener('message', e => { if (e.data && e.data.bwMapFit) { touched = false; const to = fitView(); glide(to.x, to.y, to.s); } });
 let touched = false;
-function fit() { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; nodes.forEach(n => { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x); y1 = Math.max(y1, n.y); });
+function fitView() { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; nodes.forEach(n => { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x); y1 = Math.max(y1, n.y); });
   // embedded on the Playground page: leave room for the nav on top and the switch at the bottom
   const phone = innerWidth <= 640, pt = QS.has('embed') ? (phone ? 40 : 100) : 70, pb = QS.has('embed') ? (phone ? 190 : 100) : 70, px = phone ? 24 : 70;
   const W = innerWidth, Hh = innerHeight, s = 1.2 * Math.max(.45, Math.min((W - px * 2) / (x1 - x0), (Hh - pt - pb) / (y1 - y0), 1.2));
-  view = { s, x: W / 2 - (x0 + x1) / 2 * s, y: pt + (Hh - pt - pb) / 2 - (y0 + y1) / 2 * s }; apply(); }
+  baseS = s; return { s, x: W / 2 - (x0 + x1) / 2 * s, y: pt + (Hh - pt - pb) / 2 - (y0 + y1) / 2 * s }; }
+function fit() { view = fitView(); apply(); }
 fit();
 addEventListener('resize', () => { if (!touched && !document.body.classList.contains('open')) fit(); });
 apply();
