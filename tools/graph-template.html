@@ -15,9 +15,9 @@
   #stage.panning { cursor:grabbing; }
   #world { position:absolute; left:0; top:0; transform-origin:0 0; }
   svg#links { position:absolute; left:0; top:0; overflow:visible; pointer-events:none; }
-  svg#links line { stroke:var(--line); stroke-width:1; vector-effect:non-scaling-stroke; transition:stroke .2s, opacity .2s; }
-  svg#links line.hot { stroke:var(--hot); }
-  .dim svg#links line:not(.hot) { opacity:.35; }
+  svg#links path { fill:none; stroke:var(--line); stroke-width:1; vector-effect:non-scaling-stroke; transition:stroke .2s, opacity .2s; }
+  svg#links path.hot { stroke:var(--hot); }
+  .dim svg#links path:not(.hot) { opacity:.35; }
 
   .n { position:absolute; left:0; top:0; display:flex; flex-direction:column; align-items:center; gap:6px; user-select:none; -webkit-user-select:none; transition:opacity .2s; }
   .dim .n:not(.hot) { opacity:.25; }
@@ -48,6 +48,46 @@
   #panel .nav { display:flex; gap:8px; margin-top:16px; }
   #panel .nav button { border:0; border-radius:16px; height:32px; padding:0 14px; background:rgba(255,255,255,.7); font:inherit; font-size:12px; cursor:pointer; color:#111; }
 
+
+  /* ── iteration 1: lines appear on hover, hubs are words, favourites bigger */
+  .v1 svg#links path { opacity:0; transition:opacity .3s; }
+  .v1 svg#links path.hot { opacity:1; stroke:rgba(0,0,0,.4); }
+  .v1 .n.hub .dot { display:none; }
+  .v1 .n.hub .lbl { font-size:12px; color:#9a9a9a; }
+  .v1 .n.root .lbl { color:#111; font-size:14px; }
+  .v1 .n.work .lbl { opacity:0; transition:opacity .2s; }
+  .v1 .n.work.hot .lbl { opacity:1; }
+
+  /* ── iteration 2: fine dotted thread, codes as labels, hubs in small caps */
+  .v2 svg#links path { stroke:rgba(0,0,0,.35); stroke-dasharray:1 4; stroke-linecap:round; }
+  .v2 .n.hub .dot { width:4px; height:4px; background:#111; }
+  .v2 .n.hub .lbl { font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#777; }
+  .v2 .n.work .lbl { font-size:9px; font-variant-numeric:tabular-nums; }
+
+  /* ── iteration 3: always drifting, hairlines, hubs marked with a plus */
+  .v3 svg#links path { stroke:rgba(0,0,0,.09); }
+  .v3 .n.hub .dot { width:9px; height:9px; border-radius:0; background:linear-gradient(#999,#999) center/9px 1px no-repeat, linear-gradient(#999,#999) center/1px 9px no-repeat; }
+  .v3 .n.root .dot { background:linear-gradient(#111,#111) center/13px 1.5px no-repeat, linear-gradient(#111,#111) center/1.5px 13px no-repeat; width:13px; height:13px; }
+  .v3 .n.hub .lbl { color:#888; }
+
+  /* ── iteration 4: soft curves, hubs as grey pills */
+  .v4 svg#links path { stroke:rgba(0,0,0,.18); stroke-dasharray:3 5; }
+  .v4 .n.hub .dot { display:none; }
+  .v4 .n.hub .lbl { background:#ECECEC; color:#555; padding:6px 10px; border-radius:20px; font-size:11px; line-height:1; pointer-events:auto; cursor:pointer; }
+  .v4 .n.root .lbl { background:#111; color:#fff; }
+  .v4 .n.hub { gap:0; }
+
+  /* ── iteration 5: categories as big faint words, codes, favourites bigger */
+  .v5 svg#links path { stroke:rgba(0,0,0,.1); }
+  .v5 .n.hub .dot { display:none; }
+  .v5 .n.cat { z-index:-1; }
+  .v5 .n.cat .lbl { font-size:64px; letter-spacing:-.03em; color:#E4E4E4; font-weight:500; }
+  .v5 .n.shared .lbl { font-size:11px; color:#777; }
+  .v5 .n.shared .lbl::before { content:'# '; color:#bbb; }
+  .v5 .n.root .lbl { font-size:13px; color:#111; }
+  .v5 .n.work .lbl { font-size:9px; }
+
+  .v1 .n.hub .lbl, .v5 .n.hub .lbl { pointer-events:auto; cursor:pointer; }
   #hint { position:fixed; left:20px; bottom:18px; font-size:11px; color:var(--mid); pointer-events:none; }
   @media (max-width:700px) {
     :root { --panel:100vw; }
@@ -66,6 +106,7 @@
 <p id="hint">Drag to move · scroll to zoom · click a piece</p>
 <script>
 // seeded so the layout is the same on every visit
+const V = +(new URLSearchParams(location.search).get('v') || 0); document.documentElement.classList.add('v' + V);
 let seed = 7; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 /*__DATA__*/
 
@@ -97,7 +138,7 @@ function add(n) { const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 900; n.x
 const root = add({ id: 'root', kind: 'hub', root: true, label: 'Playground', d: 14, fs: 13 }); root.x = 0; root.y = 0;
 const work = {};
 CATS.forEach(([key, name], ci) => {
-  const c = add({ id: 'c:' + key, kind: 'hub', label: name, d: 11, fs: 12 });
+  const c = add({ id: 'c:' + key, kind: 'hub', cat: true, label: name, d: 11, fs: 12 });
   c.ang = ci / CATS.length * Math.PI * 2 - Math.PI / 2 + (rnd() - .5) * .9; const cr = 380 + rnd() * 260; c.x = Math.cos(c.ang) * cr; c.y = Math.sin(c.ang) * cr;
   links.push([root, c, cr, .03]);
   for (const it of items.filter(i => i.cat === key)) {
@@ -107,7 +148,7 @@ CATS.forEach(([key, name], ci) => {
   }
 });
 SHARED.forEach((g, gi) => {
-  const h = add({ id: 'g:' + g.name, kind: 'hub', label: g.name, d: 9, fs: 11.5 });
+  const h = add({ id: 'g:' + g.name, kind: 'hub', shared: true, label: g.name, d: 9, fs: 11.5 });
   const ang = (gi + .5) / SHARED.length * Math.PI * 2 - Math.PI / 2; 
   const members = g.range ? items.filter(i => i.date >= g.range[0] && i.date <= g.range[1]).map(i => i.code) : g.codes;
   const ms = members.map(c => work[c]).filter(Boolean);
@@ -120,20 +161,22 @@ links.forEach(([a, b]) => { nbrs.get(a).add(b); nbrs.get(b).add(a); });
 // ── DOM
 const stage = document.getElementById('stage'), world = document.getElementById('world'), svg = document.getElementById('links');
 const SVGNS = 'http://www.w3.org/2000/svg';
-links.forEach(l => { l.el = document.createElementNS(SVGNS, 'line'); svg.appendChild(l.el); });
+links.forEach(l => { l.el = document.createElementNS(SVGNS, 'path'); l.bend = (rnd() - .5) * .5; svg.appendChild(l.el); });
 const H = 34;
 for (const n of nodes) {
   const el = n.el = document.createElement('div');
-  el.className = 'n ' + n.kind + (n.root ? ' root' : '');
+  el.className = 'n ' + n.kind + (n.root ? ' root' : '') + (n.cat ? ' cat' : '') + (n.shared ? ' shared' : '');
   if (n.kind === 'hub') {
     el.style.setProperty('--d', n.d + 'px'); el.style.setProperty('--fs', n.fs + 'px');
     el.innerHTML = `<span class="dot"></span><span class="lbl"></span>`; el.querySelector('.lbl').textContent = n.label;
     n.ox = n.d / 2;
   } else {
-    const h = n.it.r > 1.4 ? H * .75 : H;
+    const fav = SHARED[0].codes.includes(n.it.code), least = SHARED[1].codes.includes(n.it.code);
+    const size = (V === 1 || V === 5) ? (fav ? 1.55 : least ? .7 : 1) : 1;
+    const h = (n.it.r > 1.4 ? H * .75 : H) * size;
     el.style.setProperty('--h', h + 'px');
     el.innerHTML = `<img class="art" alt="" loading="lazy" draggable="false"><span class="lbl"></span>`;
-    el.querySelector('img').src = n.it.thumb; el.querySelector('.lbl').textContent = n.it.title;
+    el.querySelector('img').src = n.it.thumb; el.querySelector('.lbl').textContent = (V === 2 || V === 5) ? n.it.code : n.it.title; el.title = n.it.title;
     n.ox = h / 2;
   }
   world.appendChild(el);
@@ -164,8 +207,17 @@ function tick() {
   alpha = Math.max(alpha * .992, drag ? .3 : 0);
 }
 function draw() {
-  for (const n of nodes) n.el.style.transform = `translate(${n.x}px, ${n.y}px) translate(-50%, -${n.ox}px)`;
-  for (const l of links) { const [a, b] = l; l.el.setAttribute('x1', a.x); l.el.setAttribute('y1', a.y); l.el.setAttribute('x2', b.x); l.el.setAttribute('y2', b.y); }
+  const t = performance.now() / 1000;
+  for (const n of nodes) {
+    n.px = n.x; n.py = n.y;
+    if (V === 3) { const ph = (n.id.length * 1.7 + n.id.charCodeAt(0)) % 6.28; n.px += Math.sin(t * .5 + ph) * 4; n.py += Math.cos(t * .4 + ph * 1.3) * 4; }
+    n.el.style.transform = `translate(${n.px}px, ${n.py}px) translate(-50%, -${n.ox}px)`;
+  }
+  for (const l of links) {
+    const [a, b] = l, curve = V === 4 ? l.bend : 0;
+    const mx = (a.px + b.px) / 2 - (b.py - a.py) * curve, my = (a.py + b.py) / 2 + (b.px - a.px) * curve;
+    l.el.setAttribute('d', `M${a.px},${a.py} Q${mx},${my} ${b.px},${b.py}`);
+  }
 }
 for (let i = 0; i < 900; i++) tick();
 alpha = .25;
@@ -220,7 +272,7 @@ function highlight(n) {
 document.body.classList.toggle('dim', false);
 stage.addEventListener('pointerleave', () => highlight(null));
 // .dim lives on body; scope the CSS
-document.head.insertAdjacentHTML('beforeend', '<style>body.dim .n:not(.hot){opacity:.25} body.dim svg#links line:not(.hot){opacity:.35}</style>');
+document.head.insertAdjacentHTML('beforeend', '<style>body.dim .n:not(.hot){opacity:.25} body.dim svg#links path:not(.hot){opacity:.35}</style>');
 
 // clicking a branch glides the camera to it
 function glide(tx, ty, ts) {
