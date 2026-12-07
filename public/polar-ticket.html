@@ -31,6 +31,12 @@
   .btn.btn-primary { background:#fff; color:#000; }
   .btn.btn-primary:hover:not(:disabled) { background:#fff; }
   .btn[aria-pressed="false"] { color:rgba(0,0,0,.25); }
+  .snd { position:absolute; z-index:3; right:12px; bottom:12px; display:flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0; border:0; border-radius:8px; cursor:pointer;
+    background:rgba(229,229,229,.5); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); color:rgba(0,0,0,.5); transition:color .15s ease, background-color .2s var(--out); -webkit-tap-highlight-color:transparent; }
+  .snd:hover { color:#000; background:rgba(255,255,255,.8); }
+  .snd:focus-visible { outline:2px solid rgba(0,0,0,.35); outline-offset:2px; }
+  .snd svg { display:block; width:16px; height:16px; }
+  .snd .i-off { display:none; } .snd[aria-pressed="false"] .i-on { display:none; } .snd[aria-pressed="false"] .i-off { display:block; }
   @media (max-width:520px) { .hint { display:none; } .btn { padding:0 11px; font-size:13px; } .controls { bottom:14px; } }
 </style>
 </head>
@@ -39,12 +45,11 @@
   <div class="stage grab" id="stage">
     <div class="loading" id="loading">Printing your ticket…</div>
   </div>
+  <button class="snd" id="soundBtn" type="button" aria-pressed="true" aria-label="Sound on" title="Sound on"><svg class="i-on" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6h2.2L8.6 3.3a.5.5 0 0 1 .8.4v8.6a.5.5 0 0 1-.8.4L5.2 10H3a.5.5 0 0 1-.5-.5v-3A.5.5 0 0 1 3 6Z" fill="currentColor"/><path d="M11.3 5.6a3.2 3.2 0 0 1 0 4.8M12.9 4.1a5.3 5.3 0 0 1 0 7.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><svg class="i-off" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6h2.2L8.6 3.3a.5.5 0 0 1 .8.4v8.6a.5.5 0 0 1-.8.4L5.2 10H3a.5.5 0 0 1-.5-.5v-3A.5.5 0 0 1 3 6Z" fill="currentColor"/><path d="m11.2 6.2 3.4 3.6M14.6 6.2l-3.4 3.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
   <div class="controls">
     <div class="hint"><b>Tap</b> to punch · <b>Drag</b> to turn it over</div>
     <div class="buttons">
       <button class="btn btn-primary" id="believeBtn">Believe</button>
-      <button class="btn" id="flipBtn">Flip</button>
-      <button class="btn" id="soundBtn" aria-pressed="true">Sound on</button>
       <button class="btn" id="resetBtn">New ticket</button>
     </div>
   </div>
@@ -676,11 +681,11 @@ el.addEventListener('pointercancel', endDrag);
 el.addEventListener('pointerleave', () => { hover.active = false; });
 
 function flip() { if (mode !== 'float') return; spring.y.t = Math.round(spring.y.t / Math.PI) * Math.PI + Math.PI; spring.y.v += 2; lastInteract = performance.now(); }
-document.getElementById('flipBtn').onclick = flip;
+
 const believeBtn = document.getElementById('believeBtn');
 believeBtn.onclick = () => { if (ready && mode === 'float') spellBelieve(); };
 const soundBtn = document.getElementById('soundBtn');
-soundBtn.onclick = () => { soundOn = !soundOn; soundBtn.setAttribute('aria-pressed', soundOn); soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off'; };
+soundBtn.onclick = () => { soundOn = !soundOn; soundBtn.setAttribute('aria-pressed', soundOn); const l = soundOn ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-label', l); soundBtn.title = l; };
 document.getElementById('resetBtn').onclick = async () => {
   spelling++; hold = false; believeBtn.disabled = false; believeBtn.textContent = 'Believe';
   await paintAll(); for (const k in texes) texes[k].needsUpdate = true;
