@@ -204,9 +204,15 @@ const SHARED = [
   { name: 'My favourites', codes: ['P-035', 'EX-019', 'P-034', 'UI-018', 'UI-017', 'P-024', 'UI-013', 'UI-011', 'UI-012', 'EX-008', 'EX-009', 'EX-005', 'EX-014'] },
   { name: 'Least favourites', codes: ['P-009', 'P-027', 'UI-015', 'P-023', 'P-032', 'P-004'] },
   { name: 'Inspired by music', codes: ['P-002', 'P-003', 'P-008', 'P-006', 'P-007', 'P-015', 'P-016', 'P-017', 'P-019', 'P-020', 'P-022', 'P-021', 'P-023', 'P-024', 'P-025', 'P-026', 'P-027', 'P-034', 'UI-019', 'UI-012', 'EX-003', 'EX-001', 'EX-002', 'EX-005'] },
-  { name: 'Q1 to Q2 2025', range: ['20250130', '20250519'] },
+  { name: '2025', range: ['20250101', '20251231'] },
+  { name: '2026', range: ['20260101', '20261231'] },
+  // the tool each piece was made in
+  { name: 'After Effects', codes: ['EX-001', 'EX-002', 'EX-003', 'EX-004', 'EX-005', 'EX-006'] },
+  { name: 'Photoshop', match: i => i.cat === 'posters' && !['P-035', 'P-001', 'P-002'].includes(i.code), codes: ['EX-014', 'EX-017', 'EX-018'] },
+  { name: 'Figma', match: i => i.cat === 'ui' && !['UI-023', 'UI-022', 'UI-018', 'UI-019', 'UI-013'].includes(i.code), codes: ['EX-007', 'EX-008', 'EX-009', 'EX-010', 'EX-015', 'EX-016', 'EX-019'] },
+  { name: 'Claude Code', codes: ['UI-023', 'UI-022', 'UI-018', 'UI-019', 'UI-013'] },
 ];
-const CATS = [['posters', 'Posters'], ['ui', 'UI'], ['experimental', 'Exploration']];
+const CATS = [['posters', 'Posters'], ['ui', 'UI'], ['experimental', 'Experimental']];
 
 const FOLDER = { ui: 'UI IMGS', experimental: 'Experimental', posters: 'Posters' };
 const items = POSTERS.map(p => {
@@ -238,7 +244,7 @@ CATS.forEach(([key, name], ci) => {
 SHARED.forEach((g, gi) => {
   const h = add({ id: 'g:' + g.name, kind: 'hub', shared: true, label: g.name, d: 9, fs: 11.5 });
   const ang = (gi + .5) / SHARED.length * Math.PI * 2 - Math.PI / 2; 
-  const members = g.range ? items.filter(i => i.date >= g.range[0] && i.date <= g.range[1]).map(i => i.code) : g.codes;
+  const members = g.range ? items.filter(i => i.date >= g.range[0] && i.date <= g.range[1]).map(i => i.code) : [...(g.match ? items.filter(g.match).map(i => i.code) : []), ...(g.codes || [])];
   const ms = members.map(c => work[c]).filter(Boolean);
   h.x = ms.reduce((t, m) => t + m.x, 0) / ms.length + (rnd() - .5) * 200; h.y = ms.reduce((t, m) => t + m.y, 0) / ms.length + (rnd() - .5) * 200;
   for (const m of ms) links.push([h, m, 240 + rnd() * 220, .012]);
