@@ -25,7 +25,7 @@ function play(i) {
   const go = () => {
     if (!bufs[i]) return;
     const s = ctx.createBufferSource(), g = ctx.createGain();
-    s.buffer = bufs[i]; g.gain.value = VOL; s.connect(g).connect(ctx.destination); s.start();
+    s.buffer = bufs[i]; g.gain.value = VOL * (i === 3 ? 0.8 : 1);   // the carousel sound sits 20% lower s.connect(g).connect(ctx.destination); s.start();
   };
   if (bufs[i]) go(); else loading.then(go);
 }
