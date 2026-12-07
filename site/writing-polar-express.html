@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" data-f="sans" data-s="M">
+<head>
+  <script src="bw-speed.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>The Polar Express — Brandon Wan</title>
+  <meta name="description" content="An article on The Polar Express.">
+  <link rel="icon" type="image/png" href="pfp.png">
+  <style>
+    @font-face { font-family:'Geist RF'; src:url('FONT/Geist-Regular.woff2') format('woff2'); font-weight:400; font-display:swap; }
+    @font-face { font-family:'Geist RF'; src:url('FONT/Geist-Medium.woff2') format('woff2'); font-weight:500; font-display:swap; }
+    @font-face { font-family:'Geist Mono RF'; src:url('FONT/GeistMono-Regular.woff2') format('woff2'); font-weight:400; font-display:swap; }
+    @font-face { font-family:'IM Fell DW Pica'; src:url('FONT/IMFellDWPica-Regular.woff2') format('woff2'); font-weight:400; font-display:swap; }
+    @font-face { font-family:'IM Fell DW Pica'; src:url('FONT/IMFellDWPica-Italic.woff2') format('woff2'); font-weight:400; font-style:italic; font-display:swap; }
+    @font-face { font-family:'IM Fell DW Pica SC'; src:url('FONT/IMFellDWPicaSC-Regular.woff2') format('woff2'); font-weight:400; font-display:swap; }
+    @font-face { font-family:'Goudy Initialen'; src:url('FONT/GoudyInitialen.woff2') format('woff2'); font-display:block; }
+
+    *{ box-sizing:border-box; margin:0; padding:0; }
+    :root{ --ink:rgba(42,38,34,.88); --body:rgba(42,38,34,.72); --faint:rgba(42,38,34,.36); --head:#000;
+      --out:cubic-bezier(.23,1,.32,1); --move:cubic-bezier(.77,0,.175,1); --pad:clamp(20px,3.333vw,48px); }
+    html.rd-dark{ --ink:rgba(255,255,255,.88); --body:rgba(255,255,255,.7); --faint:rgba(255,255,255,.38); --head:#fff; }
+    html, body{ background:#fff; overflow-x:clip; transition:background-color .26s var(--out); }
+    html.rd-dark, html.rd-dark body{ background:#0e0e0e; }
+    body{ font:400 16px/1.4 'Geist RF','Geist',-apple-system,BlinkMacSystemFont,sans-serif; letter-spacing:.02em; color:var(--ink); -webkit-font-smoothing:antialiased; }
+    a{ color:inherit; text-decoration:none; }
+    button{ appearance:none; border:0; background:none; font:inherit; letter-spacing:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    button:active{ scale:.98; }
+
+    /* three columns: sidebar space, the text, reading settings */
+    .page{ display:grid; grid-template-columns:minmax(208px,1fr) minmax(0,560px) minmax(208px,1fr); column-gap:48px; align-items:start; padding:120px var(--pad) 0; }
+    .head{ grid-column:2; grid-row:1; margin-bottom:48px; }
+    .date{ display:block; font-size:15px; color:var(--faint); }
+    h1{ margin-top:10px; font-size:20px; font-weight:500; line-height:1.3; letter-spacing:-.005em; color:var(--head); }
+    .mback{ display:none; }
+    .dek{ margin-top:16px; font-size:15px; line-height:1.4; color:var(--faint); }
+    h1 + .dek{ margin-top:4px; }
+    .txt{ grid-column:2; grid-row:2; min-width:0; }
+
+    /* sidebar, same as the case studies */
+    .side{ position:fixed; z-index:20; top:120px; left:var(--pad); width:204px; }
+    .side a{ display:block; color:var(--faint); transition:color .2s var(--out); }
+    .side a:hover, .side a.is-on{ color:var(--ink); }
+    .side .back{ display:inline-flex; align-items:center; gap:8px; }
+    .side .back svg{ display:block; }
+    .side ol{ list-style:none; margin:40px 0 0; padding:0 0 0 22px; position:relative; }
+    .side li + li{ margin-top:8px; }
+    .side .ind{ position:absolute; left:10px; top:0; width:2px; height:14px; border-radius:1px; background:var(--ink); opacity:0; transition:transform .45s cubic-bezier(.22,1,.36,1), height .45s cubic-bezier(.22,1,.36,1), opacity .2s; }
+
+
+    /* the text */
+    .prose{ --fs:16px; --lh:1.7; font-size:var(--fs); line-height:var(--lh); color:var(--body);
+      --lhp:calc(var(--fs) * var(--lh)); --dh:calc(2 * var(--lhp) + .685 * var(--fs)); }
+    html[data-f=sans][data-s=S] .prose{ --fs:15px; --lh:1.7; }
+    html[data-f=sans][data-s=L] .prose{ --fs:18px; --lh:1.65; }
+    html[data-f=serif] .prose{ --fs:20px; --lh:1.45; font-family:'IM Fell DW Pica',Georgia,serif; letter-spacing:0; font-kerning:normal; text-align:justify; hyphens:auto; -webkit-hyphens:auto; }
+    html[data-f=serif][data-s=S] .prose{ --fs:18px; }
+    html[data-f=serif][data-s=L] .prose{ --fs:23px; --lh:1.42; }
+    html[data-f=mono] .prose{ --fs:14px; --lh:1.75; font-family:'Geist Mono RF',ui-monospace,monospace; letter-spacing:0; }
+    html[data-f=mono][data-s=S] .prose{ --fs:13px; }
+    html[data-f=mono][data-s=L] .prose{ --fs:16px; --lh:1.7; }
+    .prose p + p{ margin-top:var(--lhp); }
+    .prose h3{ font:500 max(20px, var(--fs))/1.3 'Geist RF','Geist',-apple-system,sans-serif; letter-spacing:-.005em; color:var(--head); margin:calc(var(--lhp) * 4.5) 0 16px; }
+    .prose p.outro{ margin-top:calc(var(--lhp) * 4.5); }
+    html[data-f=serif] .prose .sc{ font-family:'IM Fell DW Pica SC',serif; letter-spacing:.03em; }
+    .drop{ display:none; float:left; width:var(--dh); height:var(--dh); font-family:'Goudy Initialen',serif; font-size:calc(var(--dh) * 1.25); line-height:var(--dh); letter-spacing:0;
+      margin:calc((var(--lhp) - 1.25 * var(--fs)) / 2 + .227 * var(--fs)) calc(var(--fs) * .4) 0 0; color:var(--head); }
+    html[data-f=serif] .drop{ display:block; }
+    html[data-f=serif] .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+    /* dark: nav and footer */
+    html.rd-dark .bw-nav{ background:rgba(40,40,40,.55)!important; }
+    html.rd-dark .bw-nav a{ color:rgba(255,255,255,.4)!important; } html.rd-dark .bw-nav a.is-on{ color:#000!important; }
+    html.rd-dark .bw-footer .f-pill{ background:#181818!important; color:rgba(255,255,255,.88)!important; }
+    html.rd-dark .bw-footer .f-mail .m{ color:rgba(255,255,255,.4)!important; }
+
+    .page > *, .side{ animation:in .26s var(--out) both; }
+    @keyframes in{ from{ opacity:0; transform:translateY(6px); } }
+
+    @media (max-width:900px){
+      .page{ grid-template-columns:minmax(0,1fr); padding-top:88px; }
+      .side{ display:none; }
+      .head, .txt{ grid-column:1; }
+      .head{ margin-bottom:24px; }
+      .mback{ display:inline-flex; align-items:center; gap:8px; color:var(--faint); margin-bottom:40px; }
+      .mback svg{ display:block; }
+      .txt{ grid-row:2; }
+    }
+    @media (max-width:640px){
+      .page{ padding-top:48px; }
+      .mback{ display:none; }
+    .dek{ margin-top:16px; font-size:15px; line-height:1.4; color:var(--faint); }
+    h1 + .dek{ margin-top:4px; }
+    }
+    /* the ticket at the top: wider than the text, centred on it, clear of the sidebar */
+    .hero{ grid-column:2; grid-row:1; justify-self:center; width:min(880px, calc(100vw - 2 * var(--pad) - 2 * 256px)); aspect-ratio:3 / 2; margin-bottom:56px; border-radius:6px; overflow:hidden; background:#F8F8F8; }
+    .hero iframe{ display:block; width:100%; height:100%; border:0; }
+    .page > .head{ grid-row:2; } .page > .txt{ grid-row:3; }
+    @media (max-width:900px){ .hero{ grid-column:1; width:100%; aspect-ratio:4 / 3; margin-bottom:32px; } .page > .head{ grid-row:2; } .page > .txt{ grid-row:3; } }
+  </style>
+  <script src="bw-nav.js" data-mobile-only data-case data-back="writings.html" defer blocking="render"></script>
+</head>
+<body>
+  <nav class="side" aria-label="Sections">
+    <a class="back" href="writings.html"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M12 7H2.5M6.5 2.5 2 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</a>
+    <ol><span class="ind" aria-hidden="true"></span>
+      <li><a href="#top">Intro</a></li>
+    </ol>
+  </nav>
+
+  <main class="page" id="top">
+    <div class="hero"><iframe src="polar-ticket.html" title="A gold Polar Express ticket you can turn over and punch" loading="lazy" allow="autoplay"></iframe></div>
+    <header class="head">
+      <a class="mback" href="writings.html"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M12 7H2.5M6.5 2.5 2 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</a>
+      <span class="date">December 2026</span>
+      <h1>The Polar Express</h1>
+      <p class="dek">Placeholder: one line about what this piece is about.</p>
+    </header>
+
+    <article class="txt">
+      <div class="prose">
+        <p>Placeholder: the article starts here.</p>
+      </div>
+    </article>
+  </main>
+
+  <footer id="bw-footer"></footer>
+
+  <script>
+  (function () {
+
+    // sidebar: the bar follows the section you're reading
+    var links = [].slice.call(document.querySelectorAll('.side ol a')), ind = document.querySelector('.side .ind');
+    var targets = links.map(function (a, i) { return i ? document.getElementById(a.hash.slice(1)) : null; });
+    links.forEach(function (a, i) { a.addEventListener('click', function (e) { e.preventDefault(); scrollTo({ top: i ? Math.max(0, targets[i].getBoundingClientRect().top + scrollY - 120) : 0, behavior: 'smooth' }); }); });
+    function mark() {
+      var mid = innerHeight * .35, on = 0;
+      targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top < mid) on = i; });
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) on = links.length - 1;
+      links.forEach(function (a, i) { a.classList.toggle('is-on', i === on); });
+      var a = links[on], lh = a.offsetHeight; ind.style.height = Math.max(14, lh - 6) + 'px'; ind.style.transform = 'translateY(' + (a.parentElement.offsetTop + 3) + 'px)'; ind.style.opacity = 1;
+    }
+    addEventListener('scroll', function () { requestAnimationFrame(mark); }, { passive: true });
+    addEventListener('resize', mark);
+    mark();
+    if (document.fonts) document.fonts.ready.then(mark);
+  })();
+  </script>
+  <script src="bw-footer.js" defer></script>
+</body>
+</html>

@@ -15,7 +15,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const PAGES = {
   index: 'index.html', about: 'about.html', playground: 'playground.html', writings: 'writings.html',
   'writing-tcs': 'writing-tcs.html', 'writing-hurricane': 'writing-hurricane.html',
-  'writing-design-twitter': 'writing-design-twitter.html',
+  'writing-design-twitter': 'writing-design-twitter.html', 'writing-polar-express': 'writing-polar-express.html',
   refinery: 'refinery.html', mec: 'mec.html', veritas: 'veritas.html', tcs: 'tcs.html', yeezy: 'yeezy.html', maestro: 'maestro.html',
   foodstash: 'foodstash.html', devices: 'devices.html',
 };

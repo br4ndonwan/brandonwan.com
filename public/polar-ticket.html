@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Polar Express ticket</title>
+<style>
+  @font-face { font-family:'Geist'; src:url('/FONT/Geist-Regular.woff2') format('woff2'); font-weight:400; font-display:swap; }
+  @font-face { font-family:'Geist'; src:url('/FONT/Geist-Medium.woff2') format('woff2'); font-weight:500; font-display:swap; }
+  :root { --bg:#F8F8F8; --ink:rgba(42,38,34,.88); --faint:rgba(42,38,34,.4); --out:cubic-bezier(.23,1,.32,1); }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family:'Geist', system-ui, sans-serif; letter-spacing:.02em; -webkit-font-smoothing:antialiased; overflow:hidden; }
+  .ticket-figure { position:relative; margin:0; height:100%; }
+  .stage { position:absolute; inset:0; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
+  .stage canvas { display:block; width:100%; height:100%; outline:none; }
+  .stage.grab canvas { cursor:default; }
+  .stage.hot canvas { cursor:pointer; }
+  .stage.dragging canvas { cursor:grabbing; }
+  .loading { position:absolute; inset:0; display:grid; place-items:center; color:var(--faint); font-size:14px; transition:opacity .5s ease; pointer-events:none; }
+  /* controls: one frosted pill like the site's filters, a white tile follows the pointer */
+  .controls { position:absolute; left:0; right:0; bottom:20px; display:flex; flex-direction:column; align-items:center; gap:10px; pointer-events:none; }
+  .hint { color:var(--faint); font-size:13px; text-align:center; padding:0 16px; }
+  .hint b { font-weight:400; color:var(--ink); }
+  .buttons { pointer-events:auto; display:flex; padding:5px; border-radius:10px; background:rgba(229,229,229,.5); -webkit-backdrop-filter:blur(50px); backdrop-filter:blur(50px); }
+  .btn { appearance:none; border:0; background:none; font:400 14px/1 'Geist', system-ui, sans-serif; letter-spacing:.02em; height:38px; padding:0 16px; border-radius:10px; color:rgba(0,0,0,.4); cursor:pointer; white-space:nowrap;
+    transition:color .15s cubic-bezier(.4,0,.2,1), background-color .2s var(--out); -webkit-tap-highlight-color:transparent; }
+  .btn:hover:not(:disabled) { color:#000; background:rgba(255,255,255,.7); }
+  .btn:active:not(:disabled) { scale:.98; }
+  .btn:disabled { cursor:default; }
+  .btn:focus-visible { outline:2px solid rgba(0,0,0,.35); outline-offset:1px; }
+  .btn.btn-primary { background:#fff; color:#000; }
+  .btn.btn-primary:hover:not(:disabled) { background:#fff; }
+  .btn[aria-pressed="false"] { color:rgba(0,0,0,.25); }
+  @media (max-width:520px) { .hint { display:none; } .btn { padding:0 11px; font-size:13px; } .controls { bottom:14px; } }
+</style>
+</head>
+<body>
+<figure class="ticket-figure">
+  <div class="stage grab" id="stage">
+    <div class="loading" id="loading">Printing your ticket…</div>
+  </div>
+  <div class="controls">
+    <div class="hint"><b>Tap</b> to punch · <b>Drag</b> to turn it over</div>
+    <div class="buttons">
+      <button class="btn btn-primary" id="believeBtn">Believe</button>
+      <button class="btn" id="flipBtn">Flip</button>
+      <button class="btn" id="soundBtn" aria-pressed="true">Sound on</button>
+      <button class="btn" id="resetBtn">New ticket</button>
+    </div>
+  </div>
+</figure>
+
+<script type="importmap">
+{ "imports": { "three": "/lib/three-0.170.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+/* ---------------------------------------------------------------
+   Config — swap in your own artwork for either face if you like.
+   Use images at 2048×768 (same proportions as the ticket).
+---------------------------------------------------------------- */
+const CONFIG = {
+  frontImage: 'POLAR/front.png',
+  backImage:  'POLAR/back.png',
+  crop: [5, 10, 791, 298],   // where the ticket sits inside the source images (x, y, w, h)
+  serial: '001224',
+};
+
+const stage = document.getElementById('stage');
+const W = 2048, H = 768;              // texture resolution
+const TW = 4, TH = TW * H / W;        // ticket size in world units (4 × 1.5)
+const PX = W / TW;                    // texture px per world unit
+const HOLE_R = 30;                    // punch radius in texture px
+const THICK = 0.012;
+
+/* ---------- ticket outline (shared by the 2D canvases and the 3D edge) ---------- */
+// r = corner radius, n = notch radius, off = how far the notch's centre sits outside the edge (all in texture px)
+const SHAPE = CONFIG.frontImage ? { r: 4, n: 118, off: 13 } : { r: 30, n: 64, off: 0 };
+function outlinePts() {
+  const { r, n, off } = SHAPE, p = [];
+  const a0 = Math.acos(Math.min(1, off / n));
+  const q = (x0,y0,cx,cy,x1,y1) => { for (let i=1;i<=8;i++){ const t=i/8,a=(1-t)*(1-t),b=2*(1-t)*t,c=t*t; p.push([a*x0+b*cx+c*x1, a*y0+b*cy+c*y1]); } };
+  const arc = (cx,cy,a0,a1) => { for (let i=0;i<=28;i++){ const a=a0+(a1-a0)*i/28; p.push([cx+Math.cos(a)*n, cy+Math.sin(a)*n]); } };
+  const line = (x0,y0,x1,y1,steps) => { for (let i=1;i<=steps;i++){ const t=i/steps; p.push([x0+(x1-x0)*t, y0+(y1-y0)*t]); } };
+  p.push([r,0]); line(r,0,W-r,0,64);
+  q(W-r,0,W,0,W,r);
+  arc(W+off,H/2,a0-Math.PI,-Math.PI-a0);
+  p.push([W,H-r]);
+  q(W,H-r,W,H,W-r,H);
+  line(W-r,H,r,H,64);
+  q(r,H,0,H,0,H-r);
+  arc(-off,H/2,a0,-a0);
+  p.push([0,r]);
+  q(0,r,0,0,r,0); p.pop();
+  return p;
+}
+const OUTLINE = outlinePts();
+function tracePath(ctx) { ctx.beginPath(); OUTLINE.forEach(([x,y],i)=> i?ctx.lineTo(x,y):ctx.moveTo(x,y)); ctx.closePath(); }
+
+/* ---------- canvases ---------- */
+const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+const cv = {
+  frontColor: mk(), backColor: mk(),
+  frontInk: mk(),   backInk: mk(),
+  frontOrm: mk(),   backOrm: mk(),
+  frontBump: mk(),  backBump: mk(),
+  alpha: mk(),
+};
+
+/* ---------- drawing the faces (original design) ---------- */
+function engrave(ctx, C, text, font, x, y, opts = {}) {
+  ctx.font = font; ctx.textAlign = opts.align || 'center'; ctx.textBaseline = 'alphabetic';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = (opts.ls || 0) + 'px';
+  if (C) {
+    ctx.fillStyle = 'rgba(255,244,205,0.55)'; ctx.fillText(text, x, y + 3);
+    ctx.fillStyle = opts.ink || 'rgba(56,32,6,0.9)'; ctx.fillText(text, x, y);
+  } else { ctx.fillStyle = '#fff'; ctx.fillText(text, x, y); }
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+}
+function strokeInk(ctx, C, lw, a = 0.85) { ctx.lineWidth = lw; ctx.strokeStyle = C ? `rgba(56,32,6,${a})` : '#fff'; }
+
+function snowflake(ctx, C, cx, cy, R, lw) {
+  ctx.save(); ctx.translate(cx, cy); strokeInk(ctx, C, lw); ctx.lineCap = 'round';
+  for (let i = 0; i < 6; i++) {
+    ctx.rotate(Math.PI / 3);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -R); ctx.stroke();
+    for (const f of [0.45, 0.72]) {
+      const s = R * (1 - f) * 0.55;
+      ctx.beginPath(); ctx.moveTo(0, -R * f); ctx.lineTo(-s, -R * f - s); ctx.moveTo(0, -R * f); ctx.lineTo(s, -R * f - s); ctx.stroke();
+    }
+  }
+  ctx.beginPath(); ctx.arc(0, 0, R * 0.12, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+}
+
+function drawFace(ctx, side, mode) {
+  const C = mode === 'color';
+  ctx.save();
+  ctx.clearRect(0, 0, W, H);
+  tracePath(ctx); ctx.clip();
+
+  // base foil
+  if (C) {
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#c99a45'); g.addColorStop(.35, '#e6c374'); g.addColorStop(.6, '#d9b15c'); g.addColorStop(1, '#c4933f');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const v = ctx.createRadialGradient(W/2, H/2, H*0.4, W/2, H/2, W*0.62);
+    v.addColorStop(0, 'rgba(70,40,5,0)'); v.addColorStop(1, 'rgba(70,40,5,0.28)');
+    ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  } else { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); }
+
+  // guilloche (fine security-print lines)
+  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = C ? 'rgba(80,46,6,0.09)' : 'rgba(255,255,255,0.10)';
+  for (let i = 0; i < 34; i++) {
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 8) {
+      const y = H/2 + Math.sin(x*0.0062 + i*0.19) * H*0.34 * Math.cos(x*0.0019 + i*0.07);
+      x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  // frames
+  strokeInk(ctx, C, 6); ctx.strokeRect(58, 58, W-116, H-116);
+  strokeInk(ctx, C, 2, .7); ctx.strokeRect(78, 78, W-156, H-156);
+  // corner ornaments
+  for (const [cx, cy, sx, sy] of [[78,78,1,1],[W-78,78,-1,1],[78,H-78,1,-1],[W-78,H-78,-1,-1]]) {
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(sx, sy); strokeInk(ctx, C, 2.5, .8);
+    ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI/2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI/2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(20, 20); ctx.lineTo(28, 12); ctx.lineTo(36, 20); ctx.lineTo(28, 28); ctx.closePath();
+    C ? (ctx.fillStyle = 'rgba(56,32,6,.8)') : (ctx.fillStyle = '#fff'); ctx.fill();
+    ctx.restore();
+  }
+
+  if (side === 'front') {
+    engrave(ctx, C, 'All Aboard', '400 150px "Pinyon Script"', W/2, 250);
+    strokeInk(ctx, C, 2.5, .75);
+    ctx.beginPath(); ctx.moveTo(250, 205); ctx.lineTo(W/2 - 330, 205); ctx.moveTo(W/2 + 330, 205); ctx.lineTo(W - 250, 205); ctx.stroke();
+    for (const x of [250, W - 250]) { ctx.beginPath(); ctx.arc(x, 205, 6, 0, Math.PI*2); C ? (ctx.fillStyle='rgba(56,32,6,.8)') : (ctx.fillStyle='#fff'); ctx.fill(); }
+
+    engrave(ctx, C, 'ADMIT ONE', '700 212px Cinzel', W/2, 478, { ls: 22 });
+    engrave(ctx, C, 'NIGHT TRAIN  ·  DECEMBER 24  ·  ONE PASSENGER', '600 40px Cinzel', W/2, 566, { ls: 8 });
+    snowflake(ctx, C, W/2, 640, 34, 3);
+
+    // left box
+    strokeInk(ctx, C, 3, .8); roundRect(ctx, 150, 604, 320, 74, 37); ctx.stroke();
+    engrave(ctx, C, 'CAR 04 · SEAT 12', '600 30px Cinzel', 310, 652, { ls: 3 });
+    // serial box
+    strokeInk(ctx, C, 3, .8); roundRect(ctx, W-470, 604, 320, 74, 37); ctx.stroke();
+    engrave(ctx, C, 'Nº ' + CONFIG.serial, '600 34px Cinzel', W-310, 653, { ls: 5 });
+  } else {
+    engrave(ctx, C, "CONDUCTOR'S RECORD", '600 50px Cinzel', W/2, 178, { ls: 16 });
+    // medallion
+    const mx = 450, my = 418;
+    strokeInk(ctx, C, 4, .85); ctx.beginPath(); ctx.arc(mx, my, 170, 0, Math.PI*2); ctx.stroke();
+    strokeInk(ctx, C, 2, .7); ctx.beginPath(); ctx.arc(mx, my, 150, 0, Math.PI*2); ctx.stroke();
+    strokeInk(ctx, C, 1.6, .55);
+    for (let i = 0; i < 72; i++) { const a = i/72*Math.PI*2; ctx.beginPath(); ctx.moveTo(mx+Math.cos(a)*150, my+Math.sin(a)*150); ctx.lineTo(mx+Math.cos(a)*(i%2?138:128), my+Math.sin(a)*(i%2?138:128)); ctx.stroke(); }
+    snowflake(ctx, C, mx, my, 108, 4);
+    engrave(ctx, C, 'Nº ' + CONFIG.serial, '600 32px Cinzel', mx, 650, { ls: 5 });
+
+    engrave(ctx, C, 'Good for one passage, there & home again', '400 74px "Pinyon Script"', 1260, 322);
+    engrave(ctx, C, 'NOT TRANSFERABLE  ·  KEEP THIS TICKET ON YOUR PERSON', '600 30px Cinzel', 1260, 392, { ls: 4 });
+    engrave(ctx, C, 'PRESENT TO THE CONDUCTOR WHEN ASKED', '600 30px Cinzel', 1260, 436, { ls: 4 });
+
+    // punch boxes
+    ctx.save(); ctx.setLineDash([8, 9]); strokeInk(ctx, C, 3, .75);
+    for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(860 + i*200, 560, 46, 0, Math.PI*2); ctx.stroke(); }
+    ctx.restore();
+    engrave(ctx, C, 'PUNCHED BY CONDUCTOR', '600 26px Cinzel', 1260, 660, { ls: 8 });
+  }
+  ctx.restore();
+}
+function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+
+function addGrain(canvas, amt) {
+  const ctx = canvas.getContext('2d', { willReadFrequently: true }); const img = ctx.getImageData(0, 0, W, H); const d = img.data;
+  for (let i = 0; i < d.length; i += 4) { if (!d[i+3]) continue; const n = (Math.random() - .5) * amt; d[i]+=n; d[i+1]+=n; d[i+2]+=n; }
+  ctx.putImageData(img, 0, 0);
+}
+
+// roughness (G) + metalness (B) from the ink mask, with a fine horizontal "brushed foil" grain
+function buildOrm(inkCanvas, ormCanvas) {
+  const src = inkCanvas.getContext('2d').getImageData(0, 0, W, H).data;
+  const ctx = ormCanvas.getContext('2d'); const out = ctx.createImageData(W, H); const d = out.data;
+  const row = new Float32Array(H); for (let y = 0; y < H; y++) row[y] = Math.random();
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y*W + x) * 4; const ink = src[i] / 255;
+    const rough = 0.2 + row[y]*0.07 + Math.random()*0.03 + ink*0.42;
+    const metal = 1 - ink*0.5;
+    d[i] = 255; d[i+1] = Math.min(255, rough*255); d[i+2] = metal*255; d[i+3] = 255;
+  }
+  ctx.putImageData(out, 0, 0);
+}
+function buildBump(inkCanvas, bumpCanvas) {
+  const ctx = bumpCanvas.getContext('2d'); ctx.fillStyle = '#000'; ctx.fillRect(0,0,W,H);
+  ctx.filter = 'blur(1.6px)'; ctx.drawImage(inkCanvas, 0, 0); ctx.filter = 'none';
+}
+function drawAlpha() {
+  const ctx = cv.alpha.getContext('2d'); ctx.fillStyle = '#000'; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = '#fff'; tracePath(ctx); ctx.fill();
+}
+// dark printed areas -> "ink" mask (matte, slightly raised); bright gold -> polished foil
+function inkFromColor(colorCanvas, inkCanvas) {
+  const src = colorCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+  const ctx = inkCanvas.getContext('2d'); const out = ctx.createImageData(W, H), d = out.data;
+  for (let i = 0; i < src.length; i += 4) {
+    const lum = 0.299*src[i] + 0.587*src[i+1] + 0.114*src[i+2];
+    const v = src[i+3] < 128 ? 0 : Math.max(0, Math.min(1, (150 - lum) / 100)) * 255;
+    d[i] = d[i+1] = d[i+2] = v; d[i+3] = 255;
+  }
+  ctx.putImageData(out, 0, 0);
+}
+async function loadImg(src) { return new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+
+async function paintAll() {
+  for (const side of ['front', 'back']) {
+    const color = cv[side + 'Color'], ink = cv[side + 'Ink'];
+    drawFace(ink.getContext('2d'), side, 'ink');
+    const custom = side === 'front' ? CONFIG.frontImage : CONFIG.backImage;
+    if (custom) {
+      try {
+        const img = await loadImg(custom); const c = color.getContext('2d', { willReadFrequently: true });
+        c.clearRect(0, 0, W, H); c.save(); tracePath(c); c.clip();
+        c.imageSmoothingQuality = 'high';
+        const [sx, sy, sw, sh] = CONFIG.crop || [0, 0, img.width, img.height];
+        c.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+        tracePath(c); c.lineWidth = 16; c.strokeStyle = '#4b2d14'; c.stroke();   // printed brown edge; hides any white from the source
+        c.restore();
+        inkFromColor(color, ink);   // printed dark lines become the engraving
+      } catch { drawFace(color.getContext('2d'), side, 'color'); }
+    } else drawFace(color.getContext('2d'), side, 'color');
+    addGrain(color, 10);
+    buildOrm(ink, cv[side + 'Orm']);
+    buildBump(ink, cv[side + 'Bump']);
+  }
+  drawAlpha();
+}
+
+/* ---------- three.js setup ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+
+// A little photo studio for the foil to reflect: softboxes and strip lights.
+// The shine you see is these lights reflecting — so it moves physically with the ticket.
+function buildEnvironment() {
+  const s = new THREE.Scene(); s.background = new THREE.Color(0x15100b);
+  const panel = (w, h, hex, k, pos) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(k), side: THREE.DoubleSide }));
+    m.position.set(...pos); m.lookAt(0, 0, 0); s.add(m);
+  };
+  panel(7, 1.6, 0xfff4e2, 7, [0, 6, 2.5]);      // overhead softbox
+  panel(0.7, 7, 0xffe0b0, 9, [-5.5, 0.5, 3]);   // left strip
+  panel(0.45, 6, 0xffffff, 10, [5.5, 0, 2]);    // right strip (crisp glint)
+  panel(1.2, 2.4, 0xfff0d8, 5, [1.6, 1.2, 7]);  // key light behind the viewer, off-axis
+  panel(14, 7, 0xffe6c4, 0.9, [0, 0, 9]);        // big soft fill behind the viewer so it never goes flat-black
+  panel(9, 1.2, 0xc98a3a, 1.6, [0, -5, 3]);     // warm bounce from below
+  panel(3, 3, 0x2a3550, 1.2, [-2, 2, -6]);      // cool fill from behind
+  const pm = new THREE.PMREMGenerator(renderer);
+  const tex = pm.fromScene(s, 0.035).texture; pm.dispose(); return tex;
+}
+scene.environment = buildEnvironment();
+
+const ticket = new THREE.Group(); scene.add(ticket);
+let front, back, edge, texes = {}, ready = false;
+
+function makeBendable(geo) { geo.userData.base = geo.attributes.position.array.slice(); return geo; }
+// The card bends in a few natural ways. Each is a springy "mode", so it wobbles and settles like real card stock:
+// bow = cupping, s = the ends trailing behind a turn, tw = twist, plus a ripple that travels across it while it falls.
+const flex = { bow: { p: .035, v: 0, t: .035 }, s: { p: 0, v: 0, t: 0 }, tw: { p: 0, v: 0, t: 0 }, rip: 0, ph: 0 };
+const FLEX_K = 70, FLEX_D = 3.6;
+function flexAt(x, y) {
+  const u = x / (TW/2), w = y / (TH/2);
+  return flex.bow.p * (1 - u*u) + flex.s.p * u*u*u + flex.tw.p * u * w + flex.rip * Math.sin(u * 4.7 - flex.ph) * u * u;
+}
+let lastFlex = '';
+function applyFlex() {
+  const key = [flex.bow.p, flex.s.p, flex.tw.p, flex.rip, flex.ph].map(v => Math.round(v * 2500)).join();
+  if (key === lastFlex) return; lastFlex = key;
+  for (const m of [front, back, edge]) {
+    const g = m.geometry, base = g.userData.base, p = g.attributes.position.array;
+    for (let i = 0; i < p.length; i += 3) p[i+2] = base[i+2] + flexAt(base[i], base[i+1]);
+    g.attributes.position.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere();
+  }
+}
+
+function canvasTex(c, srgb) { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; }
+
+function buildTicket() {
+  texes.alphaF = canvasTex(cv.alpha);
+  texes.alphaB = texes.alphaF.clone(); texes.alphaB.repeat.set(-1, 1); texes.alphaB.offset.set(1, 0);
+  const mat = side => new THREE.MeshPhysicalMaterial({
+    map: (texes[side+'C'] = canvasTex(cv[side+'Color'], true)),
+    roughnessMap: (texes[side+'O'] = canvasTex(cv[side+'Orm'])), metalnessMap: texes[side+'O'],
+    roughness: 1, metalness: 1,
+    bumpMap: canvasTex(cv[side+'Bump']), bumpScale: CONFIG.frontImage ? 1.4 : 2.2,
+    alphaMap: side === 'front' ? texes.alphaF : texes.alphaB, alphaTest: 0.5,
+    clearcoat: 0.35, clearcoatRoughness: 0.14, envMapIntensity: 1.15,
+  });
+
+  const fg = new THREE.PlaneGeometry(TW, TH, 64, 12); fg.translate(0, 0, THICK/2 + 0.0003);
+  const bg = new THREE.PlaneGeometry(TW, TH, 64, 12); bg.rotateY(Math.PI); bg.translate(0, 0, -THICK/2 - 0.0003);
+  front = new THREE.Mesh(makeBendable(fg), mat('front'));
+  back  = new THREE.Mesh(makeBendable(bg), mat('back'));
+
+  const shape = new THREE.Shape(OUTLINE.map(([x, y]) => new THREE.Vector2(x / PX - TW/2, TH/2 - y / PX)));
+  const eg = new THREE.ExtrudeGeometry(shape, { depth: THICK, bevelEnabled: false, curveSegments: 1 });
+  eg.translate(0, 0, -THICK/2);
+  edge = new THREE.Mesh(makeBendable(eg), [
+    new THREE.MeshBasicMaterial({ visible: false }),
+    new THREE.MeshStandardMaterial({ color: 0xcdb487, roughness: 0.75, metalness: 0.1 }),
+  ]);
+  ticket.add(front, back, edge);
+  ticket.rotation.order = 'XYZ';
+}
+
+// soft contact shadow
+const shadowTex = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d');
+  const g = x.createRadialGradient(128, 32, 0, 128, 32, 128); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.setTransform(1, 0, 0, .25, 0, 24); x.fillStyle = g; x.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
+const shadow = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.3), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
+shadow.rotation.x = -Math.PI/2; shadow.position.y = -1.35; scene.add(shadow);
+shadow.visible = false; // no drop shadow on the light page
+
+/* ---------- sizing ---------- */
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  // the ticket takes about 60% of the width (like the Figma frame), and never more than half the height
+  const tn = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+  const fit = Math.max(TW / 0.6 / camera.aspect / tn, (TW * 0.375) / 0.46 / tn);
+  camera.position.set(0, 0.15, Math.max(6.1, fit)); camera.lookAt(0, -0.05, 0);
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage); resize();
+
+/* ---------- sound ---------- */
+let audio = null, soundOn = true;
+function ac() { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); return audio; }
+function noiseBurst(t, dur, freq, gain, q = 1.2) {
+  const a = ac(), len = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random()*2 - 1) * (1 - i/len) ** 3;
+  const src = a.createBufferSource(); src.buffer = buf;
+  const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+  const g = a.createGain(); g.gain.value = gain; src.connect(f).connect(g).connect(a.destination); src.start(t);
+}
+function thump(t, f0, f1, gain, dur) {
+  const a = ac(), o = a.createOscillator(), g = a.createGain();
+  o.type = 'triangle'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * .8);
+  g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02);
+}
+// light = the quick conductor's-punch ticks used while spelling a word
+function punchSound(light = false) {
+  if (!soundOn) return;
+  const t = ac().currentTime, j = 0.9 + Math.random() * 0.2;
+  if (light) {
+    noiseBurst(t, .022, 3600 * j, .55);
+    noiseBurst(t + .03, .014, 6000 * j, .22);
+    thump(t, 230 * j, 80, .22, .05);
+  } else {
+    noiseBurst(t, .035, 3200, .9);      // die cuts through
+    noiseBurst(t + .055, .025, 5200, .45);  // spring release
+    thump(t, 190, 55, .35, .09);
+  }
+}
+// a small sleigh-bell flourish when the word is finished
+function chime() {
+  if (!soundOn) return;
+  const a = ac(), t = a.currentTime;
+  [[1568, 0], [2093, .09], [2637, .18], [3136, .3]].forEach(([f, dt]) => {
+    for (const [mult, amp] of [[1, .16], [2.76, .05], [5.4, .025]]) {
+      const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f * mult;
+      g.gain.setValueAtTime(0, t + dt); g.gain.linearRampToValueAtTime(amp, t + dt + .005); g.gain.exponentialRampToValueAtTime(.0008, t + dt + 1.4);
+      o.connect(g).connect(a.destination); o.start(t + dt); o.stop(t + dt + 1.5);
+    }
+  });
+  for (let i = 0; i < 7; i++) noiseBurst(t + .04 + i * .055 + Math.random() * .02, .03, 7000 + Math.random() * 2500, .12, 3);
+}
+
+/* ---------- punching ---------- */
+const chads = [];
+const chadMat = new THREE.MeshPhysicalMaterial({ color: 0xe2bb63, metalness: 1, roughness: .28, clearcoat: .3, side: THREE.DoubleSide, transparent: true });
+const chadGeos = {};
+const chadGeo = r => chadGeos[r] || (chadGeos[r] = new THREE.CircleGeometry(r / PX, 20));
+
+// cut a hole at front-texture position (fx, y), radius r px
+function cut(fx, y, r) {
+  const bx = W - fx;
+  const a = cv.alpha.getContext('2d'); a.fillStyle = '#000'; a.beginPath(); a.arc(fx, y, r, 0, Math.PI*2); a.fill();
+  for (const [c, x] of [[cv.frontColor, fx], [cv.backColor, bx]]) {   // slightly crushed rim around the cut
+    const ctx = c.getContext('2d'); const g = ctx.createRadialGradient(x, y, r - 2, x, y, r + r * 0.3);
+    g.addColorStop(0, 'rgba(60,34,6,.75)'); g.addColorStop(1, 'rgba(60,34,6,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 1.3, 0, Math.PI*2); ctx.fill();
+  }
+  texes.alphaF.needsUpdate = texes.alphaB.needsUpdate = texes.frontC.needsUpdate = texes.backC.needsUpdate = true;
+}
+
+// physical response: the ticket gets shoved, a chad pops out the far side
+function punchFx(point, normal, r, strength, light) {
+  const p = point.clone().sub(ticket.position);
+  const F = normal.clone().multiplyScalar(-1);
+  const tq = new THREE.Vector3().crossVectors(p, F);
+  spring.x.v += tq.x * 2.4 * strength; spring.y.v += tq.y * 2.4 * strength;
+  press.v -= 2.2 * strength;
+  flex.bow.v -= 1.6 * strength; flex.tw.v += (Math.random() - .5) * 2 * strength; flex.s.v += p.x * 0.6 * strength;
+
+  const chad = new THREE.Mesh(chadGeo(r), chadMat.clone());
+  chad.position.copy(point).addScaledVector(F, 0.02);
+  chad.lookAt(chad.position.clone().add(normal));
+  chad.userData = { vel: F.clone().multiplyScalar(1.1 + Math.random() * .5).add(new THREE.Vector3((Math.random()-.5)*.8, .4 + Math.random() * .4, 0)), spin: new THREE.Vector3(Math.random()*12-6, Math.random()*12-6, Math.random()*8-4), age: 0 };
+  scene.add(chad); chads.push(chad);
+  punchSound(light);
+}
+
+function punch(hit) {
+  let u = hit.uv.x; const v = hit.uv.y;
+  if (hit.object === back) u = 1 - u;
+  cut(u * W, (1 - v) * H, HOLE_R);
+  const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+  punchFx(hit.point, n, HOLE_R, 1, false);
+}
+
+/* ---------- BELIEVE: punched letter by letter, like the conductor does ---------- */
+// Dot letters on a grid: x across, y down (0 = top, 6 = baseline). Dots listed in the order they're punched.
+const col = x => [0,1,2,3,4,5,6].map(y => [x, y]);
+const LETTERS = {
+  B: { w: 4.1, dots: [...col(0), [1,0],[2,0],[3,0],[3.9,0.8],[3.9,2.2],[3,3],[2,3],[1,3],[4.1,3.8],[4.1,5.2],[3.2,6],[2,6],[1,6]] },
+  E: { w: 4,   dots: [...col(0), [1,0],[2,0],[3,0],[4,0],[1,3],[2,3],[3,3],[1,6],[2,6],[3,6],[4,6]] },
+  L: { w: 4,   dots: [...col(0), [1,6],[2,6],[3,6],[4,6]] },
+  I: { w: 0,   dots: col(0) },
+  V: { w: 4,   dots: [0,1,2,3,4,5,6,7,8,9,10,11,12].map(i => i <= 6 ? [i/3, i] : [i/3, 12 - i]) },
+};
+const WORD = {
+  text: 'BELIEVE',
+  start: [0.16 * W, 0.735 * H],  // left end of the baseline, in front-texture px
+  angle: -10 * Math.PI / 180,     // rises to the right
+  unit: 40,                      // dot spacing in px
+  gap: 1.6,                      // space between letters, in dot units
+  r: 19,                         // hole radius
+  dotMs: 62, letterMs: 300,      // rhythm
+};
+function wordDots() {
+  const out = []; let x0 = 0; const { start, angle, unit } = WORD, c = Math.cos(angle), s = Math.sin(angle);
+  for (const ch of WORD.text) {
+    const L = LETTERS[ch], letter = [];
+    for (const [x, y] of L.dots) {
+      const lx = (x0 + x) * unit, ly = (y - 6) * unit;
+      letter.push([start[0] + lx * c - ly * s, start[1] + lx * s + ly * c]);
+    }
+    out.push(letter); x0 += L.w + WORD.gap;
+  }
+  return out;
+}
+let spelling = 0;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function spellBelieve() {
+  const token = ++spelling;
+  believeBtn.disabled = true; believeBtn.textContent = 'Punching…';
+  lastInteract = performance.now();
+  // make sure the front is facing us first
+  if (Math.cos(spring.y.t) < 0.5) { spring.y.t = Math.round(spring.y.t / (2*Math.PI)) * 2 * Math.PI; await sleep(850); }
+  hold = true;
+  for (const letter of wordDots()) {
+    for (const [fx, y] of letter) {
+      if (token !== spelling) return;
+      cut(fx, y, WORD.r);
+      ticket.updateMatrixWorld();
+      const lx = fx / PX - TW/2, ly = TH/2 - y / PX;
+      const local = new THREE.Vector3(lx, ly, THICK/2 + flexAt(lx, ly));
+      const point = ticket.localToWorld(local);
+      const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(ticket.getWorldQuaternion(new THREE.Quaternion()));
+      punchFx(point, normal, WORD.r, 0.22, true);
+      lastInteract = performance.now();
+      await sleep(WORD.dotMs + (Math.random() - .5) * 14);
+    }
+    await sleep(WORD.letterMs);
+  }
+  if (token !== spelling) return;
+  hold = false;
+  // the moment: it lifts and tips back to catch the light
+  await sleep(120);
+  chime();
+  spring.x.v -= 3.2; spring.y.v += 1.6; press.v += 3;
+  believeBtn.disabled = false; believeBtn.textContent = 'Believe';
+}
+
+/* ---------- interaction + springs ---------- */
+const spring = { x: { p: 0, v: 0, t: 0 }, y: { p: 0, v: 0, t: 0 }, z: { p: 0, v: 0, t: 0 } };
+const press = { p: 0, v: 0, t: 0 };
+const hover = { x: 0, y: 0, tx: 0, ty: 0, active: false };
+// position offset (springs home to 0) and a loose "sway" that swings like hanging paper
+const pos = { x: { p: 0, v: 0, t: 0 }, y: { p: 0, v: 0, t: 0 }, z: { p: 0, v: 0, t: 0 } };
+const sway = { x: { p: 0, v: 0, t: 0 }, z: { p: 0, v: 0, t: 0 } };
+let mode = 'float';            // float | held | falling | gone
+let held = null, fall = null;
+let drag = null, lastInteract = 0, hold = false;
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+const HOLD_MS = 230, LIFT = 0.7;
+
+function setRay(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+}
+function pick(e) {
+  setRay(e);
+  const hits = ray.intersectObjects([front, back], false);
+  // ignore hits that land inside an existing hole or outside the die-cut shape
+  const a = cv.alpha.getContext('2d');
+  for (const h of hits) {
+    let u = h.uv.x; if (h.object === back) u = 1 - u;
+    if (a.getImageData(u * W | 0, (1 - h.uv.y) * H | 0, 1, 1).data[0] > 127) return h;
+  }
+  return null;
+}
+// where the pointer meets the plane the held ticket floats on
+function pointerOnPlane(e, z) {
+  setRay(e);
+  const t = (z - ray.ray.origin.z) / ray.ray.direction.z;
+  return ray.ray.origin.clone().addScaledVector(ray.ray.direction, t);
+}
+
+function rustle(gain = .12) {
+  if (!soundOn) return;
+  const t = ac().currentTime;
+  noiseBurst(t, .14, 1500, gain, .5); noiseBurst(t + .05, .1, 3800, gain * .6, .7);
+}
+
+function pickUp(e, hit) {
+  if (spelling && hold) return;
+  mode = 'held'; fall = null;
+  const base = new THREE.Vector3(pos.x.p, pos.y.p, pos.z.p);
+  const plane = pointerOnPlane(e, LIFT);
+  held = { id: e.pointerId, offset: base.sub(plane).setZ(0), vel: new THREE.Vector3(), last: null };
+  if (drag) { drag.held = true; drag.moved = true; }
+  press.t = 0;
+  stage.classList.add('dragging');
+  try { el.setPointerCapture(e.pointerId); } catch {}
+  rustle();
+  lastInteract = performance.now();
+}
+// tuned by simulation so it flutters (rather than tumbling) and sinks at a lively pace
+const AIR = { g: 26, Kn: 7.7, Kt: 0.26, Ct: 1.32, Cr: 0.2, Km: 8.8, I: 0.9, Cw: 13.2, Cw2: 0.55, lean: 0.95 };
+function drop() {
+  if (mode !== 'held') return;
+  mode = 'falling';
+  const v = held.vel.clone().multiplyScalar(0.6); v.clampLength(0, 3.5);
+  const e = new THREE.Euler().setFromQuaternion(ticket.quaternion, 'ZXY');
+  let th = e.z; if (Math.abs(th) < 0.12) th = (Math.random() < .5 ? -1 : 1) * (0.2 + Math.random() * 0.25);
+  fall = {
+    x: ticket.position.x, y: ticket.position.y, z: ticket.position.z,
+    vx: v.x, vy: v.y, th, w: -v.x * 0.4, vn: 0, t: 0,
+    lean: -e.x, yaw: 0, seed: Math.random() * 6,
+    side: Math.round(spring.y.p / Math.PI) * Math.PI,
+    q0: ticket.quaternion.clone(),
+  };
+  held = null; stage.classList.remove('dragging');
+  rustle(.08);
+}
+function respawn() {
+  // drifts back in from above and settles
+  mode = 'float';
+  const side = Math.round(spring.y.t / (2*Math.PI)) * 2 * Math.PI;
+  pos.x.p = (Math.random() - .5) * 1.6; pos.y.p = 4.4; pos.z.p = 0; pos.x.v = pos.y.v = pos.z.v = 0;
+  spring.y.p = side + (Math.random() < .5 ? -1 : 1) * 0.9; spring.y.t = side; spring.y.v = 0;
+  spring.x.p = 0; spring.x.t = 0; spring.x.v = 0; spring.z.p = spring.z.v = 0;
+  sway.z.p = (Math.random() < .5 ? -1 : 1) * 0.45; sway.x.p = 0.35; sway.z.v = sway.x.v = 0;
+  flex.bow.p = -0.15; flex.s.p = (Math.random() - .5) * 0.4; flex.tw.p = (Math.random() - .5) * 0.3; flex.rip = 0;
+  lastInteract = performance.now();
+}
+
+const el = renderer.domElement;
+el.addEventListener('pointerdown', e => {
+  if (!ready || mode === 'gone') return;
+  const hit = pick(e);
+  if (mode === 'falling') { if (hit) { drag = { id: e.pointerId, moved: true, held: true }; pickUp(e, hit); } return; }  // catch it mid-air
+  drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, lx: e.clientX, lt: performance.now(), vx: 0, moved: false, ry0: spring.y.t, rx0: spring.x.t, hit, t0: performance.now(), held: false };
+  if (hit) {
+    press.t = -0.06;
+    const id = e.pointerId, ev = { pointerId: e.pointerId, clientX: e.clientX, clientY: e.clientY };
+    drag.timer = setTimeout(() => { if (drag && drag.id === id && !drag.moved) pickUp(drag.lastEv || ev, hit); }, HOLD_MS);
+  }
+  lastInteract = performance.now();
+});
+el.addEventListener('pointermove', e => {
+  const r = el.getBoundingClientRect();
+  hover.tx = ((e.clientX - r.left) / r.width) * 2 - 1; hover.ty = ((e.clientY - r.top) / r.height) * 2 - 1; hover.active = true;
+  lastInteract = performance.now();
+  if (mode === 'held' && held && held.id === e.pointerId) { held.target = pointerOnPlane(e, LIFT).add(held.offset); return; }
+  if (!drag || drag.id !== e.pointerId) { if (ready && mode !== 'gone') stage.classList.toggle('hot', !!pick(e)); return; }
+  drag.lastEv = { pointerId: e.pointerId, clientX: e.clientX, clientY: e.clientY };
+  const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+  if (!drag.moved && Math.hypot(dx, dy) > 7) {
+    if (e.pointerType !== 'mouse' && Math.abs(dy) > Math.abs(dx)) { clearTimeout(drag.timer); drag = null; press.t = 0; return; } // let phones scroll
+    clearTimeout(drag.timer);
+    drag.moved = true; press.t = 0; stage.classList.add('dragging'); el.setPointerCapture(e.pointerId);
+  }
+  if (drag.moved && !drag.held) {
+    const now = performance.now(), dt = Math.max(1, now - drag.lt);
+    drag.vx = drag.vx * 0.6 + ((e.clientX - drag.lx) / dt) * 0.4; drag.lx = e.clientX; drag.lt = now;
+    spring.y.t = drag.ry0 + dx * 0.011;
+    spring.x.t = THREE.MathUtils.clamp(drag.rx0 + dy * 0.004, -0.55, 0.55);
+  }
+});
+// while holding the ticket on a phone, don't let the page scroll
+stage.addEventListener('touchmove', e => { if (mode === 'held') e.preventDefault(); }, { passive: false });
+
+function endDrag(e) {
+  if (mode === 'held' && held && held.id === e.pointerId) { drop(); drag = null; return; }
+  if (!drag || drag.id !== e.pointerId) return;
+  clearTimeout(drag.timer);
+  if (drag.held) { /* already handled */ }
+  else if (drag.moved) {
+    const flick = drag.vx * 11;               // rad/s from px/ms
+    const projected = spring.y.p + flick * 0.22;
+    spring.y.t = Math.round(projected / Math.PI) * Math.PI;
+    spring.y.v += flick * 0.35; spring.x.t = 0;
+  } else if (e.type === 'pointerup' && drag.hit && performance.now() - drag.t0 < HOLD_MS + 20) {
+    const h = pick(e) || drag.hit; punch(h);
+  }
+  press.t = 0; stage.classList.remove('dragging'); drag = null;
+}
+el.addEventListener('pointerup', endDrag);
+el.addEventListener('pointercancel', endDrag);
+el.addEventListener('pointerleave', () => { hover.active = false; });
+
+function flip() { if (mode !== 'float') return; spring.y.t = Math.round(spring.y.t / Math.PI) * Math.PI + Math.PI; spring.y.v += 2; lastInteract = performance.now(); }
+document.getElementById('flipBtn').onclick = flip;
+const believeBtn = document.getElementById('believeBtn');
+believeBtn.onclick = () => { if (ready && mode === 'float') spellBelieve(); };
+const soundBtn = document.getElementById('soundBtn');
+soundBtn.onclick = () => { soundOn = !soundOn; soundBtn.setAttribute('aria-pressed', soundOn); soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off'; };
+document.getElementById('resetBtn').onclick = async () => {
+  spelling++; hold = false; believeBtn.disabled = false; believeBtn.textContent = 'Believe';
+  await paintAll(); for (const k in texes) texes[k].needsUpdate = true;
+  for (const m of [front, back]) { m.material.bumpMap.needsUpdate = true; }
+  if (mode !== 'float') { held = null; fall = null; respawn(); return; }
+  spring.z.v -= 3; spring.y.v += 4; spring.y.t = Math.round(spring.y.t / (2*Math.PI)) * 2 * Math.PI;
+};
+el.tabIndex = 0;
+el.addEventListener('keydown', e => {
+  if (e.key === 'f' || e.key === 'F' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') { flip(); e.preventDefault(); }
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault(); const r = el.getBoundingClientRect();
+    const h = pick({ clientX: r.left + r.width * (0.35 + Math.random()*0.3), clientY: r.top + r.height * (0.42 + Math.random()*0.16) });
+    if (h) punch(h);
+  }
+});
+
+/* ---------- loop ---------- */
+function step(s, k, d, dt) { const a = (s.t - s.p) * k - s.v * d; s.v += a * dt; s.p += s.v * dt; }
+const clock = new THREE.Clock();
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = THREE.MathUtils.clamp;
+const damp = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt));
+let goneAt = 0;
+
+function frame() {
+  const dt = Math.min(clock.getDelta(), 1/30), t = clock.elapsedTime;
+  if (ready) {
+    if (mode === 'float' || mode === 'held') {
+      const stiff = drag && drag.moved && !drag.held;
+      step(spring.y, stiff ? 260 : 70, stiff ? 30 : 11, dt);
+      step(spring.x, stiff ? 260 : 80, stiff ? 30 : 12, dt);
+      step(spring.z, 90, 10, dt);
+      step(press, 400, 26, dt);
+
+      if (mode === 'held') {
+        // follow the hand; the paper trails and swings with how you move it
+        const tgt = held.target || new THREE.Vector3(pos.x.p, pos.y.p, LIFT);
+        const nx = damp(pos.x.p, tgt.x, 22, dt), ny = damp(pos.y.p, tgt.y, 22, dt), nz = damp(pos.z.p, LIFT, 10, dt);
+        const v = new THREE.Vector3((nx - pos.x.p) / dt, (ny - pos.y.p) / dt, (nz - pos.z.p) / dt);
+        held.vel.lerp(v, 1 - Math.exp(-dt * 14));
+        pos.x.p = nx; pos.y.p = ny; pos.z.p = nz; pos.x.v = pos.y.v = pos.z.v = 0;
+        sway.z.t = THREE.MathUtils.clamp(-held.vel.x * 0.11, -0.6, 0.6);
+        sway.x.t = THREE.MathUtils.clamp(held.vel.y * 0.07 - held.vel.length() * 0.02, -0.5, 0.5);
+      } else {
+        step(pos.x, 22, 6.8, dt); step(pos.y, 22, 6.8, dt); step(pos.z, 30, 9, dt);
+        sway.z.t = 0; sway.x.t = 0;
+      }
+      step(sway.z, 13, 2.6, dt); step(sway.x, 13, 2.8, dt);
+
+      // when nobody is touching it, it breathes so the light keeps catching
+      const idle = performance.now() - lastInteract > 2500 && !drag && !REDUCED;
+      const steady = hold ? 0.25 : mode === 'held' ? 0.3 : 1;
+      const tx = steady * (hover.active && !idle ? hover.tx : REDUCED ? 0 : Math.sin(t * 0.45) * 0.55);
+      const ty = steady * (hover.active && !idle ? hover.ty : REDUCED ? 0 : Math.sin(t * 0.31 + 1) * 0.35);
+      hover.x += (tx - hover.x) * (1 - Math.exp(-dt * 4)); hover.y += (ty - hover.y) * (1 - Math.exp(-dt * 4));
+
+      ticket.rotation.y = spring.y.p + hover.x * 0.32;
+      ticket.rotation.x = spring.x.p + hover.y * 0.24 - 0.06 + sway.x.p;
+      ticket.rotation.z = spring.z.p * 0.05 + Math.sin(t * 0.6) * 0.012 + sway.z.p;
+      const bob = mode === 'held' ? 0 : Math.sin(t * 0.9) * 0.035;
+      ticket.position.set(pos.x.p, pos.y.p + bob, pos.z.p + press.p * 1.2);
+
+      // the card flexes: ends trail behind a spin, it twists as it swings, and it bends more while you carry it
+      let bowT = 0.035, sT = clamp(spring.y.v * 0.03, -0.3, 0.3), twT = clamp(spring.x.v * 0.03 + sway.z.v * 0.06, -0.2, 0.2);
+      if (mode === 'held') { const hv = held.vel; bowT += clamp(hv.length() * 0.025, 0, 0.14); sT += clamp(-hv.x * 0.03, -0.2, 0.2); twT += clamp(-hv.y * 0.035, -0.2, 0.2); }
+      flex.bow.t = bowT; flex.s.t = sT; flex.tw.t = twT;
+      flex.rip = damp(flex.rip, 0, 3, dt);
+    }
+    else if (mode === 'falling') {
+      // Falling-plate aerodynamics (2D, in the plane of the screen), integrated in small steps:
+      // strong drag across the face, little along it, lift from the glide, and the turning moment
+      // that swings a falling sheet broadside — together these give the real flutter: it glides,
+      // slows and almost stops at the end of each swing, then swoops back the other way.
+      const f = fall; f.t += dt;
+      const n = 4, h = dt / n;
+      for (let i = 0; i < n; i++) {
+        const c = Math.cos(f.th), s = Math.sin(f.th);
+        const vt = f.vx * c + f.vy * s, vn = -f.vx * s + f.vy * c, sp = Math.hypot(f.vx, f.vy) + 1e-6;
+        const G = -AIR.Ct * vt * vn / sp + AIR.Cr * f.w;
+        const Fx = -AIR.Kn * vn * Math.abs(vn) * -s - AIR.Kt * vt * Math.abs(vt) * c - G * f.vy;
+        const Fy = -AIR.g - AIR.Kn * vn * Math.abs(vn) * c - AIR.Kt * vt * Math.abs(vt) * s + G * f.vx;
+        const tau = -AIR.Km * vt * vn - AIR.Cw * f.w - AIR.Cw2 * f.w * Math.abs(f.w);
+        f.vx += Fx * h; f.vy += Fy * h; f.w += tau / AIR.I * h; f.th += f.w * h;
+        f.x += f.vx * h; f.y += f.vy * h;
+        f.vn = vn;
+      }
+      f.z = damp(f.z, 0, 1.6, dt);
+      ticket.position.set(f.x, f.y, f.z);
+      pos.x.p = f.x; pos.y.p = f.y; pos.z.p = f.z;
+
+      // orientation: lying back into the air (so you still see the face), rolled by the sim angle
+      const lean = damp(f.lean, AIR.lean, 3, dt); f.lean = lean;
+      f.yaw += (Math.sin(f.t * 0.9 + f.seed) * 0.25 - f.yaw) * (1 - Math.exp(-dt * 2));
+      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-lean, f.side + f.yaw, f.th, 'ZXY'));
+      ticket.quaternion.copy(f.q0).slerp(q, Math.min(1, f.t / 0.35));
+
+      // the sheet itself: cups against the air, its ends trail the swing, and a ripple runs through it
+      const ss = Math.cos(f.side) >= 0 ? 1 : -1;
+      flex.bow.t = 0.03 + clamp(f.vn * 0.07, -0.28, 0.2) * ss;
+      flex.s.t = clamp(-f.w * 0.09 * ss, -0.3, 0.3);
+      flex.tw.t = 0.1 * Math.sin(f.t * 3.1 + f.seed);
+      flex.rip = damp(flex.rip, 0.035 + 0.015 * Math.abs(f.vn), 4, dt); flex.ph += dt * 7;
+
+      const bottom = -(camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) - 1.4;
+      if (f.y < bottom) { mode = 'gone'; goneAt = performance.now(); ticket.visible = false; }
+    }
+    else if (mode === 'gone') {
+      if (performance.now() - goneAt > 900) { ticket.visible = true; respawn(); }
+    }
+
+    if (mode !== 'gone') { step(flex.bow, FLEX_K, FLEX_D, dt); step(flex.s, FLEX_K, FLEX_D, dt); step(flex.tw, FLEX_K * 0.8, FLEX_D, dt); applyFlex(); }
+    const lift = ticket.position.y + 1.35;
+    const vis = mode === 'gone' ? 0 : THREE.MathUtils.clamp(lift / 1.35, 0, 1.2);
+    shadow.position.x = ticket.position.x;
+    shadow.material.opacity = 0.4 * Math.max(0, 0.9 - Math.abs(lift - 1.35) * 0.35 - Math.max(0, ticket.position.z) * 0.4) * Math.min(1, vis);
+    shadow.scale.set((Math.abs(Math.cos(ticket.rotation.y)) * 0.85 + 0.15) * (1 + Math.max(0, ticket.position.z) * 0.3), 1, 1);
+  }
+  for (let i = chads.length - 1; i >= 0; i--) {
+    const c = chads[i], u = c.userData; u.age += dt;
+    u.vel.y -= 4.2 * dt; u.vel.multiplyScalar(1 - dt * 0.8);
+    c.position.addScaledVector(u.vel, dt);
+    c.rotation.x += u.spin.x * dt; c.rotation.y += u.spin.y * dt; c.rotation.z += u.spin.z * dt;
+    c.material.opacity = THREE.MathUtils.clamp(1.8 - u.age, 0, 1);
+    if (u.age > 1.8) { scene.remove(c); c.material.dispose(); chads.splice(i, 1); }
+  }
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- boot ---------- */
+(async () => {
+  const fonts = Promise.all([document.fonts.load('700 100px Cinzel'), document.fonts.load('600 100px Cinzel'), document.fonts.load('400 100px "Pinyon Script"')]);
+  await Promise.race([fonts, new Promise(r => setTimeout(r, 3000))]);
+  await paintAll();
+  buildTicket();
+  spring.y.v = 7; spring.z.v = -2; lastInteract = performance.now();   // a little entrance spin
+  ready = true;
+  document.getElementById('loading').style.opacity = 0;
+})();
+requestAnimationFrame(frame);
+window.__ticket = { state: () => mode, punchAt: (fx, fy) => { const r = el.getBoundingClientRect(); const h = pick({ clientX: r.left + r.width*fx, clientY: r.top + r.height*fy }); if (h) punch(h); return !!h; }, flip, spring };
+</script>
+</body>
+</html>
