@@ -10,6 +10,7 @@ import Footer from './Footer';
 import ROUTES from '../content/routes.json';
 import { asApp } from './runtime';
 import { initClickSound } from './clickSound';
+import { initVideoPause } from './videoPause';
 import './hoverPill';
 
 const NAMES = new Set(Object.keys(ROUTES).filter(r => r !== 'index'));
@@ -47,7 +48,7 @@ export default function Shell({ children }) {
   const arrive = useRef(null); // where to land on the next page: its top, or the #section in the link
 
   // go to a page: the old one fades out, the new one fades in, the nav doesn't move
-  useEffect(() => { initClickSound(); }, []);
+  useEffect(() => { initClickSound(); initVideoPause(); }, []);
 
   const go = useCallback((url) => asApp(() => {
     const to = toRoute(url);
