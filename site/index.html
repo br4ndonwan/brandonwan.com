@@ -770,7 +770,7 @@
     .home-links a { color: rgba(42,38,34,.88); letter-spacing: .02em; }
   </style>
   <style>/* Cards: same type as the cards in the articles */.card-meta,.card-date{font-family:"Geist RF","Geist",-apple-system,sans-serif;font-size:14px;line-height:1.4;letter-spacing:normal;color:#a4a7ae}</style>
-  <style>/* Phones: taller work covers (4:3) */@media (max-width:768px){.grid .card-img{aspect-ratio:4/3!important}}</style>
+  <style>/* Phones: taller work covers (4:3) */@media (max-width:768px){.grid .card-img{aspect-ratio:4/3!important}.grid .card-img.keep-wide{aspect-ratio:16/9!important}}</style>
   <style>/* Phones: the nav lives at the bottom now, so the page starts higher (48px) */@media (max-width:640px){.page-wrap{padding-top:48px!important}}</style>
   <script src="bw-nav.js" defer blocking="render"></script>
 </head>
@@ -823,7 +823,7 @@
           <span>CS-001</span>
         </div>
         <div class="card-video-wrap">
-          <video class="card-img" data-autoplay loop muted playsinline preload="none" poster="VIDEO%20ASSETS/Veritas/veritas-cover-motion-poster-v3.jpg" aria-label="Veritas" style="aspect-ratio:16/9; object-fit:cover; background:#eee;">
+          <video class="card-img keep-wide" data-autoplay loop muted playsinline preload="none" poster="VIDEO%20ASSETS/Veritas/veritas-cover-motion-poster-v3.jpg" aria-label="Veritas" style="aspect-ratio:16/9; object-fit:cover; background:#eee;">
             <source src="VIDEO%20ASSETS/Veritas/veritas-cover-motion-v3.mp4" type="video/mp4" />
           </video>
         </div>
