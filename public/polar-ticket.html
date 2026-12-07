@@ -560,7 +560,7 @@ function wordDots() {
   }
   return { letters: out, r: WORD.r * Math.max(.8, k) };
 }
-let spelling = 0;
+let spelling = 0, done = 0;   // done = dots already punched on this ticket, so Stop can pick up where it left off
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function spellBelieve() {
   const token = ++spelling;
@@ -570,9 +570,13 @@ async function spellBelieve() {
   if (Math.cos(spring.y.t) < 0.5) { spring.y.t = Math.round(spring.y.t / (2*Math.PI)) * 2 * Math.PI; await sleep(850); }
   hold = true;
   const { letters, r: holeR } = wordDots();
+  let k = 0;
   for (const letter of letters) {
+    let punched = false;
     for (const [fx, y] of letter) {
       if (token !== spelling) return;
+      if (k++ < done) continue;   // already punched before Stop
+      done = k; punched = true;
       cut(fx, y, holeR);
       ticket.updateMatrixWorld();
       const lx = fx / PX - TW/2, ly = TH/2 - y / PX;
@@ -583,7 +587,7 @@ async function spellBelieve() {
       lastInteract = performance.now();
       await sleep(WORD.dotMs + (Math.random() - .5) * 14);
     }
-    await sleep(WORD.letterMs);
+    if (punched) await sleep(WORD.letterMs);
   }
   if (token !== spelling) return;
   hold = false;
@@ -734,7 +738,7 @@ el.addEventListener('pointerleave', () => { hover.active = false; });
 function flip() { if (mode !== 'float') return; spring.y.t = Math.round(spring.y.t / Math.PI) * Math.PI + Math.PI; spring.y.v += 2; lastInteract = performance.now(); }
 
 const believeBtn = document.getElementById('believeBtn');
-function stopSpelling(label = 'New ticket') { spelling++; hold = false; hushPunches(); believeBtn.textContent = label; }
+function stopSpelling(label = 'Tickets, please') { spelling++; hold = false; hushPunches(); believeBtn.textContent = label; }
 believeBtn.onclick = () => {
   if (believeBtn.textContent === 'Stop') { stopSpelling(); return; }
   if (believeBtn.textContent === 'New ticket') { newTicket(); return; }
@@ -759,7 +763,7 @@ function newTicketSound() {
 // a fresh ticket: no holes, a new word
 async function freshTicket() {
   const others = WORDS.filter(w => w !== word); word = others[Math.floor(Math.random() * others.length)];
-  stopSpelling('Tickets, please');
+  done = 0; stopSpelling('Tickets, please');
   await paintAll(); for (const k in texes) texes[k].needsUpdate = true;
   for (const m of [front, back]) { m.material.bumpMap.needsUpdate = true; }
 }
