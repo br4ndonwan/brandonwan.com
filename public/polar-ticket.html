@@ -416,6 +416,12 @@ let punchData = null;
 function loadPunch() { if (punchBuf || !punchData) return; const d = punchData; punchData = null; ac().decodeAudioData(d).then(b => { punchBuf = b; }).catch(() => {}); }
 // get it ready on the first touch, before the punch lands
 addEventListener('pointerdown', loadPunch, { capture: true });
+let punchSrcs = [];
+function hushPunches() {
+  if (!audio) return; const t = audio.currentTime;
+  for (const { src, g } of punchSrcs) { try { g.gain.setTargetAtTime(0, t, 0.012); src.stop(t + 0.06); } catch {} }
+  punchSrcs = [];
+}
 function punchSound(light = false) {
   if (!soundOn) return;
   const a = ac();
@@ -424,6 +430,10 @@ function punchSound(light = false) {
     const src = a.createBufferSource(), g = a.createGain();
     src.buffer = punchBuf; src.playbackRate.value = 0.96 + Math.random() * 0.08;   // a touch of variation so repeats don't sound copied
     g.gain.value = light ? 0.7 : 1; src.connect(g).connect(a.destination); src.start();
+    const e = { src, g }; punchSrcs.push(e);
+    src.onended = () => { punchSrcs = punchSrcs.filter(x => x !== e); };
+    // while a word is being punched, let only the latest few ring so they don't pile up
+    while (light && punchSrcs.length > 3) { const o = punchSrcs.shift(); try { o.g.gain.setTargetAtTime(0, a.currentTime, 0.02); o.src.stop(a.currentTime + 0.1); } catch {} }
     return;
   }
   const t = a.currentTime, j = 0.9 + Math.random() * 0.2;
@@ -580,7 +590,7 @@ async function spellBelieve() {
   // the moment: it lifts and tips back to catch the light
   await sleep(120);
   spring.x.v -= 3.2; spring.y.v += 1.6; press.v += 3;
-  believeBtn.textContent = wordLabel();
+  believeBtn.textContent = 'New ticket';
 }
 
 /* ---------- interaction + springs ---------- */
@@ -724,9 +734,10 @@ el.addEventListener('pointerleave', () => { hover.active = false; });
 function flip() { if (mode !== 'float') return; spring.y.t = Math.round(spring.y.t / Math.PI) * Math.PI + Math.PI; spring.y.v += 2; lastInteract = performance.now(); }
 
 const believeBtn = document.getElementById('believeBtn');
-function stopSpelling() { spelling++; hold = false; believeBtn.textContent = wordLabel(); }
+function stopSpelling(label = 'New ticket') { spelling++; hold = false; hushPunches(); believeBtn.textContent = label; }
 believeBtn.onclick = () => {
   if (believeBtn.textContent === 'Stop') { stopSpelling(); return; }
+  if (believeBtn.textContent === 'New ticket') { newTicket(); return; }
   if (ready && mode === 'float') spellBelieve();
 };
 const soundBtn = document.getElementById('soundBtn');
@@ -745,15 +756,19 @@ function newTicketSound() {
   const a = ac(), src = a.createBufferSource(); src.buffer = newBufs[i];
   src.connect(a.destination); src.start(); newSrc = src;
 }
-document.getElementById('resetBtn').onclick = async () => {
-  newTicketSound();
+// a fresh ticket: no holes, a new word
+async function freshTicket() {
   const others = WORDS.filter(w => w !== word); word = others[Math.floor(Math.random() * others.length)];
-  stopSpelling();
+  stopSpelling('Tickets, please');
   await paintAll(); for (const k in texes) texes[k].needsUpdate = true;
   for (const m of [front, back]) { m.material.bumpMap.needsUpdate = true; }
-  if (mode !== 'float') { held = null; fall = null; respawn(); return; }
-  spring.z.v -= 3; spring.y.v += 4; spring.y.t = Math.round(spring.y.t / (2*Math.PI)) * 2 * Math.PI;
-};
+}
+async function newTicket() {
+  newTicketSound();
+  await freshTicket();
+  held = null; fall = null; stage.classList.remove('dragging'); ticket.visible = true; respawn();
+}
+document.getElementById('resetBtn').onclick = newTicket;
 el.tabIndex = 0;
 el.addEventListener('keydown', e => {
   if (e.key === 'f' || e.key === 'F' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') { flip(); e.preventDefault(); }
@@ -770,7 +785,7 @@ const clock = new THREE.Clock();
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = THREE.MathUtils.clamp;
 const damp = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt));
-let goneAt = 0;
+let goneAt = 0, refreshing = false;
 
 function frame() {
   const dt = Math.min(clock.getDelta(), 1/30), t = clock.elapsedTime;
@@ -855,7 +870,10 @@ function frame() {
       if (f.y < bottom) { mode = 'gone'; goneAt = performance.now(); ticket.visible = false; }
     }
     else if (mode === 'gone') {
-      if (performance.now() - goneAt > 900) { ticket.visible = true; respawn(); }
+      if (performance.now() - goneAt > 900 && !refreshing) {
+        refreshing = true;
+        freshTicket().then(() => { refreshing = false; ticket.visible = true; respawn(); });
+      }
     }
 
     if (mode !== 'gone') { step(flex.bow, FLEX_K, FLEX_D, dt); step(flex.s, FLEX_K, FLEX_D, dt); step(flex.tw, FLEX_K * 0.8, FLEX_D, dt); applyFlex(); }
