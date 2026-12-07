@@ -47,6 +47,7 @@
       '.bw-nav.is-dock i{top:4px;height:40px;border-radius:7px;box-shadow:0 1px 2px rgba(0,0,0,.05)}' +
       /* case study dock: Back + current section */
       '.bw-case.is-dock{height:48px;align-items:center}' +
+      '.bw-case.is-dock.cs-solo{width:max-content;margin-right:auto}' +
       '.bw-case button{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
       '.bw-nav.is-dock a.cs-back{flex:0 0 95px;height:40px;padding:0;border-radius:10px;background:#fff;color:rgba(0,0,0,.4)}' +
       '.cs-sec{position:relative;flex:1 1 0;min-width:0;height:32px;display:flex;align-items:center;justify-content:center;border-radius:10px;' +
@@ -220,6 +221,8 @@
     var backTo = (me && me.getAttribute('data-back')) || '/'; // where Back goes: home for case studies, Writings for articles
     var back = document.createElement('a'); back.className = 'cs-back'; back.href = backTo; back.textContent = 'Back';
     back.addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); location.href = backTo; });
+    // an article with no sections to move between: just the Back button
+    if (N < 2) { nav.append(back); nav.classList.add('cs-solo'); return; }
     var sec = document.createElement(CSV === 4 ? 'div' : 'button'); sec.className = 'cs-sec';
     if (CSV !== 4) sec.type = 'button';
     var label = document.createElement('span'); label.className = 'cs-label';
