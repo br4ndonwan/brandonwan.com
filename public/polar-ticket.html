@@ -499,9 +499,29 @@ const LETTERS = {
   L: { w: 4,   dots: [...col(0), [1,6],[2,6],[3,6],[4,6]] },
   I: { w: 0,   dots: col(0) },
   V: { w: 4,   dots: [0,1,2,3,4,5,6,7,8,9,10,11,12].map(i => i <= 6 ? [i/3, i] : [i/3, 12 - i]) },
+  A: { w: 4,   dots: [[0,6],[0,5],[0,4],[0,3],[0,2],[0,1],[1,0],[2,0],[3,0],[4,1],[4,2],[4,3],[4,4],[4,5],[4,6],[1,3],[2,3],[3,3]] },
+  D: { w: 4.1, dots: [...col(0), [1,0],[2,0],[3,0.3],[3.9,1.3],[4.1,2.4],[4.1,3.6],[3.9,4.7],[3,5.7],[2,6],[1,6]] },
+  G: { w: 4,   dots: [[3.9,0.8],[3,0],[2,0],[1,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,6],[2,6],[3,6],[4,5],[4,4],[4,3],[3,3],[2,3]] },
+  H: { w: 4,   dots: [...col(0), [1,3],[2,3],[3,3], ...col(4)] },
+  M: { w: 4,   dots: [...col(0).reverse(), [0.7,1],[1.4,2],[2,3],[2.6,2],[3.3,1], ...col(4)] },
+  N: { w: 4,   dots: [...col(0).reverse(), [0.7,1],[1.3,2],[2,3],[2.7,4],[3.3,5], ...col(4).reverse()] },
+  O: { w: 4,   dots: [[1,0],[2,0],[3,0],[4,1],[4,2],[4,3],[4,4],[4,5],[3,6],[2,6],[1,6],[0,5],[0,4],[0,3],[0,2],[0,1]] },
+  P: { w: 3.9, dots: [...col(0), [1,0],[2,0],[3,0],[3.9,0.8],[3.9,2.2],[3,3],[2,3],[1,3]] },
+  R: { w: 4,   dots: [...col(0), [1,0],[2,0],[3,0],[3.9,0.8],[3.9,2.2],[3,3],[2,3],[1,3],[2,4],[3,5],[4,6]] },
+  S: { w: 4,   dots: [[3.8,0.6],[3,0],[2,0],[1,0],[0.1,0.8],[0.1,2.2],[1,3],[2,3],[3,3],[3.9,3.8],[3.9,5.2],[3,6],[2,6],[1,6],[0.2,5.4]] },
+  T: { w: 4,   dots: [[0,0],[1,0],[2,0],[3,0],[4,0],[2,1],[2,2],[2,3],[2,4],[2,5],[2,6]] },
+  U: { w: 4,   dots: [[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,6],[2,6],[3,6],[4,5],[4,4],[4,3],[4,2],[4,1],[4,0]] },
+  W: { w: 4,   dots: [[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0.7,6],[1.4,5],[2,4],[2.6,5],[3.3,6],[4,5],[4,4],[4,3],[4,2],[4,1],[4,0]] },
+  ' ': { w: 2.6, dots: [] },
 };
+// The conductor's words from the film (Believe, Lead, Learn, Depend on), plus a few in the same spirit.
+// The first ticket is always Believe; each New ticket gets a different one.
+const WORDS = ['BELIEVE', 'LEAD', 'LEARN', 'DEPEND ON', 'TRUST', 'HOPE', 'SHARE', 'LISTEN', 'WONDER', 'GIVE', 'IMAGINE'];
+let word = 'BELIEVE';
+const wordLabel = () => word.charAt(0) + word.slice(1).toLowerCase();
+const wordWidth = t => [...t].reduce((a, ch) => a + LETTERS[ch].w, 0) + (t.length - 1) * 1.6;
+const SPAN = wordWidth('BELIEVE');   // every word fits the space BELIEVE takes
 const WORD = {
-  text: 'BELIEVE',
   start: [0.16 * W, 0.735 * H],  // left end of the baseline, in front-texture px
   angle: -10 * Math.PI / 180,     // rises to the right
   unit: 40,                      // dot spacing in px
@@ -510,16 +530,21 @@ const WORD = {
   dotMs: 62, letterMs: 300,      // rhythm
 };
 function wordDots() {
-  const out = []; let x0 = 0; const { start, angle, unit } = WORD, c = Math.cos(angle), s = Math.sin(angle);
-  for (const ch of WORD.text) {
+  // longer words shrink to fit; shorter ones keep the full size and sit centred in the same space
+  const ww = wordWidth(word), k = Math.min(1, SPAN / ww), unit = WORD.unit * k;
+  const { angle } = WORD, c = Math.cos(angle), s = Math.sin(angle);
+  const shiftX = (SPAN * WORD.unit - ww * unit) / 2, shiftY = -3 * (WORD.unit - unit);   // keep the same centre line
+  const start = [WORD.start[0] + shiftX * c - shiftY * s, WORD.start[1] + shiftX * s + shiftY * c];
+  const out = []; let x0 = 0;
+  for (const ch of word) {
     const L = LETTERS[ch], letter = [];
     for (const [x, y] of L.dots) {
       const lx = (x0 + x) * unit, ly = (y - 6) * unit;
       letter.push([start[0] + lx * c - ly * s, start[1] + lx * s + ly * c]);
     }
-    out.push(letter); x0 += L.w + WORD.gap;
+    if (letter.length) out.push(letter); x0 += L.w + WORD.gap;
   }
-  return out;
+  return { letters: out, r: WORD.r * Math.max(.8, k) };
 }
 let spelling = 0;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -530,16 +555,17 @@ async function spellBelieve() {
   // make sure the front is facing us first
   if (Math.cos(spring.y.t) < 0.5) { spring.y.t = Math.round(spring.y.t / (2*Math.PI)) * 2 * Math.PI; await sleep(850); }
   hold = true;
-  for (const letter of wordDots()) {
+  const { letters, r: holeR } = wordDots();
+  for (const letter of letters) {
     for (const [fx, y] of letter) {
       if (token !== spelling) return;
-      cut(fx, y, WORD.r);
+      cut(fx, y, holeR);
       ticket.updateMatrixWorld();
       const lx = fx / PX - TW/2, ly = TH/2 - y / PX;
       const local = new THREE.Vector3(lx, ly, THICK/2 + flexAt(lx, ly));
       const point = ticket.localToWorld(local);
       const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(ticket.getWorldQuaternion(new THREE.Quaternion()));
-      punchFx(point, normal, WORD.r, 0.22, true);
+      punchFx(point, normal, holeR, 0.22, true);
       lastInteract = performance.now();
       await sleep(WORD.dotMs + (Math.random() - .5) * 14);
     }
@@ -550,7 +576,7 @@ async function spellBelieve() {
   // the moment: it lifts and tips back to catch the light
   await sleep(120);
   spring.x.v -= 3.2; spring.y.v += 1.6; press.v += 3;
-  believeBtn.disabled = false; believeBtn.textContent = 'Believe';
+  believeBtn.textContent = wordLabel();
 }
 
 /* ---------- interaction + springs ---------- */
@@ -694,7 +720,7 @@ el.addEventListener('pointerleave', () => { hover.active = false; });
 function flip() { if (mode !== 'float') return; spring.y.t = Math.round(spring.y.t / Math.PI) * Math.PI + Math.PI; spring.y.v += 2; lastInteract = performance.now(); }
 
 const believeBtn = document.getElementById('believeBtn');
-function stopSpelling() { spelling++; hold = false; believeBtn.textContent = 'Believe'; }
+function stopSpelling() { spelling++; hold = false; believeBtn.textContent = wordLabel(); }
 believeBtn.onclick = () => {
   if (believeBtn.textContent === 'Stop') { stopSpelling(); return; }
   if (ready && mode === 'float') spellBelieve();
@@ -717,6 +743,7 @@ function newTicketSound() {
 }
 document.getElementById('resetBtn').onclick = async () => {
   newTicketSound();
+  const others = WORDS.filter(w => w !== word); word = others[Math.floor(Math.random() * others.length)];
   stopSpelling();
   await paintAll(); for (const k in texes) texes[k].needsUpdate = true;
   for (const m of [front, back]) { m.material.bumpMap.needsUpdate = true; }
