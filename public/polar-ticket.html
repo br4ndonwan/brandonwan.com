@@ -515,9 +515,9 @@ const LETTERS = {
   ' ': { w: 2.6, dots: [] },
 };
 // The conductor's words from the film (Believe, Lead, Learn, Depend on), plus a few in the same spirit.
-// The first ticket is always Believe; each New ticket gets a different one.
+// Every ticket gets a random word; a New ticket never repeats the one before it.
 const WORDS = ['BELIEVE', 'LEAD', 'LEARN', 'DEPEND ON', 'TRUST', 'HOPE', 'SHARE', 'LISTEN', 'WONDER', 'GIVE', 'IMAGINE'];
-let word = 'BELIEVE';
+let word = WORDS[Math.floor(Math.random() * WORDS.length)];   // the first ticket's word is random too
 const wordLabel = () => 'Tickets, please';   // the word stays a surprise until it's punched
 const wordWidth = t => [...t].reduce((a, ch) => a + LETTERS[ch].w, 0) + (t.length - 1) * 1.6;
 const SPAN = wordWidth('BELIEVE');   // every word fits the space BELIEVE takes
