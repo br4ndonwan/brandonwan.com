@@ -701,8 +701,8 @@ believeBtn.onclick = () => {
 };
 const soundBtn = document.getElementById('soundBtn');
 soundBtn.onclick = () => { soundOn = !soundOn; soundBtn.setAttribute('aria-pressed', soundOn); const l = soundOn ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-label', l); soundBtn.title = l; };
-// New ticket plays the next of these each time, in order
-const NEW_SOUNDS = ['POLAR/train.mp3', 'POLAR/tickets-please.mp3', 'POLAR/ticket.mp3'];
+// New ticket plays the site's regular click
+const NEW_SOUNDS = ['/SOUND/click1.mp3'];
 const newBufs = [], newData = [];
 NEW_SOUNDS.forEach((src, i) => fetch(src).then(r => r.arrayBuffer()).then(d => { newData[i] = d; }).catch(() => {}));
 function loadNewSounds() { newData.forEach((d, i) => { if (d && !newBufs[i]) { newData[i] = null; ac().decodeAudioData(d).then(b => { newBufs[i] = b; }).catch(() => {}); } }); }

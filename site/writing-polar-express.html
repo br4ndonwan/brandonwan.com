@@ -101,12 +101,6 @@
   <script src="bw-nav.js" data-mobile-only data-case data-back="writings.html" defer blocking="render"></script>
 </head>
 <body>
-  <nav class="side" aria-label="Sections">
-    <a class="back" href="writings.html"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M12 7H2.5M6.5 2.5 2 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</a>
-    <ol><span class="ind" aria-hidden="true"></span>
-      <li><a href="#top">Intro</a></li>
-    </ol>
-  </nav>
 
   <main class="page" id="top">
     <div class="hero"><iframe src="polar-ticket.html" title="A gold Polar Express ticket you can turn over and punch" loading="lazy" allow="autoplay"></iframe></div>
@@ -136,26 +130,6 @@
 
   <footer id="bw-footer"></footer>
 
-  <script>
-  (function () {
-
-    // sidebar: the bar follows the section you're reading
-    var links = [].slice.call(document.querySelectorAll('.side ol a')), ind = document.querySelector('.side .ind');
-    var targets = links.map(function (a, i) { return i ? document.getElementById(a.hash.slice(1)) : null; });
-    links.forEach(function (a, i) { a.addEventListener('click', function (e) { e.preventDefault(); scrollTo({ top: i ? Math.max(0, targets[i].getBoundingClientRect().top + scrollY - 120) : 0, behavior: 'smooth' }); }); });
-    function mark() {
-      var mid = innerHeight * .35, on = 0;
-      targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top < mid) on = i; });
-      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) on = links.length - 1;
-      links.forEach(function (a, i) { a.classList.toggle('is-on', i === on); });
-      var a = links[on], lh = a.offsetHeight; ind.style.height = Math.max(14, lh - 6) + 'px'; ind.style.transform = 'translateY(' + (a.parentElement.offsetTop + 3) + 'px)'; ind.style.opacity = 1;
-    }
-    addEventListener('scroll', function () { requestAnimationFrame(mark); }, { passive: true });
-    addEventListener('resize', mark);
-    mark();
-    if (document.fonts) document.fonts.ready.then(mark);
-  })();
-  </script>
   <script src="bw-footer.js" defer></script>
 </body>
 </html>
