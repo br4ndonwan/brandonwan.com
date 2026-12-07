@@ -35,6 +35,15 @@ function add(v) {
     label();
   };
   label(); box.appendChild(b);
+  // pin it to the video's own bottom-right corner, even when a caption or another picture shares the box
+  const place = () => {
+    b.style.top = (v.offsetTop + v.offsetHeight - 44) + 'px';
+    b.style.left = (v.offsetLeft + v.offsetWidth - 44) + 'px';
+    b.style.right = 'auto'; b.style.bottom = 'auto';
+  };
+  place();
+  if (window.ResizeObserver) new ResizeObserver(place).observe(v);
+  v.addEventListener('loadedmetadata', place);
 }
 
 export function initVideoPause() {
