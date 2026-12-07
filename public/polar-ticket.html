@@ -405,9 +405,24 @@ function thump(t, f0, f1, gain, dur) {
   o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02);
 }
 // light = the quick conductor's-punch ticks used while spelling a word
+// the real hole punch (first 0.9s of a recording), loaded once; the synth below is only a fallback
+let punchBuf = null;
+fetch('POLAR/punch.mp3').then(r => r.arrayBuffer()).then(d => { punchData = d; }).catch(() => {});
+let punchData = null;
+function loadPunch() { if (punchBuf || !punchData) return; const d = punchData; punchData = null; ac().decodeAudioData(d).then(b => { punchBuf = b; }).catch(() => {}); }
+// get it ready on the first touch, before the punch lands
+addEventListener('pointerdown', loadPunch, { capture: true });
 function punchSound(light = false) {
   if (!soundOn) return;
-  const t = ac().currentTime, j = 0.9 + Math.random() * 0.2;
+  const a = ac();
+  loadPunch();
+  if (punchBuf) {
+    const src = a.createBufferSource(), g = a.createGain();
+    src.buffer = punchBuf; src.playbackRate.value = 0.96 + Math.random() * 0.08;   // a touch of variation so repeats don't sound copied
+    g.gain.value = light ? 0.7 : 1; src.connect(g).connect(a.destination); src.start();
+    return;
+  }
+  const t = a.currentTime, j = 0.9 + Math.random() * 0.2;
   if (light) {
     noiseBurst(t, .022, 3600 * j, .55);
     noiseBurst(t + .03, .014, 6000 * j, .22);
