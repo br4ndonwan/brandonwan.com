@@ -384,9 +384,9 @@ shadow.visible = false; // no drop shadow on the light page
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false);
   camera.aspect = w / h;
-  // the ticket takes about 60% of the width (like the Figma frame), and never more than half the height
+  // the ticket takes about 72% of the width, and never more than about half the height
   const tn = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
-  const fit = Math.max(TW / 0.6 / camera.aspect / tn, (TW * 0.375) / 0.46 / tn);
+  const fit = Math.max(TW / 0.72 / camera.aspect / tn, (TW * 0.375) / 0.54 / tn);
   camera.position.set(0, 0.15, Math.max(6.1, fit)); camera.lookAt(0, -0.05, 0);
   camera.updateProjectionMatrix();
 }
