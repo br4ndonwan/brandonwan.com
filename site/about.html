@@ -246,7 +246,7 @@
       reset.classList.toggle('show',!!(m&&m.viewMoved&&m.viewMoved()))},120);
 
 
-    /* ---------- song suggestions: stored by /api/suggestions, songs come from Apple's catalogue ---------- */
+    /* ---------- song suggestions: stored by /api/suggestions, songs come from Deezer's catalogue ---------- */
     (function(){
       const root=document.getElementById('sugg'); if(!root) return;
       const KEYNAME='bw-sugg-name';
@@ -259,8 +259,8 @@
 
       async function load(){ try{ const r=await fetch('/api/suggestions'); if(r.ok){ songs=(await r.json()).songs||[]; } }catch(_){} draw(); }
 
-      /* Song search: our own /api/search asks Apple from the server (works on iPhone Safari).
-         Opened locally there is no /api, so it falls back to asking Apple straight from the page. */
+      /* Song search: our own /api/search asks Deezer from the server (sorted by popularity, works on iPhone Safari).
+         Opened locally there is no /api, so it falls back to asking Deezer straight from the page. */
       const BAD=/karaoke|originally performed|tribute|in the style of|backing track|made famous|cover version|8-bit|lullaby/i, cache=new Map();
       async function search(term){
         const k=term.toLowerCase(); if(cache.has(k)) return cache.get(k);
@@ -272,12 +272,12 @@
           const cb='it'+Math.random().toString(36).slice(2), sc=document.createElement('script');
           const done=l=>{ delete window[cb]; sc.remove(); cache.set(k,l); res(l); };
           window[cb]=j=>{ const seen=new Set(), out=[];
-            for(const x of j.results||[]){ if(BAD.test(x.trackName+' '+x.artistName+' '+(x.collectionName||''))) continue;
-              const sig=(x.trackName+'|'+x.artistName).toLowerCase(); if(seen.has(sig)) continue; seen.add(sig);
-              out.push({id:x.trackId,title:x.trackName,artist:x.artistName,year:(x.releaseDate||'').slice(0,4),art:x.artworkUrl100}); if(out.length===20) break; }
+            for(const x of j.data||[]){ if(!x||!x.artist||BAD.test(x.title+' '+x.artist.name+' '+((x.album&&x.album.title)||''))) continue;
+              const sig=((x.title_short||x.title)+'|'+x.artist.name).toLowerCase(); if(seen.has(sig)) continue; seen.add(sig);
+              out.push({id:x.id,title:x.title,artist:x.artist.name,year:'',art:(x.album&&(x.album.cover_medium||x.album.cover))||''}); if(out.length===20) break; }
             done(out); };
           sc.onerror=()=>done([]); setTimeout(()=>window[cb]&&done([]),8000);
-          sc.src='https://itunes.apple.com/search?media=music&entity=song&limit=20&term='+encodeURIComponent(term)+'&callback='+cb;
+          sc.src='https://api.deezer.com/search?limit=40&output=jsonp&q='+encodeURIComponent(term)+'&callback='+cb;
           document.head.appendChild(sc);
         });
       }
@@ -288,7 +288,7 @@
         root.innerHTML=`<div class="head ${open?'open':''}" role="button" tabindex="0" aria-expanded="${open}" ${n?'':'hidden'}>
             <span class="stack">${songs.slice(0,4).map(s=>`<img src="${esc(s.art)}" alt="">`).join('')}</span>
             <span>${n} ${n===1?'song':'songs'} suggested</span><span class="tog"><span class="when-closed">View list</span><span class="when-open">Hide list</span></span></div>
-          <div class="search">${picked?`<div class="pick"><img src="${esc(picked.art)}" alt=""><span class="t"><p>${esc(picked.title)}</p><p>${esc(picked.artist)} · ${esc(picked.year)}</p></span><button class="x" type="button">Change</button></div>
+          <div class="search">${picked?`<div class="pick"><img src="${esc(picked.art)}" alt=""><span class="t"><p>${esc(picked.title)}</p><p>${esc(picked.artist)}${picked.year?' · '+esc(picked.year):''}</p></span><button class="x" type="button">Change</button></div>
             <form class="who" autocomplete="off"><input name="who" placeholder="Your name (optional)" maxlength="24" aria-label="Your name" value="${esc(myName)}"><button class="send" type="submit">Add</button></form>`
             :`<label class="field">${ICON}<input placeholder="Suggest a song" aria-label="Search for a song" autocomplete="off" spellcheck="false"></label><ul class="results" role="listbox"></ul>`}</div>
           <p class="note"></p>
@@ -326,7 +326,7 @@
         let items=[], on=-1, timer, seq=0;
         const close=()=>{ out.classList.remove('show'); on=-1; };
         const paint=q=>{
-          out.innerHTML=items.length?items.map((s,i)=>`<li role="option" class="${i===on?'on':''}" data-i="${i}"><img src="${esc(s.art)}" alt=""><span class="t"><p>${mark(s.title,q)}</p><p>${esc(s.artist)} · ${esc(s.year)}</p></span></li>`).join(''):'<li class="none">No songs found</li>';
+          out.innerHTML=items.length?items.map((s,i)=>`<li role="option" class="${i===on?'on':''}" data-i="${i}"><img src="${esc(s.art)}" alt=""><span class="t"><p>${mark(s.title,q)}</p><p>${esc(s.artist)}${s.year?' · '+esc(s.year):''}</p></span></li>`).join(''):'<li class="none">No songs found</li>';
           out.classList.add('show');
           const act=out.querySelector('li.on'); if(act) act.scrollIntoView({block:'nearest'});
           out.querySelectorAll('li[data-i]').forEach(li=>{ li.onmousedown=e=>e.preventDefault(); li.onclick=()=>pick(+li.dataset.i); li.onmousemove=()=>{ const i=+li.dataset.i; if(on!==i){ on=i; out.querySelectorAll('li[data-i]').forEach(x=>x.classList.toggle('on',+x.dataset.i===i)); } }; });

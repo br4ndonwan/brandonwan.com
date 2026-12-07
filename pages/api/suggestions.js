@@ -1,6 +1,6 @@
 /* Song suggestions for the About page's MPC.
    GET  /api/suggestions          -> { songs:[{id,title,artist,year,art,n,names,t}] } newest first
-   POST /api/suggestions {id,name} -> adds a suggestion; the song is looked up on Apple's catalogue by id,
+   POST /api/suggestions {id,name} -> adds a suggestion; the song is looked up on Deezer's catalogue by id,
                                       so only real songs get in (nothing the visitor types is trusted but the name)
    DELETE /api/suggestions {undo}  -> takes back a suggestion within a minute (the Undo link)
 
@@ -49,18 +49,17 @@ module.exports = async (req, res) => {
       if (hits === 1) await redis('EXPIRE', 'rl:' + ip, 3600);
       if (hits > PER_HOUR) return res.status(429).json({ error:'That’s a lot of songs. Try again in a bit.' });
 
-      // the song has to exist on Apple's catalogue; its details come from there, not from the visitor
-      const look = await (await fetch('https://itunes.apple.com/lookup?id=' + id)).json();
-      const x = (look.results || [])[0];
-      if (!x || x.kind !== 'song') return res.status(400).json({ error:'That song couldn’t be found' });
+      // the song has to exist on Deezer's catalogue; its details come from there, not from the visitor
+      const x = await (await fetch('https://api.deezer.com/track/' + id)).json();
+      if (!x || x.error || !x.title || !x.artist) return res.status(400).json({ error:'That song couldn’t be found' });
 
       const prevRaw = await redis('HGET', KEY, id);
       const prev = prevRaw ? JSON.parse(prevRaw) : null;
       const name = clean(b.name);
       const song = prev
         ? { ...prev, n: prev.n + 1, names: [name, ...prev.names].slice(0, MAX_NAMES), t: Date.now() }
-        : { id: Number(id), title: x.trackName, artist: x.artistName, year: String(x.releaseDate || '').slice(0, 4),
-            art: x.artworkUrl100, link: x.trackViewUrl, n: 1, names: [name], t: Date.now() };
+        : { id: Number(id), title: x.title, artist: x.artist.name, year: String(x.release_date || (x.album && x.album.release_date) || '').slice(0, 4),
+            art: (x.album && (x.album.cover_medium || x.album.cover)) || '', link: x.link, n: 1, names: [name], t: Date.now() };
       await redis('HSET', KEY, id, JSON.stringify(song));
 
       // a one-minute token so the Undo link can put things back the way they were
