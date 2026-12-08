@@ -180,6 +180,8 @@
     .zoom .zs { min-width:38px; width:38px; padding:0; }
     .zoom svg { display:block; width:16px; height:16px; }
     @media (max-width:640px) { .is-map .mode, .is-map .zoom { bottom:calc(108px + env(safe-area-inset-bottom)); } }
+    .is-map .mode, .is-map .zoom { transition:opacity .25s; }
+    @media (max-width:700px) { .is-map.sheet-up .mode, .is-map.sheet-up .zoom { opacity:0; pointer-events:none; } }
     /* phones, map view: the page behind the map doesn't scroll, and the nav stays pinned to the bottom */
     @media (max-width:640px) {
       html:has(.pg.is-map), html:has(.pg.is-map) body { height:100%; overflow:hidden; overscroll-behavior:none; }
@@ -475,6 +477,7 @@
     }
     const zoomBtn = document.getElementById('zoomBtn');
     addEventListener('message', e => { if (e.data && typeof e.data.bwMapZoom === 'number') zoomBtn.textContent = e.data.bwMapZoom + '%'; });
+    addEventListener('message', e => { if (e.data && typeof e.data.bwSheet === 'boolean') document.querySelector('.pg').classList.toggle('sheet-up', e.data.bwSheet); });   // phone: the piece sheet covers the map controls
     zoomBtn.onclick = () => { const f = mapEl.querySelector('iframe'); if (f) f.contentWindow.postMessage({ bwMapFit: true }, '*'); };
     const toMap = m => { const f = mapEl.querySelector('iframe'); if (f) f.contentWindow.postMessage(m, '*'); };
     document.getElementById('zoomIn').onclick = () => toMap({ bwMapZoomBy: 1.25 });

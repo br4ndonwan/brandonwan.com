@@ -118,12 +118,25 @@
   #panel .meta { padding:14px 0 0; font-size:11px; line-height:1.45; }
   #panel .meta .s { flex-direction:column; gap:0; }
   #panel .meta .g { display:none; }
+  @media (max-width:700px) { :root { --gap:0px; } body.open #stage { right:0; } }
+
+  /* phones: a bottom sheet above the nav. Drag or tap the bar to slide it down; it stays as a small tab
+     above the map controls, and sliding it back up brings back the piece you had open */
   @media (max-width:700px) {
-    :root { --gap:0px; }
-    #panel { border-radius:0; }
-    body.open #stage { right:0; }
-    #panel .x { display:block; }
-    #panel .tab { display:none !important; }
+    #panel { top:auto; left:8px; right:8px; bottom:calc(100px + env(safe-area-inset-bottom)); height:min(64svh, 560px); width:auto; border-radius:20px; transform:translateY(calc(100% + 140px)); transition:transform .5s var(--ease), background-color .3s; }
+    body.open #panel { transform:none; }
+    body.has-last:not(.open) #panel { transform:translateY(calc(100% - 68px)); background:transparent; pointer-events:none; }
+    body.has-last:not(.open) #panel .tab { pointer-events:auto; }
+    #panel .x { display:none !important; }
+    #panel .tab { display:flex !important; left:50%; top:-26px; width:64px; height:26px; margin:0 0 0 -32px; border-radius:12px 12px 0 0; touch-action:none; }
+    body:not(.has-last):not(.open) #panel .tab { display:none !important; }
+    #panel .tab svg { display:none; }
+    #panel .tab::after { content:''; width:36px; height:5px; border-radius:3px; background:rgba(0,0,0,.25); margin-top:6px; }
+    #panel .media { padding:28px 24px 24px; }
+    #panel .fig { width:100%; height:100%; align-items:center; justify-content:center; }
+    #panel .fig img, #panel .fig video { width:100%; height:auto; max-height:calc(100% - 60px); object-fit:contain; }
+    #panel .meta { align-self:stretch; text-align:center; font-size:12px; }
+    #panel .meta .s { align-items:center; }
   }
 </style>
 </head>
@@ -368,7 +381,16 @@ const panel = document.getElementById('panel'), media = panel.querySelector('.me
 const meta = panel.querySelector('.meta');
 // the tab collapses the card; reopening brings back the piece that was open
 let last = null;
-panel.querySelector('.tab').addEventListener('click', e => { e.stopPropagation(); if (document.body.classList.contains('open')) close(); else if (last) open(last); });
+const tab = panel.querySelector('.tab');
+const toggle = () => { if (document.body.classList.contains('open')) close(); else if (last) open(last); };
+let tabY = null, tabMoved = false;
+tab.addEventListener('pointerdown', e => { e.stopPropagation(); tabY = e.clientY; tabMoved = false; tab.setPointerCapture(e.pointerId); });
+tab.addEventListener('pointermove', e => { if (tabY === null) return; const dy = e.clientY - tabY, isOpen = document.body.classList.contains('open');
+  if ((isOpen && dy > 40) || (!isOpen && dy < -30)) { tabY = null; tabMoved = true; toggle(); } });
+tab.addEventListener('pointerup', () => { tabY = null; });
+tab.addEventListener('click', e => { e.stopPropagation(); if (!tabMoved) toggle(); tabMoved = false; });
+// on the Playground page, hide the map controls behind the sheet while it's up
+const tellSheet = () => { if (QS.has('embed') && parent !== window && innerWidth <= 700) parent.postMessage({ bwSheet: document.body.classList.contains('open') }, location.origin); };
 const order = nodes.filter(n => n.kind === 'work');
 let cur = null;
 const sound = i => { if (parent !== window) parent.postMessage({ bwSound: i }, location.origin); };
@@ -388,11 +410,12 @@ function open(n, quiet) {
   hot = undefined; highlight(n);
   const wasOpen = document.body.classList.contains('open');
   document.body.classList.add('open'); panel.setAttribute('aria-hidden', 'false');
+  tellSheet();
   // keep the clicked piece in view once the stage narrows
   setTimeout(() => { const r = stage.getBoundingClientRect(), sx = view.x + n.x * view.s, sy = view.y + n.y * view.s;
     if (sx < 60 || sx > r.width - 60 || sy < 60 || sy > r.height - 60) glide(r.width / 2 - n.x * view.s, r.height / 2 - n.y * view.s, view.s); }, wasOpen ? 0 : 560);
 }
-function close() { if (!document.body.classList.contains('open')) return; sound(2); document.body.classList.remove('open'); panel.setAttribute('aria-hidden', 'true'); nodes.forEach(x => x.el.classList.remove('sel')); cur = null; hot = undefined; highlight(null); setTimeout(() => { if (!cur) media.innerHTML = ''; }, 560); }
+function close() { if (!document.body.classList.contains('open')) return; sound(2); document.body.classList.remove('open'); tellSheet(); panel.setAttribute('aria-hidden', 'true'); nodes.forEach(x => x.el.classList.remove('sel')); cur = null; hot = undefined; highlight(null); setTimeout(() => { if (!cur) media.innerHTML = ''; }, 560); }
 panel.querySelector('.x').onclick = close;
 addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 </script>
