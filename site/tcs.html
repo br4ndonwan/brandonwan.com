@@ -922,6 +922,7 @@
     @media (prefers-reduced-motion: reduce) { .tcs-crit-notes { clip-path: none !important; } }
     /* Lesson 01: moodboard → presented board. Old steps out (ease-in), new settles in after it (ease-out) */
     #tcsTaste .tcs-pile, #tcsTaste .tcs-board { left: 0; top: 0; width: 666px; height: 385px; display: block; }
+    #tcsTaste .tcs-launch { left: 91px; top: 34px; width: 484.28px; height: 318.15px; object-fit: cover; background: #bababa; }
     #tcsTaste .tcs-pile { transition: opacity 250ms cubic-bezier(0.23, 1, 0.32, 1) 100ms; }
     #tcsTaste.is-on .tcs-pile { opacity: 0; transition: opacity 150ms cubic-bezier(0.55, 0, 1, 0.45); }
     #tcsTaste .tcs-board { opacity: 0; transition: opacity 150ms cubic-bezier(0.55, 0, 1, 0.45); }
@@ -996,9 +997,9 @@
     <section class="row is-section rf-section" id="section-taste" data-nav="Leaning on my taste">
       <p class="e-label">Lesson 01</p>
       <div class="e-media">
-        <div class="tcs-panel" id="tcsTaste" role="button" tabindex="0" aria-pressed="false" aria-label="My messy moodboard. Click to see the board I presented.">
+        <div class="tcs-panel" id="tcsTaste" role="button" tabindex="0" aria-pressed="false" aria-label="My messy moodboard. Click to see the launch video it became.">
         <div class="tcs-inner"></div>
-        <span class="tcs-hint" data-a="See what I presented" data-b="Back to the moodboard">See what I presented</span>
+        <span class="tcs-hint" data-a="See the result" data-b="Back to the moodboard">See the result</span>
       </div>
       </div>
       <div class="e-body">
@@ -1687,8 +1688,12 @@
     /* Taste: the messy moodboard, then the board I presented. The grey box stays put; only what's inside it swaps */
     taste.innerHTML = `<div class="tcs-abs" style="left:91px;top:34px;width:484.28px;height:318.15px;background:#bababa"></div>` +
       `<img class="tcs-abs tcs-pile" src="VIDEO%20ASSETS/TCS/tcs-taste-pile.webp" width="1998" height="1155" alt="" loading="lazy">` +
-      `<img class="tcs-abs tcs-board" src="VIDEO%20ASSETS/TCS/tcs-taste-presented.webp" width="1998" height="1155" alt="" loading="lazy">`;
-    function layoutTaste() {} /* state lives in CSS (.is-on) */
+      `<video class="tcs-abs tcs-board tcs-launch" muted loop playsinline preload="none" poster="VIDEO%20ASSETS/TCS/tcs-taste-result-poster.jpg" aria-label="The Refinery launch video"><source src="VIDEO%20ASSETS/TCS/tcs-taste-result.mp4" type="video/mp4"></video>`;
+    /* the switch swaps the moodboard for the launch video it led to; the video only plays while it's showing */
+    function layoutTaste(on) {
+      const v = taste.querySelector('.tcs-launch'); if (!v) return;
+      if (on) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause();
+    }
 
     /* Wine: notes I used to say out loud */
     const NOTES = [
@@ -1732,7 +1737,7 @@
 
     const RUN = { tcsTaste: layoutTaste, tcsWine: on => { if (on) openWine(); }, tcsCare: layoutCare };
     /* Each panel gets a visible switch under it (works the same with touch, no hover needed) */
-    const LABEL = { tcsTaste: 'Show what I presented', tcsWine: 'Show the reasoning', tcsCare: 'Show my notes' };
+    const LABEL = { tcsTaste: 'Show the result', tcsWine: 'Show the reasoning', tcsCare: 'Show my notes' };
     document.querySelectorAll('.tcs-panel').forEach(panel => {
       const inner = panel.querySelector('.tcs-inner'), hint = panel.querySelector('.tcs-hint');
       if (hint) hint.remove();
