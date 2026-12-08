@@ -54,7 +54,8 @@
     .txt .ab-eyebrow + ul{ margin-top:10px !important; }
     .songs li{ padding:0; } .songs li::before{ content:none; }
     .txt .songs{ margin-top:31px !important; }   /* the general list rule zeroes this; the songs need the same gap as the rest of the column */
-    .songs li + li{ margin-top:2px; }
+    .songs li + li{ margin-top:6px; }
+    .songs .cov{ width:22px; height:22px; border-radius:5px; object-fit:cover; background:#eee; flex:none; }   /* same as the album covers in the suggestions row */
     .songs button{ color:var(--faint); transition:color .2s var(--ease); display:inline-flex; align-items:center; gap:8px; }
     .songs button:hover, .songs button.on{ color:var(--ink); }
     .songs .eq{ display:inline-flex; gap:2px; align-items:flex-end; height:10px; width:12px; opacity:0; transition:opacity .2s; }
@@ -199,9 +200,9 @@
         <p class="reveal ab-eyebrow">Everybody has a little gimmick on their portfolio, right?</p>
         <p class="reveal">Play around with this MPC I built. Hit the pads and experience music in a different way. I'll be adding more tracks to chop or load, so send me suggestions!</p>
         <ul class="songs reveal">
-          <li><button type="button" data-song="runaway" class="on">Runaway<span class="eq"><i></i><i></i><i></i></span></button></li>
-          <li><button type="button" data-song="preacher">To You With Love<span class="eq"><i></i><i></i><i></i></span></button></li>
-          <li><button type="button" data-song="memes">Meme Board<span class="eq"><i></i><i></i><i></i></span></button></li>
+          <li><button type="button" data-song="runaway" class="on"><img class="cov" src="ABOUT/covers/runaway.webp" alt="" width="22" height="22">Runaway<span class="eq"><i></i><i></i><i></i></span></button></li>
+          <li><button type="button" data-song="preacher"><img class="cov" src="ABOUT/covers/preacher.webp" alt="" width="22" height="22">To You With Love<span class="eq"><i></i><i></i><i></i></span></button></li>
+          <li><button type="button" data-song="memes"><img class="cov" src="ABOUT/covers/memes.webp" alt="" width="22" height="22">Meme Board<span class="eq"><i></i><i></i><i></i></span></button></li>
         </ul>
         <div class="sugg reveal" id="sugg"></div>
       </div>
