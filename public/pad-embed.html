@@ -1194,16 +1194,17 @@ if (document.fonts) document.fonts.ready.then(wake);
 /* the About page's "Hit the pads" line: hovering it lights every pad white */
 let padsLit = false, litK = 0, litGoal = 0, litRun = false;
 function lightPads(on) {
-  litGoal = on ? 1 : 0; padsLit = true;   // padsLit stays on while it fades out, so the first-visit pulse doesn't fight it
+  litGoal = on ? 1 : 0; padsLit = true;   // hover: fade a pulsing glow in; leave: fade it out (padsLit stays on until it is gone, so the first-visit pulse does not fight it)
   if (litRun) return; litRun = true;
   let last = performance.now();
   (function fade(now) {
     const dt = Math.min((now - last)/1000, 0.05); last = now;
     litK += Math.sign(litGoal - litK) * Math.min(Math.abs(litGoal - litK), dt/0.3);   // about 0.3 s in or out
-    const e = litK*litK*(3 - 2*litK);   // ease in and out
-    for (let n = 1; n <= 16; n++) { const m = pads[n] && pads[n].userData.mat; if (m) { m.emissive.set('#ffffff'); m.emissiveIntensity = pads[n].userData.empty ? 0 : e*0.32; } }   // pads with no sound stay dark
+    const e = litK*litK*(3 - 2*litK);   // ease the whole effect in and out
+    const k = (Math.sin(now / 420) + 1) / 2;   // and pulse underneath it, like the first-visit glow
+    for (let n = 1; n <= 16; n++) { const m = pads[n] && pads[n].userData.mat; if (m) { m.emissive.set('#ffffff'); m.emissiveIntensity = pads[n].userData.empty ? 0 : e*(0.04 + k*0.26); } }   // pads with no sound stay dark
     wake();
-    if (litK !== litGoal) requestAnimationFrame(fade); else { litRun = false; if (!litGoal) padsLit = false; }
+    if (litGoal || litK > 0) requestAnimationFrame(fade); else { litRun = false; padsLit = false; }   // keeps pulsing while hovered
   })(last);
 }
 window.mixer = {lightPads, setBank, stopAll, setVolume, get volume() { return volume; }, resetView, viewMoved, scene, camera, controls, pads, pressables, trigger, buffers, handleFiles, loadVisitor, loadFromUrl, backToDefault, drawLCD, get voices() { return voices; }};
