@@ -101,12 +101,37 @@
     :root { --panel:100vw; }
     body.open #stage { right:0; }
   }
+
+  /* floating card: inset from the edges, rounded, a grip on its left edge to resize it */
+  :root { --gap:20px; }
+  #panel { top:var(--gap); right:var(--gap); bottom:var(--gap); border-radius:16px; background:#EEEEEE; transform:translateX(calc(100% + var(--gap) + 8px)); }
+  body.open #stage { right:calc(var(--panel) + var(--gap)); }
+  #panel .x { display:none; }
+  #panel .grip { position:absolute; left:0; top:0; bottom:0; width:16px; cursor:ew-resize; touch-action:none; }
+  #panel .grip::after { content:''; position:absolute; left:6px; top:50%; width:3px; height:28px; margin-top:-14px; border-radius:2px; background:rgba(0,0,0,.22); transition:background .2s; }
+  #panel .grip:hover::after, body.resizing #panel .grip::after { background:rgba(0,0,0,.45); }
+  body.resizing, body.resizing * { cursor:ew-resize !important; user-select:none; }
+  body.resizing #panel, body.resizing #stage { transition:none; }
+  #panel .media { padding:48px 40px; }
+  #panel .fig { display:flex; flex-direction:column; max-width:100%; max-height:100%; }
+  #panel .fig img, #panel .fig video { min-height:0; flex:0 1 auto; }
+  #panel .meta { padding:14px 0 0; font-size:11px; line-height:1.45; }
+  #panel .meta .s { flex-direction:column; gap:0; }
+  #panel .meta .g { display:none; }
+  @media (max-width:700px) {
+    :root { --gap:0px; }
+    #panel { border-radius:0; }
+    body.open #stage { right:0; }
+    #panel .x { display:block; }
+    #panel .grip { display:none; }
+  }
 </style>
 </head>
 <body>
 <div id="stage"><div id="world"><svg id="links"></svg></div></div>
 <aside id="panel" aria-hidden="true">
   <button class="x" aria-label="Close">✕</button>
+  <div class="grip" aria-hidden="true"></div>
   <div class="media"></div>
   <div class="meta"><div class="t"></div><div class="s"><span class="c"></span><span class="d"></span><span class="g"></span></div>
     </div>
@@ -420,6 +445,14 @@ function focusHub(n) { const r = stage.getBoundingClientRect(), s = Math.max(vie
 
 // ── Panel
 const panel = document.getElementById('panel'), media = panel.querySelector('.media');
+const meta = panel.querySelector('.meta');
+// drag the grip to make the card wider or narrower
+panel.querySelector('.grip').addEventListener('pointerdown', e => {
+  e.preventDefault(); e.stopPropagation(); document.body.classList.add('resizing');
+  const mv = ev => { const w = Math.min(innerWidth * 0.7, Math.max(320, innerWidth - ev.clientX - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gap')))); document.documentElement.style.setProperty('--panel', w + 'px'); };
+  const up = () => { document.body.classList.remove('resizing'); removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up);
+});
 const order = nodes.filter(n => n.kind === 'work');
 let cur = null;
 const sound = i => { if (parent !== window) parent.postMessage({ bwSound: i }, location.origin); };
@@ -429,7 +462,8 @@ function open(n, quiet) {
   media.innerHTML = '';
   const m = it.vid ? Object.assign(document.createElement('video'), { src: it.full, poster: it.poster, muted: true, loop: true, autoplay: true, playsInline: true })
                    : Object.assign(document.createElement('img'), { src: it.full, alt: it.title });
-  media.appendChild(m);
+  const fig = document.createElement('div'); fig.className = 'fig';   // the details sit right under the piece
+  fig.append(m, meta); media.appendChild(fig);
   panel.querySelector('.t').textContent = it.title;
   panel.querySelector('.c').textContent = it.code;
   panel.querySelector('.d').textContent = it.date.replace(/(\d{4})(\d\d)(\d\d)/, '$1.$2.$3');
