@@ -109,7 +109,7 @@
   <button class="x" aria-label="Close">✕</button>
   <div class="media"></div>
   <div class="meta"><div class="t"></div><div class="s"><span class="c"></span><span class="d"></span><span class="g"></span></div>
-    <div class="nav"><button class="prev">Previous</button><button class="next">Next</button></div></div>
+    </div>
 </aside>
 <p id="hint">Drag or swipe to move · pinch to zoom · click a piece</p>
 <script>
@@ -317,6 +317,7 @@ stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel',
 // ── Hover highlight
 let hot = null;
 function highlight(n) {
+  n = n || cur;   // the open piece stays highlighted when the pointer is elsewhere
   if (n === hot) return; hot = n;
   document.body.classList.toggle('dim', !!n);
   const set = n ? new Set([n, ...nbrs.get(n)]) : new Set();
@@ -354,18 +355,16 @@ function open(n, quiet) {
   panel.querySelector('.d').textContent = it.date.replace(/(\d{4})(\d\d)(\d\d)/, '$1.$2.$3');
   panel.querySelector('.g').textContent = (CATS.find(c => c[0] === it.cat) || [, ''])[1];
   nodes.forEach(x => x.el.classList.toggle('sel', x === n));
+  hot = undefined; highlight(n);
   const wasOpen = document.body.classList.contains('open');
   document.body.classList.add('open'); panel.setAttribute('aria-hidden', 'false');
   // keep the clicked piece in view once the stage narrows
   setTimeout(() => { const r = stage.getBoundingClientRect(), sx = view.x + n.x * view.s, sy = view.y + n.y * view.s;
     if (sx < 60 || sx > r.width - 60 || sy < 60 || sy > r.height - 60) glide(r.width / 2 - n.x * view.s, r.height / 2 - n.y * view.s, view.s); }, wasOpen ? 0 : 560);
 }
-function close() { if (!document.body.classList.contains('open')) return; sound(2); document.body.classList.remove('open'); panel.setAttribute('aria-hidden', 'true'); nodes.forEach(x => x.el.classList.remove('sel')); cur = null; setTimeout(() => { if (!cur) media.innerHTML = ''; }, 560); }
+function close() { if (!document.body.classList.contains('open')) return; sound(2); document.body.classList.remove('open'); panel.setAttribute('aria-hidden', 'true'); nodes.forEach(x => x.el.classList.remove('sel')); cur = null; hot = undefined; highlight(null); setTimeout(() => { if (!cur) media.innerHTML = ''; }, 560); }
 panel.querySelector('.x').onclick = close;
-const step = d => { if (!cur) return; const i = order.indexOf(cur); open(order[(i + d + order.length) % order.length]); };
-panel.querySelector('.prev').onclick = () => step(-1);
-panel.querySelector('.next').onclick = () => step(1);
-addEventListener('keydown', e => { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 </script>
 </body>
 </html>
