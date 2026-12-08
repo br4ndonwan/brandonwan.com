@@ -180,6 +180,12 @@
     .zoom .zs { min-width:38px; width:38px; padding:0; }
     .zoom svg { display:block; width:16px; height:16px; }
     @media (max-width:640px) { .is-map .mode, .is-map .zoom { bottom:calc(108px + env(safe-area-inset-bottom)); } }
+    /* phones, map view: the page behind the map doesn't scroll, and the nav stays pinned to the bottom */
+    @media (max-width:640px) {
+      html:has(.pg.is-map), html:has(.pg.is-map) body { height:100%; overflow:hidden; overscroll-behavior:none; }
+      html:has(.pg.is-map) .bw-nav.is-dock { position:fixed; z-index:30; left:clamp(20px,3.333vw,48px); right:clamp(20px,3.333vw,48px); bottom:calc(24px + env(safe-area-inset-bottom)); margin:0 !important; touch-action:none; }
+      html:has(.pg.is-map) #bw-footer { display:none; }
+    }
     @media (prefers-reduced-motion:reduce) { .box { animation:none; } .vw, .vp, .vw * { transition:none !important; } }
   </style>
   <script src="bw-nav.js" defer blocking="render"></script>
