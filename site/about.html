@@ -74,6 +74,7 @@
       transition:opacity .2s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1), background-color .2s var(--ease), scale .15s var(--ease); }
     .reset.show{ opacity:1; transform:none; pointer-events:auto; }
     .reset{ position:relative; z-index:2; }   /* the 3D scene's frame hangs below the machine; keep the button above it so clicks land */
+    .padhint{ cursor:default; text-decoration:underline; text-decoration-color:rgba(42,38,34,.25); text-underline-offset:3px; }
     .reset:hover{ background:#f2f2f2; }
     .reset:active{ scale:.98; }
 
@@ -199,7 +200,7 @@
       </div>
       <div class="txt txt2">
         <p class="reveal ab-eyebrow">Everybody has a little gimmick on their portfolio, right?</p>
-        <p class="reveal">Play around with this MPC I built. Hit the pads and experience music in a different way. I'll be adding more tracks to chop or load, so send me suggestions!</p>
+        <p class="reveal">Play around with this MPC I built. <span class="padhint">Hit the pads and have some fun with it.</span> I'll be adding more tracks to chop or load, so send me suggestions!</p>
         <ul class="songs reveal">
           <li><button type="button" data-song="runaway" class="on"><img class="cov" src="ABOUT/covers/runaway.webp" alt="" width="22" height="22">Runaway<span class="eq"><i></i><i></i><i></i></span></button></li>
           <li><button type="button" data-song="preacher"><img class="cov" src="ABOUT/covers/preacher.webp" alt="" width="22" height="22">To You With Love<span class="eq"><i></i><i></i><i></i></span></button></li>
@@ -241,6 +242,10 @@
       if(mixer()) mixer().setBank(s.bank); else { pendingBank=s.bank; if(frame.src){ const w=setInterval(()=>{ if(mixer()){ clearInterval(w); mixer().setBank(pendingBank); } },100); } else bootMPC(); }
     }));
 
+    // hovering the "Hit the pads" line lights the pads up white
+    const ph=document.querySelector('.padhint');
+    ph.addEventListener('pointerenter',()=>{const m=mixer(); m&&m.lightPads&&m.lightPads(true);});
+    ph.addEventListener('pointerleave',()=>{const m=mixer(); m&&m.lightPads&&m.lightPads(false);});
     const reset=document.querySelector('.reset');
     reset.onclick=()=>mixer()&&mixer().resetView();
     // the little bars move while a pad is sounding

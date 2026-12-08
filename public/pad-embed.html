@@ -1168,7 +1168,45 @@ if (document.fonts) document.fonts.ready.then(wake);
 { const d = drawLCD; drawLCD = function () { const r = d.apply(this, arguments); wake(); return r; }; }
 { const rv = resetView; resetView = function () { const r = rv.apply(this, arguments); wake(); return r; }; }
 { const sb = setBank; setBank = function () { const r = sb.apply(this, arguments); wake(); return r; }; }
-window.mixer = {setBank, stopAll, setVolume, get volume() { return volume; }, resetView, viewMoved, scene, camera, controls, pads, pressables, trigger, buffers, handleFiles, loadVisitor, loadFromUrl, backToDefault, drawLCD, get voices() { return voices; }};
+/* first visit: the pads breathe a light white until one is hit. The first pad hit
+   (or a drag of the view after a few seconds) dismisses it for good. */
+(() => {
+  let seen = false; try { seen = localStorage.getItem('mpcCoach') === '1'; } catch (e) {}
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') seen = false;   // always show it when testing locally
+  if (seen) return;
+  const glow = new THREE.Color('#ffffff'), v = new THREE.Vector3();
+  let on = true, t0 = performance.now();
+  function step() {
+    if (!on) return;
+    const k = (Math.sin((performance.now() - t0) / 420) + 1) / 2;
+    if (!padsLit) for (let n = 1; n <= 16; n++) { const m = pads[n] && pads[n].userData.mat; if (m) { m.emissive.copy(glow); m.emissiveIntensity = pads[n].userData.empty ? 0 : 0.06 + k*0.34; } }
+    wake(); requestAnimationFrame(step);
+  }
+  function done() {
+    if (!on) return; on = false;
+    try { localStorage.setItem('mpcCoach', '1'); } catch (e) {}
+    if (!padsLit) for (let n = 1; n <= 16; n++) { const m = pads[n] && pads[n].userData.mat; if (m) m.emissiveIntensity = 0; }
+    wake();
+  }
+  const tr = trigger; trigger = function () { done(); return tr.apply(this, arguments); };
+  setTimeout(() => requestAnimationFrame(step), 600);
+})();
+/* the About page's "Hit the pads" line: hovering it lights every pad white */
+let padsLit = false, litK = 0, litGoal = 0, litRun = false;
+function lightPads(on) {
+  litGoal = on ? 1 : 0; padsLit = true;   // padsLit stays on while it fades out, so the first-visit pulse doesn't fight it
+  if (litRun) return; litRun = true;
+  let last = performance.now();
+  (function fade(now) {
+    const dt = Math.min((now - last)/1000, 0.05); last = now;
+    litK += Math.sign(litGoal - litK) * Math.min(Math.abs(litGoal - litK), dt/0.3);   // about 0.3 s in or out
+    const e = litK*litK*(3 - 2*litK);   // ease in and out
+    for (let n = 1; n <= 16; n++) { const m = pads[n] && pads[n].userData.mat; if (m) { m.emissive.set('#ffffff'); m.emissiveIntensity = pads[n].userData.empty ? 0 : e*0.32; } }   // pads with no sound stay dark
+    wake();
+    if (litK !== litGoal) requestAnimationFrame(fade); else { litRun = false; if (!litGoal) padsLit = false; }
+  })(last);
+}
+window.mixer = {lightPads, setBank, stopAll, setVolume, get volume() { return volume; }, resetView, viewMoved, scene, camera, controls, pads, pressables, trigger, buffers, handleFiles, loadVisitor, loadFromUrl, backToDefault, drawLCD, get voices() { return voices; }};
 document.getElementById('load').remove();
 wake();
 }
