@@ -1191,10 +1191,11 @@
 
     function copyEmail(btn) {
       navigator.clipboard.writeText('hello@brandonwan.ca').then(() => {
+        // a second click while it shows the tick restarts the timer; it never saves the tick as the 'original'
+        if (!btn.dataset.orig) btn.dataset.orig = btn.innerHTML;
         btn.classList.add('copied');
-        const original = btn.innerHTML;
         btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 13 13" fill="none"><polyline points="2,7 5,10 11,3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-        setTimeout(() => { btn.innerHTML = original; btn.classList.remove('copied'); }, 1800);
+        clearTimeout(btn._t); btn._t = setTimeout(() => { btn.innerHTML = btn.dataset.orig; btn.classList.remove('copied'); }, 1800);
       });
     }
 

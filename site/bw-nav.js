@@ -248,7 +248,7 @@
         var b = document.createElement('button'); b.type = 'button'; b.textContent = s.name; b.setAttribute('role', 'menuitem');
         b.addEventListener('click', function () {
           rows.forEach(function (r, k) { r.classList.toggle('is-on', k === i); }); pin.style.transform = 'translateY(' + b.offsetTop + 'px)';
-          setTimeout(function () { setOpen(false); set(i); jump(i); }, 160);
+          setOpen(false); set(i); jump(i);   // act on the click; the menu fades out while the page moves
         });
         list.append(b); return b;
       });

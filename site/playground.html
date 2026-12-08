@@ -504,7 +504,8 @@
           stage.classList.remove('swap'); info.classList.remove('swap');
           const u = new URL(location.href); u.searchParams.set('p', it.code); history.replaceState(null, '', u);
         };
-        if (animate) { stage.classList.add('swap'); info.classList.add('swap'); setTimeout(put, 140); } else put();
+        clearTimeout(show.t);   // quick Next/Previous: only the newest piece gets put in
+        if (animate) { stage.classList.add('swap'); info.classList.add('swap'); show.t = setTimeout(put, 140); } else put();
       }
       function open(l, i) {
         list = l; at = Math.max(0, i); show(false); opened = true;
@@ -512,7 +513,7 @@
         document.documentElement.style.overflow = 'hidden';
       }
       function close() {
-        if (!opened) return; opened = false;
+        if (!opened) return; opened = false; clearTimeout(show.t);
         el.classList.remove('open'); el.setAttribute('aria-hidden', 'true');
         document.documentElement.style.overflow = '';
         const u = new URL(location.href); u.searchParams.delete('p'); history.replaceState(null, '', u);

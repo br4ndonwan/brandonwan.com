@@ -380,7 +380,8 @@ apply();
 // trackpad: two fingers move around the canvas; pinch (ctrlKey) zooms. A mouse wheel zooms, toward the pointer.
 // A mouse wheel moves in whole notches (multiples of 120, or lines in Firefox); a trackpad sends small smooth amounts.
 const isMouseWheel = e => e.deltaMode === 1 || (e.deltaX === 0 && e.wheelDeltaY && Math.abs(e.wheelDeltaY) % 120 === 0);
-stage.addEventListener('wheel', e => {
+stage.addEventListener('wheel', e => { glide.id = (glide.id || 0) + 1;   // grabbing or zooming stops a glide where it is
+
   e.preventDefault(); touched = true;
   const mouse = !e.ctrlKey && isMouseWheel(e);
   if (e.ctrlKey || mouse) {
@@ -404,7 +405,8 @@ function zoomBy(f) {
 }
 
 function toWorld(cx, cy) { const r = stage.getBoundingClientRect(); return [(cx - r.left - view.x) / view.s, (cy - r.top - view.y) / view.s]; }
-stage.addEventListener('pointerdown', e => {
+stage.addEventListener('pointerdown', e => { glide.id = (glide.id || 0) + 1;   // grabbing or zooming stops a glide where it is
+
   pointers.set(e.pointerId, [e.clientX, e.clientY]);
   if (pointers.size === 2) { const [p, q] = [...pointers.values()]; pinch = { d: Math.hypot(p[0] - q[0], p[1] - q[1]), s: view.s }; drag = null; pan = null; return; }
   moved = false; stage.setPointerCapture(e.pointerId);
@@ -444,8 +446,8 @@ document.head.insertAdjacentHTML('beforeend', '<style>body.dim .n:not(.hot){opac
 
 // clicking a branch glides the camera to it
 function glide(tx, ty, ts) {
-  const from = { ...view }, t0 = performance.now();
-  (function step(t) { const p = Math.min(1, (t - t0) / 650), e = 1 - Math.pow(1 - p, 4);
+  const from = { ...view }, t0 = performance.now(), id = glide.id = (glide.id || 0) + 1;   // a new glide takes over from wherever the view is
+  (function step(t) { if (id !== glide.id) return; const p = Math.min(1, (t - t0) / 650), e = 1 - Math.pow(1 - p, 4);
     view.x = from.x + (tx - from.x) * e; view.y = from.y + (ty - from.y) * e; view.s = from.s + (ts - from.s) * e; apply();
     if (p < 1) requestAnimationFrame(step); })(t0);
 }
@@ -477,7 +479,7 @@ function open(n, quiet) {
   const wasOpen = document.body.classList.contains('open');
   document.body.classList.add('open'); panel.setAttribute('aria-hidden', 'false');
   // keep the clicked piece in view once the stage narrows
-  setTimeout(() => { const r = stage.getBoundingClientRect(), sx = view.x + n.x * view.s, sy = view.y + n.y * view.s;
+  clearTimeout(open.t); open.t = setTimeout(() => { if (cur !== n) return; const r = stage.getBoundingClientRect(), sx = view.x + n.x * view.s, sy = view.y + n.y * view.s;
     if (sx < 60 || sx > r.width - 60 || sy < 60 || sy > r.height - 60) glide(r.width / 2 - n.x * view.s, r.height / 2 - n.y * view.s, view.s); }, wasOpen ? 0 : 560);
 }
 function close() { if (!document.body.classList.contains('open')) return; sound(2); document.body.classList.remove('open'); panel.setAttribute('aria-hidden', 'true'); nodes.forEach(x => x.el.classList.remove('sel')); cur = null; hot = undefined; highlight(null); setTimeout(() => { if (!cur) media.innerHTML = ''; }, 560); }
