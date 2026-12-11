@@ -1,7 +1,8 @@
 /* A small pause / play button on every case-study video (the ones marked data-play).
    Not on the cover at the top, the next-case-study card, or the animated drawings.
    It sits in the bottom-right corner in a frosted square, shows when you point at the video,
-   and stays visible while the video is paused. On phones it's always there. */
+   and stays visible while the video is paused. Only hovering the video itself (or the button) shows it,
+   so a picture sharing the same box doesn't. On phones it's always there. */
 
 const CSS = `
 .bw-vp { position:absolute; right:12px; bottom:12px; z-index:2; display:flex; align-items:center; justify-content:center;
@@ -13,7 +14,7 @@ const CSS = `
 .bw-vp svg { display:block; width:12px; height:12px; }
 .bw-vp .i-play { display:none; }
 .bw-vp.held .i-play { display:block; } .bw-vp.held .i-pause { display:none; }
-.bw-vh:hover > .bw-vp, .bw-vp.held { opacity:1; }
+.bw-vp.show, .bw-vp:hover, .bw-vp.held { opacity:1; }
 @media (hover:none) { .bw-vp { opacity:1; } }
 `;
 const ICONS = '<svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="2" width="2.4" height="8" rx=".8" fill="currentColor"/><rect x="7.1" y="2" width="2.4" height="8" rx=".8" fill="currentColor"/></svg>'
@@ -35,6 +36,11 @@ function add(v) {
     label();
   };
   label(); box.appendChild(b);
+  // show on hover of the video itself, not the whole box (a picture can sit beside it)
+  const off = e => { const t = e.relatedTarget; if (t !== v && t !== b && !b.contains(t)) b.classList.remove('show'); };
+  v.addEventListener('mouseenter', () => b.classList.add('show'));
+  v.addEventListener('mouseleave', off);
+  b.addEventListener('mouseleave', off);
   // pin it to the video's own bottom-right corner, even when a caption or another picture shares the box
   const place = () => {
     b.style.top = (v.offsetTop + v.offsetHeight - 44) + 'px';
