@@ -304,20 +304,29 @@
     function now(m) { return m._pending != null ? m._pending : m.currentTime; }
     function start(m) { var p = m.play(); if (p && p.catch) p.catch(function () {}); }
     // videos with data-hls stream from Mux, so each viewer gets the sharpest version their screen and connection can take.
-    // Safari plays the stream itself; other browsers load hls.js the first time a video comes near the screen.
-    // If neither works, the video falls back to its MP4 <source>.
+    // hls.js loads the first time a video comes near the screen. If the stream can't play, the video uses its MP4 <source>.
     function attach(v, cb) {
       var u = v.dataset.hls;
       if (!u || v._hls === 2) { if (cb) cb(); return; }
       (v._hlsWait = v._hlsWait || []).push(cb);
+      if (cb) v._hlsPlay = true;   // someone wants it playing, so a fallback should keep it playing
       if (v._hls === 1) return;
       v._hls = 1;
       function done() { v._hls = 2; var w = v._hlsWait; v._hlsWait = []; w.forEach(function (f) { if (f) f(); }); }
+      function mp4() {   // the stream failed: drop back to the MP4 <source> and carry on
+        if (v._hlsPlayer) { v._hlsPlayer.destroy(); v._hlsPlayer = null; }
+        var on = !v.paused || v._hlsPlay; v.removeAttribute('src'); v.load(); if (on) start(v);
+      }
       function use() {
-        if (window.Hls && Hls.isSupported()) { var h = new Hls({ startLevel: -1 }); h.loadSource(u); h.attachMedia(v); v._hlsPlayer = h; }
+        if (window.Hls && Hls.isSupported()) {
+          var h = new Hls({ startLevel: -1 }); h.loadSource(u); h.attachMedia(v); v._hlsPlayer = h;
+          h.on(Hls.Events.ERROR, function (e, d) { if (d.fatal) mp4(); });
+        } else if (v.canPlayType('application/vnd.apple.mpegurl')) { v.src = u; v.addEventListener('error', mp4, { once: true }); }
         done();
       }
-      if (v.canPlayType('application/vnd.apple.mpegurl')) { v.src = u; return done(); }
+      // Browsers with MediaSource use hls.js (some Chrome builds say they play HLS natively and then fail);
+      // only older iPhones without it play the stream natively.
+      if (!window.MediaSource && !window.ManagedMediaSource && v.canPlayType('application/vnd.apple.mpegurl')) { v.src = u; v.addEventListener('error', mp4, { once: true }); return done(); }
       if (window.Hls) return use();
       var s = document.querySelector('script[data-hls-lib]');
       if (!s) { s = document.createElement('script'); s.src = 'lib/hls.light.min.js'; s.setAttribute('data-hls-lib', ''); document.head.appendChild(s); }
