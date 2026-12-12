@@ -329,7 +329,7 @@
       if (!window.MediaSource && !window.ManagedMediaSource && v.canPlayType('application/vnd.apple.mpegurl')) { v.src = u; v.addEventListener('error', mp4, { once: true }); return done(); }
       if (window.Hls) return use();
       var s = document.querySelector('script[data-hls-lib]');
-      if (!s) { s = document.createElement('script'); s.src = 'lib/hls.light.min.js'; s.setAttribute('data-hls-lib', ''); document.head.appendChild(s); }
+      if (!s) { s = document.createElement('script'); s.src = 'lib/hls.min.js'; s.setAttribute('data-hls-lib', ''); document.head.appendChild(s); }
       s.addEventListener('load', use); s.addEventListener('error', done);
     }
 
