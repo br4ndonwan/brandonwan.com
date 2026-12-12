@@ -5,6 +5,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { responsiveImages, scriptImages } from './images.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(process.argv[2] || path.join(here, '..', 'site'));
@@ -86,6 +87,7 @@ for (const [route, file] of Object.entries(PAGES)) {
   }
   let code = scripts.join('\n;\n').split('window.location.href = url;').join('window.__bwGo(url);');
   code = fixLinks(code);
+  code = scriptImages(code, route);
 
   // markup: the body without scripts, styles, comments or the footer slot (the app draws the footer)
   let html = body
@@ -94,6 +96,7 @@ for (const [route, file] of Object.entries(PAGES)) {
     .replace(/<footer id="bw-footer"><\/footer>/g, '')
     .replace(/<!--(?!\[)[\s\S]*?-->/g, '');
   html = fixLinks(html).replace(/\n\s*\n+/g, '\n').trim();
+  html = responsiveImages(html, route);
   // the old nav, menu and footer are still in the markup for the pages' scripts but never shown; keep
   // search engines from quoting them in results
   html = html.replace(/<(div|span|nav|footer)(\s[^>]*class="(?:nav-wrapper|mobile-nav-pill|mobile-nav-overlay|site-footer)[" ])/g, '<$1 data-nosnippet$2');

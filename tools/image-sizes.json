@@ -1,0 +1,755 @@
+{
+ "index": {
+  "icon_christmas.png": {
+   "sizes": "52px",
+   "min": 18,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Veritas/veritas-cover-v3.jpg": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Foodstash/foodstash_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Refinery/cover.jpg": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/MEC/mec_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/TCS/tcs-cover.jpg": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Yeezy/yzy_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Poster.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/UI Design.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Experimental.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Social Media.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  }
+ },
+ "about": {
+  "ABOUT/about-stage.jpg": {
+   "sizes": "(max-width: 760px) calc(52.73vw - 28px), (max-width: 1096px) calc(16.46vw - 16px), (max-width: 1960px) calc(12.85vw - 23px), calc(13.18vw - 28px)",
+   "min": 110,
+   "max": 373,
+   "above": true
+  },
+  "ABOUT/about-phone-v2.jpg": {
+   "sizes": "(max-width: 760px) calc(47.27vw - 26px), (max-width: 1096px) calc(14.94vw - 17px), (max-width: 2088px) calc(11.59vw - 22px), calc(11.64vw - 23px)",
+   "min": 98,
+   "max": 333,
+   "above": true
+  },
+  "ABOUT/covers/runaway.webp": {
+   "sizes": "22px",
+   "min": 22,
+   "max": 22
+  },
+  "ABOUT/covers/preacher.webp": {
+   "sizes": "22px",
+   "min": 22,
+   "max": 22
+  },
+  "ABOUT/covers/memes.webp": {
+   "sizes": "22px",
+   "min": 22,
+   "max": 22
+  }
+ },
+ "refinery": {
+  "VIDEO%20ASSETS/Refinery/problem-original-wordmark-hq.webp": {
+   "sizes": "(max-width: 896px) calc(100vw - 40px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 280,
+   "max": 1220
+  },
+  "VIDEO%20ASSETS/Refinery/cover-hq.jpg": {
+   "sizes": "(max-width: 896px) calc(100vw - 40px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 280,
+   "max": 1220
+  },
+  "VIDEO%20ASSETS/Refinery/website-mockup-hq.webp": {
+   "sizes": "(max-width: 896px) calc(66.67vw - 32px), (max-width: 1528px) calc(31.41vw - 16px), calc(33.3vw - 44px)",
+   "min": 181,
+   "max": 808
+  },
+  "VIDEO%20ASSETS/Refinery/poster-mockup-hq.jpg": {
+   "sizes": "(max-width: 896px) calc(33.33vw - 16px), (max-width: 1608px) calc(15.77vw - 9px), calc(16.63vw - 22px)",
+   "min": 91,
+   "max": 404
+  },
+  "VIDEO%20ASSETS/Refinery/world-1-conviction-hq.webp": {
+   "sizes": "(max-width: 896px) calc(85.94vw - 34px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 241,
+   "max": 1220
+  },
+  "VIDEO%20ASSETS/Refinery/world-2-logo-concepts-hq.jpg": {
+   "sizes": "(max-width: 896px) calc(85.94vw - 34px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 241,
+   "max": 1220
+  },
+  "VIDEO%20ASSETS/Refinery/world-3-establishing-hq.jpg": {
+   "sizes": "(max-width: 896px) calc(85.94vw - 34px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 241,
+   "max": 1220
+  },
+  "VIDEO%20ASSETS/Refinery/world-4-rough-concepts-hq.jpg": {
+   "sizes": "(max-width: 896px) calc(85.94vw - 34px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 241,
+   "max": 1220
+  },
+  "VIDEO%20ASSETS/Refinery/cells-1-cajal-hq.jpg": {
+   "sizes": "(max-width: 896px) calc(85.94vw - 34px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 241,
+   "max": 1220
+  },
+  "VIDEO%20ASSETS/Refinery/cells-2-structure-hq.webp": {
+   "sizes": "(max-width: 896px) calc(85.94vw - 34px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 241,
+   "max": 1220
+  },
+  "VIDEO%20ASSETS/Refinery/cells-3-wordmark-hq.webp": {
+   "sizes": "(max-width: 896px) calc(85.94vw - 34px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 241,
+   "max": 1220
+  },
+  "VIDEO%20ASSETS/Refinery/brand-website-hq.jpg": {
+   "sizes": "(max-width: 896px) calc(100vw - 40px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 280,
+   "max": 1220
+  },
+  "VIDEO%20ASSETS/Refinery/brand-social-hq.jpg": {
+   "sizes": "(max-width: 896px) calc(54.69vw - 27px), (max-width: 1552px) calc(25.77vw - 14px), calc(27.3vw - 37px)",
+   "min": 148,
+   "max": 662
+  },
+  "VIDEO%20ASSETS/Refinery/brand-graph-hq.webp": {
+   "sizes": "(max-width: 896px) calc(45.31vw - 21px), (max-width: 1536px) calc(21.36vw - 10px), calc(22.64vw - 30px)",
+   "min": 124,
+   "max": 550
+  },
+  "VIDEO%20ASSETS/Refinery/studio-hq.webp": {
+   "sizes": "(max-width: 896px) calc(100vw - 40px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 280,
+   "max": 1220
+  },
+  "icon_christmas.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Veritas/veritas-cover-v3.jpg": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Refinery/cover.jpg": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Foodstash/foodstash_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/MEC/mec_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Yeezy/yzy_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Poster.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/UI Design.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Experimental.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Social Media.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  }
+ },
+ "mec": {
+  "VIDEO%20ASSETS/MEC/cs-solution-events-f7.jpg": {
+   "sizes": "(max-width: 896px) calc(100vw - 40px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 280,
+   "max": 1220
+  },
+  "VIDEO%20ASSETS/MEC/cs-solution-community-f7.jpg": {
+   "sizes": "(max-width: 896px) calc(53.99vw - 27px), (max-width: 1560px) calc(25.46vw - 14px), calc(26.92vw - 36px)",
+   "min": 146,
+   "max": 653
+  },
+  "VIDEO%20ASSETS/MEC/cs-solution-coupon-f7.jpg": {
+   "sizes": "(max-width: 896px) calc(46.01vw - 21px), (max-width: 1552px) calc(21.91vw - 13px), calc(23vw - 30px)",
+   "min": 126,
+   "max": 559
+  },
+  "VIDEO%20ASSETS/MEC/cs-journey-chart-v3.png": {
+   "sizes": "(max-width: 896px) calc(100vw - 40px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 280,
+   "max": 1220
+  },
+  "VIDEO%20ASSETS/MEC/cs-ideas-website-f7.jpg": {
+   "sizes": "(max-width: 896px) calc(50vw - 24px), (max-width: 1560px) calc(23.63vw - 13px), calc(25vw - 34px)",
+   "min": 136,
+   "max": 606
+  },
+  "VIDEO%20ASSETS/MEC/cs-ideas-card-f7.jpg": {
+   "sizes": "(max-width: 896px) calc(50vw - 24px), (max-width: 1560px) calc(23.63vw - 13px), calc(25vw - 34px)",
+   "min": 136,
+   "max": 606
+  },
+  "VIDEO%20ASSETS/MEC/cs-workshop-f7.jpg": {
+   "sizes": "(max-width: 896px) calc(100vw - 40px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 280,
+   "max": 1220
+  },
+  "VIDEO%20ASSETS/MEC/cs-reframe-badge-f7.jpg": {
+   "sizes": "(max-width: 896px) calc(50vw - 24px), (max-width: 1560px) calc(23.63vw - 13px), calc(25vw - 34px)",
+   "min": 136,
+   "max": 606
+  },
+  "VIDEO%20ASSETS/MEC/cs-takeaways-team.jpg": {
+   "sizes": "(max-width: 896px) calc(100vw - 40px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 280,
+   "max": 1220
+  },
+  "icon_christmas.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Veritas/veritas-cover-v3.jpg": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Refinery/cover.jpg": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Foodstash/foodstash_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/MEC/mec_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Yeezy/yzy_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Poster.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/UI Design.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Experimental.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Social Media.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  }
+ },
+ "veritas": {
+  "VIDEO%20ASSETS/Veritas/solution-v2.jpg": {
+   "sizes": "(max-width: 896px) calc(100vw - 40px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 280,
+   "max": 1220
+  },
+  "VIDEO%20ASSETS/Veritas/labels-1-v4.png": {
+   "sizes": "(max-width: 896px) calc(85.94vw - 34px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 241,
+   "max": 1220
+  },
+  "VIDEO%20ASSETS/Veritas/labels-2-v4.png": {
+   "sizes": "(max-width: 896px) calc(85.94vw - 34px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 241,
+   "max": 1220
+  },
+  "VIDEO%20ASSETS/Veritas/badge-tooltip.jpg": {
+   "sizes": "(max-width: 896px) calc(50vw - 24px), (max-width: 1560px) calc(23.63vw - 13px), calc(25vw - 34px)",
+   "min": 136,
+   "max": 606
+  },
+  "VIDEO%20ASSETS/Veritas/badge-final.jpg": {
+   "sizes": "(max-width: 896px) calc(50vw - 24px), (max-width: 1560px) calc(23.63vw - 13px), calc(25vw - 34px)",
+   "min": 136,
+   "max": 606
+  },
+  "VIDEO%20ASSETS/Veritas/appstore-v1.jpg": {
+   "sizes": "(max-width: 896px) calc(100vw - 40px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 280,
+   "max": 1220
+  },
+  "VIDEO%20ASSETS/Veritas/appstore-live-v1.jpg": {
+   "sizes": "(max-width: 896px) calc(29.34vw - 14px), (max-width: 1656px) calc(13.96vw - 8px), calc(14.62vw - 18px)",
+   "min": 80,
+   "max": 356
+  },
+  "icon_christmas.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Veritas/veritas-cover-v3.jpg": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Refinery/cover.jpg": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Foodstash/foodstash_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/MEC/mec_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Yeezy/yzy_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Poster.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/UI Design.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Experimental.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Social Media.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  }
+ },
+ "tcs": {
+  "VIDEO%20ASSETS/TCS/tcs-taste-pile.webp": {
+   "sizes": "(max-width: 896px) calc(100vw - 40px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 280,
+   "max": 1220
+  },
+  "VIDEO%20ASSETS/TCS/tcs-heroes-grid.webp": {
+   "sizes": "(max-width: 896px) calc(100vw - 40px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 280,
+   "max": 1220
+  },
+  "VIDEO%20ASSETS/TCS/tcs-heroes-notes.webp": {
+   "sizes": "(max-width: 896px) calc(100vw - 40px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 280,
+   "max": 1220
+  },
+  "VIDEO%20ASSETS/TCS/tcs-team.webp": {
+   "sizes": "(max-width: 896px) calc(100vw - 40px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 280,
+   "max": 1220
+  },
+  "icon_christmas.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Veritas/veritas-cover-v3.jpg": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Refinery/cover.jpg": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Foodstash/foodstash_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/MEC/mec_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Yeezy/yzy_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Poster.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/UI Design.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Experimental.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Social Media.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "__script": [
+   {
+    "prefix": "VIDEO ASSETS/TCS/tcs-taste-pile",
+    "width": 2048
+   }
+  ]
+ },
+ "yeezy": {
+  "VIDEO%20ASSETS/Yeezy/yzy-problem-call-frame.jpg": {
+   "sizes": "(max-width: 896px) calc(100vw - 40px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 280,
+   "max": 1220
+  },
+  "VIDEO%20ASSETS/Yeezy/yzy-cover-motion-poster.jpg": {
+   "sizes": "(max-width: 896px) calc(100vw - 40px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 280,
+   "max": 1220
+  },
+  "icon_christmas.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Veritas/veritas-cover-v3.jpg": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Refinery/cover.jpg": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Foodstash/foodstash_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/MEC/mec_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Yeezy/yzy_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Poster.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/UI Design.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Experimental.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Social Media.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  }
+ },
+ "maestro": {
+  "VIDEO%20ASSETS/Maestro/mx-hero.jpg": {
+   "sizes": "(max-width: 896px) calc(100vw - 40px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 280,
+   "max": 1220
+  },
+  "VIDEO%20ASSETS/Maestro/mx-breakthrough-2.jpg": {
+   "sizes": "(max-width: 896px) calc(100vw - 40px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 280,
+   "max": 1220
+  },
+  "VIDEO%20ASSETS/Maestro/mx-offer.jpg": {
+   "sizes": "(max-width: 600px) calc(100vw - 40px), (max-width: 896px) calc(58.68vw - 34px), (max-width: 1520px) calc(27.44vw - 17px), calc(29.26vw - 44px)",
+   "min": 231,
+   "max": 705
+  },
+  "VIDEO%20ASSETS/Maestro/mx-vision.jpg": {
+   "sizes": "(max-width: 600px) calc(100vw - 40px), (max-width: 896px) calc(41.32vw - 22px), (max-width: 1560px) calc(19.66vw - 15px), calc(20.67vw - 30px)",
+   "min": 163,
+   "max": 560
+  },
+  "VIDEO%20ASSETS/Maestro/mx-genius.jpg": {
+   "sizes": "(max-width: 896px) calc(100vw - 40px), (max-width: 1496px) calc(46.96vw - 15px), calc(50vw - 60px)",
+   "min": 280,
+   "max": 1220
+  },
+  "icon_christmas.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Veritas/veritas-cover-v3.jpg": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Refinery/cover.jpg": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Foodstash/foodstash_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/MEC/mec_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Yeezy/yzy_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Poster.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/UI Design.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Experimental.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Social Media.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  }
+ },
+ "foodstash": {
+  "VIDEO ASSETS/Foodstash/LANDING.png": {
+   "sizes": "(max-width: 768px) calc(100vw - 48px), (max-width: 888px) calc(98.21vw - 98px), (max-width: 984px) calc(47.73vw + 350px), 820px",
+   "min": 272,
+   "max": 820
+  },
+  "VIDEO ASSETS/Foodstash/BOOKING.png": {
+   "sizes": "(max-width: 768px) calc(100vw - 48px), (max-width: 888px) calc(49.11vw - 53px), (max-width: 984px) calc(23.86vw + 171px), 406px",
+   "min": 272,
+   "max": 720
+  },
+  "VIDEO ASSETS/Foodstash/CARD.png": {
+   "sizes": "(max-width: 768px) calc(100vw - 48px), (max-width: 888px) calc(49.11vw - 53px), (max-width: 984px) calc(23.86vw + 171px), 406px",
+   "min": 272,
+   "max": 720
+  },
+  "VIDEO ASSETS/Foodstash/Research.png": {
+   "sizes": "(max-width: 768px) calc(100vw - 48px), (max-width: 888px) calc(98.21vw - 98px), (max-width: 984px) calc(47.73vw + 350px), 820px",
+   "min": 272,
+   "max": 820
+  },
+  "VIDEO ASSETS/Foodstash/research good.png": {
+   "sizes": "(max-width: 768px) calc(100vw - 48px), (max-width: 888px) calc(98.21vw - 98px), (max-width: 984px) calc(47.73vw + 350px), 820px",
+   "min": 272,
+   "max": 820
+  },
+  "VIDEO%20ASSETS/Foodstash/QUOTE.png": {
+   "sizes": "(max-width: 768px) calc(100vw - 48px), (max-width: 888px) calc(98.21vw - 98px), (max-width: 984px) calc(47.73vw + 350px), 820px",
+   "min": 272,
+   "max": 820
+  },
+  "VIDEO ASSETS/Foodstash/ROOM.png": {
+   "sizes": "(max-width: 768px) calc(100vw - 48px), (max-width: 888px) calc(98.21vw - 98px), (max-width: 984px) calc(47.73vw + 350px), 820px",
+   "min": 272,
+   "max": 820
+  },
+  "VIDEO ASSETS/Foodstash/11.png": {
+   "sizes": "(max-width: 768px) calc(100vw - 48px), (max-width: 888px) calc(98.21vw - 98px), (max-width: 984px) calc(47.73vw + 350px), 820px",
+   "min": 272,
+   "max": 820
+  },
+  "VIDEO ASSETS/Foodstash/WINNERS.jpg": {
+   "sizes": "(max-width: 768px) calc(100vw - 48px), (max-width: 888px) calc(98.21vw - 98px), (max-width: 984px) calc(47.73vw + 350px), 820px",
+   "min": 272,
+   "max": 820
+  },
+  "icon_christmas.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Veritas/veritas-cover-v3.jpg": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Foodstash/foodstash_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/MEC/mec_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "VIDEO%20ASSETS/Yeezy/yzy_logo.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Poster.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/UI Design.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Experimental.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "NAV/Social Media.png": {
+   "sizes": "52px",
+   "min": 52,
+   "max": 52
+  },
+  "__script": [
+   {
+    "prefix": "VIDEO ASSETS/Foodstash/",
+    "width": 1680
+   }
+  ]
+ },
+ "devices": {
+  "ABOUT/2014.png": {
+   "sizes": "(max-width: 760px) calc(100vw - 46px), 226px",
+   "min": 226,
+   "max": 714,
+   "above": true
+  },
+  "ABOUT/2016.png": {
+   "sizes": "(max-width: 760px) calc(100vw - 46px), 226px",
+   "min": 226,
+   "max": 714
+  },
+  "ABOUT/2018.png": {
+   "sizes": "(max-width: 760px) calc(100vw - 46px), 226px",
+   "min": 226,
+   "max": 714
+  },
+  "ABOUT/2020.png": {
+   "sizes": "(max-width: 760px) calc(100vw - 46px), 226px",
+   "min": 226,
+   "max": 714
+  },
+  "ABOUT/2022.png": {
+   "sizes": "(max-width: 760px) calc(100vw - 46px), 226px",
+   "min": 226,
+   "max": 714
+  },
+  "ABOUT/2025.png": {
+   "sizes": "(max-width: 760px) calc(100vw - 46px), 226px",
+   "min": 226,
+   "max": 714
+  }
+ },
+ "writing-hurricane": {
+  "VIDEO%20ASSETS/Hurricane/hurricane-header.jpg": {
+   "sizes": "(max-width: 632px) calc(99.36vw - 38px), (max-width: 896px) 93.36vw, (max-width: 1144px) calc(93.33vw - 512px), 560px",
+   "min": 280,
+   "max": 836,
+   "above": true
+  }
+ }
+}

@@ -7,6 +7,15 @@ export default {
   reactStrictMode: false,
   turbopack: { root },        // this folder is the app (silences the lockfile warning)
   agentRules: false,
+  // Pages' <img> tags go through /_next/image (tools/images.mjs writes their srcset). Keep these lists in sync with it.
+  images: {
+    formats: ['image/avif', 'image/webp'],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1440, 1680, 1920, 2048, 2560, 3840],
+    imageSizes: [32, 48, 64, 96, 128, 256, 384],
+    qualities: [90],
+    minimumCacheTTL: 2678400,   // 31 days; the masters only change when their content does
+    localPatterns: [{ pathname: '/**', search: '' }],
+  },
   async redirects() {
     return [
       { source: '/index', destination: '/', permanent: true },
