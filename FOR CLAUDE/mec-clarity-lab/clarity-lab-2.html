@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEC · Lack of clarity · in the card-1 language</title>
+<style>
+@font-face { font-family:'Geist'; src:url('../../FONT/Geist-Regular.woff2') format('woff2'); font-weight:400; }
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:rgba(42,38,34,.88);--faint:rgba(42,38,34,.36)}
+body{background:#fefefe;color:var(--ink);font:400 14px/1.4 'Geist',-apple-system,sans-serif;letter-spacing:.02em;-webkit-font-smoothing:antialiased;padding:64px 48px 120px}
+.wrap{max-width:1380px;margin:0 auto}
+h2{font:inherit;color:var(--faint);margin:0 0 16px}
+.ref{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-bottom:72px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 24px}
+figcaption{display:flex;gap:12px;margin-top:12px}
+figcaption b{font-weight:400;color:var(--faint);width:22px;flex:none}
+figcaption span{color:var(--faint)}
+figcaption em{font-style:normal}
+.mec-card{display:grid;grid-template-columns:216px 1fr;aspect-ratio:666/380;background:#f7f7f7;overflow:hidden}
+.ref .mec-card{grid-template-columns:1fr;aspect-ratio:648/478}
+.ref .mec-card-text{display:none}
+.mec-card-text{padding:24px;display:flex;flex-direction:column;justify-content:space-between}
+.mec-card-num{color:var(--faint)}
+.mec-card-d{color:var(--faint);margin-top:8px}
+.mec-card-art{background:#ececec}
+.mec-card-art svg{display:block;width:100%;height:100%}
+@media (max-width:1100px){.grid,.ref{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h2>Lack of clarity · 8 options in the language of card 1 · the three cards side by side first, then each option in its card</h2>
+<div class="ref">
+  <figure><div class="mec-card"><div class="mec-card-text"></div><div class="mec-card-art"><svg viewBox="0 0 648 478" role="img" aria-label="Scattered tiles floating outside a half-filled grid"><rect x="205.0" y="161.0" width="73.28" height="73.28" rx="1.79" fill="none" stroke="#000" stroke-width="0.9" stroke-dasharray="3 3"/><rect x="287.2" y="161.0" width="73.28" height="73.28" rx="1.79" fill="none" stroke="#000" stroke-width="0.9" stroke-dasharray="3 3"/><rect x="369.4" y="161.0" width="73.28" height="73.28" rx="1.79" fill="none" stroke="#000" stroke-width="0.9" stroke-dasharray="3 3"/><rect x="205.0" y="243.2" width="73.28" height="73.28" rx="1.79" fill="none" stroke="#000" stroke-width="0.9" stroke-dasharray="3 3"/><rect x="287.2" y="243.2" width="73.28" height="73.28" rx="1.79" fill="none" stroke="#000" stroke-width="0.9" stroke-dasharray="3 3"/><rect x="369.4" y="243.2" width="73.28" height="73.28" rx="1.79" fill="none" stroke="#000" stroke-width="0.9" stroke-dasharray="3 3"/><rect x="287.2" y="161.0" width="73.28" height="73.28" rx="1.79" fill="#0000FF"></rect><rect x="205.0" y="243.2" width="73.28" height="73.28" rx="1.79" fill="#0000FF"></rect><rect x="287.2" y="243.2" width="73.28" height="73.28" rx="1.79" fill="#0000FF"></rect><rect x="69.0" y="108.0" width="73.28" height="73.28" rx="1.79" fill="#0000FF"><animateTransform attributeName="transform" type="translate" values="0 0;2 -6;0 0" keyTimes="0;0.5;1" dur="5.6s" begin="0s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/></rect><rect x="465.0" y="61.0" width="73.28" height="73.28" rx="1.79" fill="#0000FF"><animateTransform attributeName="transform" type="translate" values="0 0;-2 -5;0 0" keyTimes="0;0.5;1" dur="6.4s" begin="-2.1s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/></rect><rect x="465.0" y="355.0" width="73.28" height="73.28" rx="1.79" fill="#0000FF"><animateTransform attributeName="transform" type="translate" values="0 0;2 6;0 0" keyTimes="0;0.5;1" dur="7.1s" begin="-4.3s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/></rect></svg></div></div><figcaption><b>1</b><div><em>Fragmented discovery</em> <span>(yours)</span></div></figcaption></figure>
+  <figure><div class="mec-card"><div class="mec-card-text"></div><div class="mec-card-art"><svg viewBox="0 0 648 478" id="refPick"></svg></div></div><figcaption><b>2</b><div><em>Lack of clarity</em> <span>(option shown: <i id="refName" style="font-style:normal"></i>, click any option below to swap)</span></div></figcaption></figure>
+  <figure><div class="mec-card"><div class="mec-card-text"></div><div class="mec-card-art"><svg viewBox="0 0 648 478" role="img" aria-label="A circle orbits the community circle and keeps trying to merge, but bounces off each time" data-orbit><path class="mec-orbit-mem" d="M233.7 238.5 a89.8 89.8 0 1 0 179.6 0 a89.8 89.8 0 1 0 -179.6 0" fill="none" stroke="#8A8A8A" stroke-width="1"/><ellipse class="mec-orbit-blob" cx="143" cy="250" rx="48" ry="48" fill="#0000FF"/></svg></div></div><figcaption><b>3</b><div><em>Disconnected from community</em> <span>(yours)</span></div></figcaption></figure>
+</div>
+<div class="grid" id="grid"></div>
+</div>
+<script>
+const NS='http://www.w3.org/2000/svg',BLUE='#0000FF',S=73.28,RX=1.79;
+const COLS=[205,287.2,369.4],ROWS=[161,243.2];
+const SLOTS=[];ROWS.forEach(y=>COLS.forEach(x=>SLOTS.push([x,y])));   // 0 1 2 / 3 4 5, the same grid as card 1
+const FILLED=[1,3,4];                                                   // the slots card 1 fills
+const el=(p,tag,a={})=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const dashed={fill:'none',stroke:'#000','stroke-width':.9,'stroke-dasharray':'3 3'};
+const tile=(p,x,y,a={})=>el(p,'rect',{x,y,width:S,height:S,rx:RX,...a});
+function cb(x1,y1,x2,y2){const A=(a,b)=>1-3*b+3*a,B=(a,b)=>3*b-6*a,C=a=>3*a,bz=(t,a,b)=>((A(a,b)*t+B(a,b))*t+C(a))*t,sl=(t,a,b)=>3*A(a,b)*t*t+2*B(a,b)*t+C(a);
+  return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<8;i++){const s=sl(t,x1,x2);if(Math.abs(s)<1e-6)break;t-=(bz(t,x1,x2)-x)/s}return bz(t,y1,y2)}}
+const SPL=cb(.45,0,.55,1);                         // the keySplines card 1 uses
+const flt=(t,dur,beg)=>{const p=(((t-beg)%dur)+dur)%dur/dur;return p<.5?SPL(p*2):1-SPL((p-.5)*2)};   // 0→1→0 like values="0 0;dx dy;0 0"
+const FL=[[5.6,0],[6.4,-2.1],[7.1,-4.3]];          // card 1's three float durations and offsets
+const grid=s=>SLOTS.forEach(([x,y])=>tile(s,x,y,dashed));
+
+const V=[
+ {name:'Faint',note:'Every slot is filled this time, but half of them are so faint you can’t tell what’s there. They breathe on card 1’s float timing.',
+  build(s){grid(s);this.f=SLOTS.map(([x,y],i)=>tile(s,x,y,{fill:BLUE,opacity:FILLED.includes(i)?1:.16}))},
+  draw(t){let k=0;this.f.forEach((e,i)=>{if(FILLED.includes(i))return;const[d,b]=FL[k++];e.setAttribute('opacity',(.1+.22*flt(t,d,b)).toFixed(3))})}},
+ {name:'Half filled',note:'Each tile only fills part of its slot, and the level drifts. You never get the whole picture.',
+  build(s){grid(s);const d=el(s,'defs');this.r=SLOTS.map(([x,y],i)=>{const cp=el(d,'clipPath',{id:'hf'+i});const c=el(cp,'rect',{x,y,width:S});const g=el(s,'g',{'clip-path':`url(#hf${i})`});tile(g,x,y,{fill:BLUE});return {c,y,b:.25+.45*((i*37)%10)/10,i}})},
+  draw(t){this.r.forEach(o=>{const[d,b]=FL[o.i%3];const h=S*(o.b+.18*flt(t,d,b+o.i*.7));o.c.setAttribute('y',(o.y+S-h).toFixed(2));o.c.setAttribute('height',h.toFixed(2))})}},
+ {name:'Outlines only',note:'The grid is all there, but the tiles are just blue outlines. Only one is solid, floating above like card 1.',
+  build(s){grid(s);SLOTS.forEach(([x,y],i)=>{if(i!==4)tile(s,x+6,y+6,{width:S-12,height:S-12,fill:'none',stroke:BLUE,'stroke-width':1.2,'stroke-dasharray':'4 3'})});this.a=tile(s,SLOTS[4][0],SLOTS[4][1]-96,{fill:BLUE})},
+  draw(t){const f=flt(t,5.6,0);this.a.setAttribute('transform',`translate(${(2*f).toFixed(2)} ${(-6*f).toFixed(2)})`)}},
+ {name:'Out of focus',note:'Card 1’s tiles, in place, but softly blurred. Focus comes and goes on the same float timing.',
+  build(s){grid(s);const d=el(s,'defs');this.b=FL.map((_,k)=>{const f=el(d,'filter',{id:'bl'+k,x:'-40%',y:'-40%',width:'180%',height:'180%'});return el(f,'feGaussianBlur',{stdDeviation:6})});
+    FILLED.forEach((i,k)=>tile(s,SLOTS[i][0],SLOTS[i][1],{fill:BLUE,filter:`url(#bl${k})`}))},
+  draw(t){this.b.forEach((g,k)=>{const[d,b]=FL[k];g.setAttribute('stdDeviation',(2.5+7*(1-flt(t,d,b))).toFixed(2))})}},
+ {name:'Off register',note:'The tiles made it into the grid but never sit in their slots. Same float as card 1, just a little bigger.',
+  build(s){grid(s);this.t=FILLED.map((i,k)=>({e:tile(s,SLOTS[i][0],SLOTS[i][1],{fill:BLUE,opacity:.94}),k,o:[[10,-8],[-12,9],[9,11]][k]}))},
+  draw(t){this.t.forEach(({e,k,o})=>{const[d,b]=FL[k];const f=flt(t,d,b);e.setAttribute('transform',`translate(${(o[0]*(.55+.45*f)).toFixed(2)} ${(o[1]*(.55+.45*f)).toFixed(2)})`)})}},
+ {name:'Unsure tile',note:'Card 1’s grid with its three tiles. One more keeps flickering between there and not there.',
+  build(s){grid(s);FILLED.forEach(i=>tile(s,...SLOTS[i],{fill:BLUE}));this.q=tile(s,...SLOTS[2],{fill:BLUE});this.q2=tile(s,...SLOTS[0],{fill:BLUE})},
+  draw(t){this.q.setAttribute('opacity',(.08+.6*flt(t,6.4,-2.1)).toFixed(3));this.q2.setAttribute('opacity',(.05+.35*flt(t,7.1,-4.3)).toFixed(3))}},
+ {name:'Turned away',note:'The tiles are there, but each one slowly turns edge-on, as if hiding what’s on the other side.',
+  build(s){grid(s);this.t=FILLED.map((i,k)=>({e:tile(s,...SLOTS[i],{fill:BLUE}),k,x:SLOTS[i][0]+S/2,y:SLOTS[i][1]+S/2}))},
+  draw(t){this.t.forEach(({e,k,x,y})=>{const[d,b]=FL[k];const sc=.12+.88*(1-flt(t,d,b));e.setAttribute('transform',`translate(${x} ${y}) scale(${sc.toFixed(3)} 1) translate(${-x} ${-y})`)})}},
+ {name:'Fog',note:'A soft haze drifts over card 1’s grid, so you only ever see part of it clearly.',
+  build(s){grid(s);FILLED.forEach(i=>tile(s,...SLOTS[i],{fill:BLUE}));const d=el(s,'defs');const g=el(d,'linearGradient',{id:'fog',x1:0,x2:1});[['0',0],['.35',.92],['.65',.92],['1',0]].forEach(([o,a])=>el(g,'stop',{offset:o,'stop-color':'#ececec','stop-opacity':a}));
+    this.f=el(s,'rect',{y:120,width:260,height:240,fill:'url(#fog)'})},
+  draw(t){this.f.setAttribute('x',(120+200*SPL(flt(t,7.1,0))).toFixed(2))}},
+];
+const gridEl=document.getElementById('grid'),live=[];
+const pick=document.getElementById('refPick'),refName=document.getElementById('refName');let refV=null;
+function setRef(i){pick.innerHTML='';refV=Object.create(V[i]);refV.build(pick);refName.textContent=V[i].name}
+V.forEach((v,i)=>{const f=document.createElement('figure');f.style.cursor='pointer';
+  f.innerHTML=`<div class="mec-card"><div class="mec-card-text"><span class="mec-card-num">2</span><div><p>Lack of clarity</p><p class="mec-card-d">Listings rarely said what gear, skill level or host to expect, so people hesitated to sign up.</p></div></div><div class="mec-card-art"><svg viewBox="0 0 648 478"></svg></div></div><figcaption><b>${String.fromCharCode(65+i)}</b><div><em>${v.name}</em><br><span>${v.note}</span></div></figcaption>`;
+  gridEl.appendChild(f);const svg=f.querySelector('svg');const inst=Object.create(v);inst.build(svg);live.push(inst);f.onclick=()=>{setRef(i);scrollTo({top:0,behavior:'smooth'})}});
+setRef(0);
+const t0=performance.now();window.renderAt=t=>{live.forEach(v=>v.draw(t));refV.draw(t)};
+(function tick(n){const t=(n-t0)/1000;live.forEach(v=>v.draw(t));refV&&refV.draw(t);requestAnimationFrame(tick)})(t0);
+</script>
+<script>
+document.querySelectorAll('svg[data-orbit]').forEach(svg => {
+      const path = svg.querySelector('.mec-orbit-mem');
+      const ell  = svg.querySelector('.mec-orbit-blob');
+      const K = 0.82, R = 109.5 * K, rb = 58.5 * K, cx = 323.5, cy = 238.5, Dc = R + rb, push = 20, N = 160, T = 4.8, Ta = 1.6, Tb = 2.3;
+      const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      function draw(t) {
+        const th = 3.07 + t * (2 * Math.PI / 18);
+        const base = 180 * (1 - 0.06 * Math.sin(th) * Math.sin(th));
+        const dMin = Dc - push, p = t % T;
+        let d = base, wob = 0;
+        if (p < Ta) d = base + (dMin - base) * ease(p / Ta);
+        else if (p < Ta + Tb) { const u = p - Ta; d = base - (base - dMin) * Math.exp(-3.4 * u) * Math.cos(5.2 * u); wob = 5 * Math.exp(-2.6 * u) * Math.sin(8 * u); }
+        const overlap = Math.max(0, Dc - d);
+        const A = overlap > 0 ? overlap : wob;
+        let s = '';
+        for (let i = 0; i <= N; i++) {
+          const ph = i / N * 2 * Math.PI;
+          const dp = Math.atan2(Math.sin(ph - th), Math.cos(ph - th));
+          const r = R - A * Math.exp(-(dp * dp) / (2 * 0.44 * 0.44));
+          s += (i ? 'L' : 'M') + (cx + r * Math.cos(ph)).toFixed(2) + ' ' + (cy + r * Math.sin(ph)).toFixed(2);
+        }
+        path.setAttribute('d', s + 'Z');
+        const sq = Math.min(1, overlap / push);
+        const bx = cx + d * Math.cos(th), by = cy + d * Math.sin(th);
+        ell.setAttribute('cx', bx.toFixed(2)); ell.setAttribute('cy', by.toFixed(2));
+        ell.setAttribute('rx', (rb * (1 - 0.06 * sq)).toFixed(2)); ell.setAttribute('ry', (rb * (1 + 0.035 * sq)).toFixed(2));
+        ell.setAttribute('transform', 'rotate(' + (th * 180 / Math.PI).toFixed(2) + ' ' + bx.toFixed(2) + ' ' + by.toFixed(2) + ')');
+      }
+      draw(0);
+      
+      let raf = null, clock = 0, last = 0;
+      const tick = now => { clock += Math.min(0.05, (now - last) / 1000); last = now; draw(clock); raf = requestAnimationFrame(tick); };
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+        else if (!e.isIntersecting && raf) { cancelAnimationFrame(raf); raf = null; }
+      }).observe(svg);
+    });
+</script>
+</body></html>

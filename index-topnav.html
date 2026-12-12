@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="gate.js"></script>
+
+  <meta charset="UTF-8" />
+  <meta name="theme-color" content="#ffffff" id="themeColor">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+  <title>Brandon Wan | Product Designer</title>
+  <meta name="description" content="Hi, I'm Brandon, a Product Designer based in Vancouver.">
+
+  <!-- Open Graph / link preview -->
+  <meta property="og:type"        content="website">
+  <meta property="og:url"         content="https://www.brandonwan.ca/">
+  <meta property="og:title"       content="Brandon Wan | Product Designer">
+  <meta property="og:description" content="Hi, I'm Brandon, a Product Designer based in Vancouver.">
+  <meta property="og:image"       content="https://www.brandonwan.ca/THUMBNAIL.png?v=2">
+
+  <!-- Twitter / X card -->
+  <meta name="twitter:card"        content="summary_large_image">
+  <meta name="twitter:title"       content="Brandon Wan | Product Designer">
+  <meta name="twitter:description" content="Hi, I'm Brandon, a Product Designer based in Vancouver.">
+  <meta name="twitter:image"       content="https://www.brandonwan.ca/THUMBNAIL.png?v=2">
+
+  <link rel="icon" type="image/png" href="pfp.png">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* ══════════════════════════════════════════════
+       DESIGN TOKENS — shared across index, foodstash, playground
+    ══════════════════════════════════════════════ */
+    :root {
+      /* Spacing scale (4 / 8 grid) */
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 24px;
+      --space-6: 32px;
+      --space-7: 48px;
+      --space-8: 64px;
+      --space-9: 80px;
+      --space-10: 120px;
+
+      /* Easing */
+      --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);    /* primary smooth-out */
+      --ease-spring: cubic-bezier(0.34, 1.2, 0.64, 1);  /* gentle overshoot */
+      --ease-soft:   cubic-bezier(0.4, 0, 0.2, 1);      /* opacity-only crossfade */
+
+      /* Duration */
+      --dur-fast: 180ms;   /* color, opacity */
+      --dur-base: 320ms;   /* hover, page exit */
+      --dur-mid:  480ms;   /* nav popovers */
+      --dur-rise: 700ms;   /* scroll fade-in */
+      --dur-slow: 1000ms;  /* page entrance overlay */
+    }
+
+    /* ── Footer ── */
+    .site-footer {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: var(--space-6) var(--space-6) var(--space-7);
+      margin-top: var(--space-5);
+      border-top: 1px solid #ebebeb;
+      gap: var(--space-5);
+    }
+    .footer-right-group {
+      display: flex;
+      gap: var(--space-7);
+      align-items: flex-start;
+      flex-shrink: 0;
+    }
+    .footer-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .footer-col--social { gap: 4px; }
+    .footer-col--resume { align-items: flex-end; }
+    .footer-label {
+      font-size: 14px;
+      font-weight: 400;
+      color: #1a1a1a;
+      margin-bottom: 2px;
+    }
+    .footer-muted {
+      font-size: 14px;
+      font-weight: 400;
+      color: #a0a0a0;
+    }
+    .footer-email-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .footer-copy-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      color: #c0c0c0;
+      display: flex;
+      align-items: center;
+      transition: color var(--dur-fast) var(--ease-out);
+    }
+    .footer-copy-btn:hover { color: #000; }
+    .footer-link {
+      font-size: 14px;
+      font-weight: 400;
+      color: #a0a0a0;
+      text-decoration: none;
+      transition: color var(--dur-fast) var(--ease-out);
+      white-space: nowrap;
+    }
+    .footer-link:hover { color: #000; }
+    .footer-link, .footer-label, .footer-muted { font-variant-emoji: text; }
+    @media (max-width: 500px) {
+      .footer-right-group { gap: 28px; }
+      .footer-label, .footer-muted, .footer-link { font-size: 13px; }
+    }
+
+    /* ── Page transition overlay (shared pattern across all pages) ── */
+    #page-overlay {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      z-index: 9990;
+      opacity: 1;
+      pointer-events: none;
+      transition: opacity var(--dur-slow) var(--ease-out);
+    }
+
+    @font-face {
+      font-family: 'Geist';
+      src: url('FONT/Geist-Regular.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Geist';
+      src: url('FONT/Geist-Medium.woff2') format('woff2');
+      font-weight: 500;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Geist';
+      src: url('FONT/Geist-Medium.woff2') format('woff2');
+      font-weight: 600;
+      font-style: normal;
+    }
+
+    body {
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      background: #FFFFFF;
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+    }
+
+    .page-wrap {
+      padding: var(--space-6) var(--space-6) var(--space-7);
+    }
+
+    /* ── Header ── */
+    .header { padding-bottom: 0; padding-left: 0; padding-right: 0; position: relative; }
+    .header-left { display: flex; flex-direction: column; }
+    .header-line { display: flex; align-items: center; gap: 6px; }
+    .header-pfp  { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; display: block; flex-shrink: 0; }
+    .header-name { font-size: 14px; font-weight: 500; color: #000; }
+    .header-sub  { font-size: 14px; font-weight: 400; color: #848484; margin-top: 3px; }
+    .header-right { position: absolute; left: 52%; top: 0; display: flex; flex-direction: column; gap: 8px; }
+    .header-links { display: flex; gap: 24px; align-items: center; }
+    .header-links a { font-size: 14px; font-weight: 400; color: #848484; text-decoration: none; }
+    .header-links a:hover { color: #000; }
+    .header-bio { font-size: 14px; font-weight: 400; color: #848484; max-width: 340px; line-height: 1.55; }
+
+    /* ── Mobile ── */
+    @media (max-width: 768px) {
+      .page-wrap { padding: 24px 16px 100px; }
+
+      .header { padding-left: 0; padding-right: 0; }
+
+      .header-right {
+        position: static;
+        margin-top: 16px;
+      }
+      .header-links { flex-wrap: wrap; gap: 16px; }
+
+      /* Hide Email/Resume from the pinned right group on mobile — keep them in header-links */
+      .header-links-right {
+        position: static !important;
+        margin-top: 4px;
+      }
+
+      .info-row { padding: 32px 0 0 0; flex-direction: column; gap: 24px; }
+      .info-left { flex-wrap: wrap; gap: 24px; }
+
+      .grid { padding: 24px 0; gap: 8px; }
+    }
+
+    @media (max-width: 480px) {
+      .header-links { gap: 12px; }
+      .header-links a { font-size: 13px; }
+      .header-name { font-size: 14px; }
+    }
+
+    /* ── Info row (above projects) ── */
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: var(--space-9) 0 0 var(--space-4);
+    }
+    .info-left {
+      display: flex;
+      gap: var(--space-7);
+    }
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .info-label {
+      font-size: 14px;
+      color: #848484;
+    }
+    .info-value {
+      font-size: 14px;
+      font-weight: 400;
+      color: #1a1a1a;
+    }
+    .info-bio {
+      font-size: 14px;
+      color: #848484;
+      max-width: 380px;
+      line-height: 1.55;
+    }
+
+    /* ── Project cards ── */
+    .grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      padding: var(--space-7) 0 0;
+    }
+
+    .project-card {
+      background: #F7F7F7;
+      border-radius: 6px;
+      padding: 10px var(--space-4);
+      cursor: pointer;
+      /* Scroll fade-in */
+      opacity: 0;
+      transform: translateY(12px);
+      transition:
+        opacity var(--dur-rise) var(--ease-out),
+        transform var(--dur-rise) var(--ease-out);
+    }
+    .project-card.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* Subtle stagger so cards land one after the other */
+    .project-card:nth-child(2) { transition-delay: 90ms; }
+    .project-card:nth-child(3) { transition-delay: 180ms; }
+    .project-card:nth-child(4) { transition-delay: 270ms; }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #a4a7ae;
+      margin-bottom: 8px;
+    }
+
+    .card-img {
+      width: 100%;
+      display: block;
+      border-radius: 3px;
+    }
+
+    /* ── FoodStash card video ── */
+    .card-video-wrap {
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .card-video {
+      width: 100%;
+      display: block;
+      view-transition-name: foodstash-hero;
+      transform: scale(1);
+      transition: transform var(--dur-mid) var(--ease-out);
+    }
+    .project-card:hover .card-video {
+      transform: scale(1.04);
+    }
+
+    /* ── Coming Soon cards ── */
+    .card-wip { cursor: default; }
+    .card-wip .card-video-wrap { position: relative; }
+    .card-wip .card-img {
+      transition: filter var(--dur-base) var(--ease-out);
+    }
+    .card-wip-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: #2a2a2a;
+      opacity: 0;
+      transition: opacity var(--dur-base) var(--ease-out);
+      pointer-events: none;
+    }
+    /* Hover only on devices that support it (desktop) */
+    @media (hover: hover) {
+      .card-wip:hover .card-img { filter: blur(8px); }
+      .card-wip:hover .card-wip-label { opacity: 1; }
+    }
+    /* Tap toggle (mobile) */
+    .card-wip.is-tapped .card-img { filter: blur(8px); }
+    .card-wip.is-tapped .card-wip-label { opacity: 1; }
+
+.card-img-placeholder {
+      width: 100%;
+      height: 420px;
+      background: #e8e7e3;
+      border-radius: 3px;
+    }
+
+    .card-date {
+      font-size: 12px;
+      color: #a4a7ae;
+      margin-top: 8px;
+    }
+
+    /* ══════════════════════════════
+       FLOATING NAV
+    ══════════════════════════════ */
+    .nav-wrapper {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      width: fit-content;
+    }
+
+    .nav-card {
+      background: #fff;
+      border-radius: 6px;
+      box-shadow:
+        0 1px 2px rgba(0,0,0,0.06),
+        0 4px 20px rgba(0,0,0,0.10),
+        0 0 0 0.5px rgba(0,0,0,0.05);
+      overflow: hidden;
+      width: fit-content;
+    }
+
+    /* ── Dropdown height container ── */
+    /* transition is set inline by JS so open/close can have different speeds */
+    .nav-dropdown {
+      height: 0;
+      overflow: hidden;
+    }
+
+    /* Inner: 254px wide, centered (from Figma) */
+    .nav-dropdown-inner {
+      width: 254px;
+      margin: 0 auto;
+      padding: 18px 0 28px;
+      position: relative;
+    }
+
+    /* ── Items list: flows naturally so container height = actual items ── */
+    .dropdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 84px;
+    }
+
+    .dropdown-item {
+      font-size: 14px;
+      font-weight: 400;
+      color: rgba(78, 78, 78, 0.72);
+      cursor: pointer;
+      padding: 2px 0;
+      white-space: nowrap;
+      transform: translateX(0px);
+      transition:
+        transform var(--dur-base) var(--ease-spring),
+        opacity   var(--dur-fast) var(--ease-out),
+        color     var(--dur-fast) var(--ease-out);
+    }
+
+    /* Slide right + full opacity on hover */
+    .dropdown-item.item-hovered {
+      transform: translateX(3px);
+      color: rgba(78, 78, 78, 1);
+      opacity: 1 !important;
+    }
+
+    /* Dim siblings */
+    .dropdown-list.has-hover .dropdown-item:not(.item-hovered) {
+      opacity: 0.35;
+    }
+
+    /* ── Preview box: left-182px, top-18px, 64×64, rounded-5px (Figma) ── */
+    .preview-container {
+      position: absolute;
+      left: 182px;
+      top: 18px;
+      width: 64px;
+      height: 64px;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    /* Each preview — stacked, crossfade */
+    .preview-box {
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      left: 0;
+      top: 0;
+      background: transparent;
+      opacity: 0;
+      transform: scale(1.06) translateY(4px);
+      transition:
+        opacity   var(--dur-base) var(--ease-soft),
+        transform var(--dur-mid)  var(--ease-spring);
+      will-change: opacity, transform;
+    }
+
+    .preview-box.is-active {
+      opacity: 1;
+      transform: scale(1) translateY(0px);
+    }
+    .preview-box.is-active.no-anim {
+      transition: none;
+    }
+
+    .preview-box.is-leaving {
+      opacity: 0;
+      transform: scale(0.97) translateY(-2px);
+      transition:
+        opacity   var(--dur-base) var(--ease-out),
+        transform var(--dur-base) var(--ease-out);
+    }
+
+    /* ── Nav bar: px-6 py-2 gap-4 (Figma) ── */
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      padding: 2px 6px;
+      gap: 4px;
+    }
+
+    /* Figma: px-16 py-10, rounded-24 (Projects), rounded-30 (About), rounded-36 (Playground) */
+    .nav-item {
+      padding: 10px var(--space-4);
+      font-size: 14px;
+      font-weight: 400;
+      color: #4e4e4e;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      white-space: nowrap;
+      user-select: none;
+      transition: background var(--dur-base) var(--ease-out), color var(--dur-fast) var(--ease-out);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-item:hover { color: #1a1a1a; }
+    #btn-work       { border-radius: 24px; }
+    #btn-about      { border-radius: 30px; }
+    #btn-playground { border-radius: 36px; }
+
+    .nav-item.is-active { background: #e9e9e9; }
+
+    /* Chevron: rotate 180° when open */
+    .chevron {
+      width: 10px;
+      height: 10px;
+      flex-shrink: 0;
+      opacity: 0.6;
+      transition: transform var(--dur-base) var(--ease-spring);
+    }
+    .nav-item.is-active .chevron { transform: rotate(180deg); }
+
+    /* ══════════════════════════════
+       MOBILE NAV OVERLAY
+    ══════════════════════════════ */
+    /* ── Showreel modal ── */
+    #showreelModal {
+      position: fixed;
+      inset: 0;
+      z-index: 9980;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-base) var(--ease-out);
+    }
+    #showreelModal.is-open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    #showreelBackdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(220, 220, 220, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    #showreelInner {
+      position: relative;
+      z-index: 1;
+      width: min(92vw, calc(92vh * 16 / 9));
+      aspect-ratio: 16/9;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #000;
+      transform: scale(0.96) translateY(10px);
+      transition: transform var(--dur-mid) var(--ease-spring);
+    }
+    #showreelModal.is-open #showreelInner {
+      transform: scale(1) translateY(0);
+    }
+    #showreelVideo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    #showreelClose {
+      position: fixed;
+      top: 24px;
+      right: 28px;
+      z-index: 9981;
+      font-size: 14px;
+      font-weight: 400;
+      color: #1a1a1a;
+      letter-spacing: 0.01em;
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+    }
+    #showreelMute {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      z-index: 2;
+      background: rgba(0,0,0,0.5);
+      border: none;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      font-family: inherit;
+      opacity: 0;
+      transition: opacity 0.2s ease, background 0.15s ease;
+    }
+    #showreelInner:hover #showreelMute { opacity: 1; }
+    #showreelMute:hover { background: rgba(0,0,0,0.75); }
+    /* On touch devices, disable CSS hover so JS timer controls visibility */
+    @media (hover: none) {
+      #showreelInner:hover #showreelMute { opacity: 0; }
+    }
+    #showreelMute svg { display: block; }
+
+    .mobile-nav-pill { display: none; }
+    .mobile-nav-overlay { display: none; }
+    .mobile-nav-close { display: none; }
+
+    @media (max-width: 768px) {
+      .nav-wrapper { display: none; }
+
+      .mobile-nav-pill {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        position: fixed;
+        bottom: 28px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1001;
+        background: #fff;
+        border-radius: 10px;
+        padding: 12px 28px;
+        font-size: 14px;
+        color: #4e4e4e;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 4px 20px rgba(0,0,0,0.10), 0 0 0 0.5px rgba(0,0,0,0.05);
+        cursor: pointer;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        white-space: nowrap;
+      }
+
+      @keyframes navItemIn {
+        from { opacity: 0; transform: translateY(22px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      .mobile-nav-overlay {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        inset: 0;
+        background: #fff;
+        z-index: 2000;
+        padding: 0 28px 120px;
+        overflow-y: auto;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity var(--dur-base) var(--ease-out);
+      }
+      .mobile-nav-overlay.is-open {
+        opacity: 1;
+        pointer-events: all;
+      }
+      /* Stagger children bottom-up when overlay opens */
+      .mobile-nav-overlay.is-open > * {
+        animation: navItemIn 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+      .mobile-nav-overlay.is-open > *:nth-last-child(1)  { animation-delay: 0ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(2)  { animation-delay: 45ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(3)  { animation-delay: 85ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(4)  { animation-delay: 120ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(5)  { animation-delay: 150ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(6)  { animation-delay: 178ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(7)  { animation-delay: 203ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(8)  { animation-delay: 225ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(9)  { animation-delay: 244ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(10) { animation-delay: 260ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(11) { animation-delay: 274ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(12) { animation-delay: 286ms; }
+
+      .mobile-nav-section-label {
+        font-size: 11px;
+        color: #a4a7ae;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin: 32px 0 8px;
+      }
+      .mobile-nav-section-label:first-child { margin-top: 0; }
+
+      .mobile-nav-link {
+        font-size: 17px;
+        font-weight: 500;
+        color: #1a1a1a;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f0f0;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        text-decoration: none;
+        letter-spacing: -0.01em;
+      }
+      .mobile-nav-link.is-current { color: #b0b0b0; }
+
+      .mobile-nav-sub {
+        font-size: 17px;
+        font-weight: 400;
+        color: #1a1a1a;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f0f0;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        letter-spacing: -0.01em;
+      }
+      .mobile-nav-sub:last-child { border-bottom: none; }
+      .mobile-nav-sub.is-current { color: #b0b0b0; }
+
+      .mobile-nav-thumb {
+        width: 52px;
+        height: 52px;
+        border-radius: 10px;
+        object-fit: cover;
+        flex-shrink: 0;
+        background: #f0f0f0;
+
+      }
+
+      .mobile-nav-close {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        position: fixed;
+        bottom: 28px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 2001;
+        background: #fff;
+        border-radius: 10px;
+        padding: 12px 28px;
+        font-size: 14px;
+        color: #4e4e4e;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 4px 20px rgba(0,0,0,0.10), 0 0 0 0.5px rgba(0,0,0,0.05);
+        cursor: pointer;
+        user-select: none;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+      }
+      .mobile-nav-close.is-open {
+        opacity: 1;
+        pointer-events: all;
+      }
+
+    }
+    /* Bottom fade */
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 60px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.6));
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* ══ Home: sticky bio + cards ══ */
+    .page-wrap { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 20px; padding: 120px clamp(20px, 3.333vw, 48px) 0; }
+    .page-wrap > .header { grid-column: 1 / span 4; position: sticky; top: 120px; align-self: start; }
+    .page-wrap > .grid { grid-column: 6 / -1; padding: 0; gap: 16px; }
+    .header .header-sub { margin-top: 2px; }
+    .home-bio { margin-top: 24px; max-width: 380px; font-size: 14px; line-height: 1.45; letter-spacing: .01em; color: rgba(0,0,0,.88); }
+    .home-bio p { margin: 0; }
+    .home-bio p + p { margin-top: 14px; }
+    .home-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 32px; max-width: 380px; }
+    .home-links a { display: flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 6px; background: #f2f2f2; color: #0a0a0a;
+      font-size: 13px; font-weight: 400; letter-spacing: .01em; text-decoration: none; white-space: nowrap; overflow: hidden;
+      transition: background-color .15s ease-out, scale .15s ease-out; -webkit-tap-highlight-color: transparent; }
+    @media (hover: hover) and (pointer: fine) { .home-links a:hover { background: #e8e8e8; } }
+    .home-links a:active { scale: .97; }
+    @media (max-width: 768px) {
+      .page-wrap { display: block; padding: 72px 16px 0; }
+      .page-wrap > .header { position: static; margin-bottom: 48px; }
+      .page-wrap > .grid { padding: 0; gap: 8px; }
+      .home-bio, .home-links { max-width: none; }
+      .home-bio { font-size: 15px; }
+    }
+
+    /* Home intro: same type as the case studies */
+    .page-wrap > .header { font-family: 'Geist', -apple-system, sans-serif; font-size: 14px; line-height: 1.4; letter-spacing: .02em; color: rgba(42,38,34,.88); }
+    .page-wrap > .header .header-name { font-weight: 400; color: #000; font-size: 14px; letter-spacing: .02em; }
+    .page-wrap > .header .header-sub { color: rgba(42,38,34,.36); font-size: 14px; letter-spacing: .02em; margin-top: 2px; }
+    .home-bio { line-height: 1.4; letter-spacing: .02em; color: rgba(42,38,34,.88); }
+    .home-links a { color: rgba(42,38,34,.88); letter-spacing: .02em; }
+  </style>
+</head>
+<body>
+
+
+  <div id="page-overlay"></div>
+
+  <div class="page-wrap">
+
+    <div class="header">
+      <div class="header-line">
+        <img class="header-pfp" src="pfp.png" alt="Brandon Wan">
+        <span class="header-name">Brandon Wan</span>
+      </div>
+      <div class="header-sub">Product Designer, Vancouver</div>
+      <div class="home-bio">
+        <p>I design interfaces, experiences and identities that help others realise ideas beyond what they imagined possible. I am driven by curiosity, and design for how something feels as much as how it works.</p>
+        <p>I value collaboration as much as craft, and believe great work happens when different perspectives meet.</p>
+      </div>
+      <nav class="home-links" aria-label="Contact">
+        <a href="mailto:hello@brandonwan.ca" id="homeEmail">Email</a>
+        <a href="BrandonWanResume.pdf" target="_blank" rel="noopener">Resume</a>
+        <a href="https://linkedin.com/in/brandontywan" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://x.com/br4ndonwan" target="_blank" rel="noopener">Twitter</a>
+      </nav>
+    </div>
+
+    <div class="grid">
+
+      <!-- Food Stash -->
+      <div class="project-card" onclick="navigateTo('foodstash.html')">
+        <div class="card-meta">
+          <span>Food Stash</span>
+          <span>CS-001</span>
+        </div>
+        <div class="card-video-wrap">
+          <video class="card-video" autoplay loop muted playsinline preload="none">
+            <source src="VIDEO%20ASSETS/Foodstash/Cover%204k.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div class="card-date">UI/UX Design, Prototype, UX Research</div>
+      </div>
+
+      <!-- MEC -->
+      <div class="project-card" onclick="navigateTo('mec.html')">
+        <div class="card-meta">
+          <span>MEC</span>
+          <span>CS-002</span>
+        </div>
+        <div class="card-video-wrap">
+          <img class="card-img" src="VIDEO%20ASSETS/MEC/mec_cover.png" alt="MEC Events" loading="lazy" style="aspect-ratio:16/9; object-fit:cover;">
+        </div>
+        <div class="card-date">UI/UX Design, Prototype, UX Research</div>
+      </div>
+
+      <!-- Refinery -->
+      <div class="project-card" onclick="navigateTo('refinery.html')">
+        <div class="card-meta">
+          <span>Refinery</span>
+          <span>CS-003</span>
+        </div>
+        <div class="card-video-wrap">
+          <img class="card-img" src="VIDEO%20ASSETS/Refinery/cover.jpg" alt="Refinery" loading="lazy" style="aspect-ratio:16/9; object-fit:cover; background:#000;">
+        </div>
+        <div class="card-date">Brand Identity, Website, Tooling</div>
+      </div>
+
+      <!-- The Creative Solution -->
+      <div class="project-card" onclick="navigateTo('tcs.html')">
+        <div class="card-meta">
+          <span>The Creative Solution</span>
+          <span>CS-004</span>
+        </div>
+        <div class="card-video-wrap">
+          <img class="card-img" src="VIDEO%20ASSETS/TCS/tcs-cover.jpg" alt="The Creative Solution" loading="lazy" style="aspect-ratio:16/9; object-fit:cover; background:#191919;">
+        </div>
+        <div class="card-date">Lessons from an agency</div>
+      </div>
+
+      <!-- Yeezy -->
+      <div class="project-card card-wip">
+        <div class="card-meta">
+          <span>Yeezy <span style="font-weight:400; color:#c0c0c0;">(Coming Soon)</span></span>
+          <span>CS-005</span>
+        </div>
+        <div class="card-video-wrap">
+          <img class="card-img" src="VIDEO%20ASSETS/Yeezy/yzy_cover.png" alt="Yeezy" loading="lazy">
+          <div class="card-wip-label">Coming Soon</div>
+        </div>
+        <div class="card-date">Visual Design, UI/UX Design</div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ══ Footer ══ -->
+  <footer id="bw-footer"></footer>
+
+  <!-- ══ Floating Nav ══ -->
+  <div class="nav-wrapper">
+    <div class="nav-card" id="navCard">
+
+      <!-- Dropdown (grows upward from the nav bar) -->
+      <div class="nav-dropdown" id="navDropdown">
+        <div class="nav-dropdown-inner">
+          <div class="dropdown-list"    id="dropdownList"></div>
+          <div class="preview-container" id="previewContainer"></div>
+        </div>
+      </div>
+
+      <!-- Nav bar -->
+      <div class="nav-bar">
+        <div class="nav-item" id="btn-work">
+          Work
+          <svg class="chevron" viewBox="0 0 10 10" fill="none">
+            <path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="nav-item" id="btn-about">About</div>
+        <div class="nav-item" id="btn-playground">
+          Playground
+          <svg class="chevron" viewBox="0 0 10 10" fill="none">
+            <path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Mobile nav pill -->
+  <div class="mobile-nav-pill" id="mobileNavPill">
+    Work
+    <svg width="14" height="10" viewBox="0 0 14 10" fill="none">
+      <path d="M1 1h12M1 5h12M1 9h12" stroke="#4e4e4e" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- Mobile nav overlay -->
+  <div class="mobile-nav-overlay" id="mobileNavOverlay">
+    <span class="mobile-nav-link is-current" onclick="mobileNavigate('index.html')" style="align-items:center; position:sticky; top:0; background:#fff; z-index:10; margin-left:-28px; margin-right:-28px; padding: 52px 28px 20px;">
+      <img class="mobile-nav-thumb" src="pfp.png" alt="" style="object-fit:cover;">
+      <span style="display:flex; flex-direction:column; gap:2px;">
+        <span style="font-size:17px; font-weight:500; color:#1a1a1a; line-height:1.2;">Brandon Wan</span>
+        <span style="font-size:13px; font-weight:400; color:#a0a0a0; line-height:1.2;">A Product Designer based in YVR</span>
+      </span>
+    </span>
+    <p class="mobile-nav-section-label">Work</p>
+    <span class="mobile-nav-link" onclick="mobileNavigate('foodstash.html')">
+      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/Foodstash/foodstash_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
+      Food Stash
+    </span>
+    <span class="mobile-nav-link" onclick="mobileNavigate('mec.html')">
+      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/MEC/mec_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
+      MEC
+    </span>
+    <span class="mobile-nav-link" onclick="mobileNavigate('refinery.html')">
+      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/Refinery/cover.jpg" alt="" style="object-fit:cover; background:#000;">
+      Refinery
+    </span>
+    <span class="mobile-nav-link" onclick="mobileNavigate('tcs.html')">
+      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/TCS/tcs-cover.jpg" alt="" style="object-fit:cover; background:#191919;">
+      The Creative Solution
+    </span>
+    <span class="mobile-nav-link" style="cursor:default;">
+      <img class="mobile-nav-thumb" src="VIDEO%20ASSETS/Yeezy/yzy_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
+      <span style="flex:1; display:flex; justify-content:space-between; align-items:center;">Yeezy <span style="font-weight:400; color:#c0c0c0;">(Coming Soon)</span></span>
+    </span>
+
+    <p class="mobile-nav-section-label">About</p>
+    <span class="mobile-nav-link" onclick="mobileNavigate('about.html')">
+      <div class="mobile-nav-thumb" style="background:#0000FF; flex-shrink:0;"></div>
+      About
+    </span>
+
+    <p class="mobile-nav-section-label">Playground</p>
+    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=posters')">
+      <img class="mobile-nav-thumb" src="NAV/Poster.png" alt="">
+      Posters
+    </span>
+    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=ui')">
+      <img class="mobile-nav-thumb" src="NAV/UI Design.png" alt="">
+      UI Design
+    </span>
+    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=experimental')">
+      <img class="mobile-nav-thumb" src="NAV/Experimental.png" alt="">
+      Experimental
+    </span>
+    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=social')">
+      <img class="mobile-nav-thumb" src="NAV/Social Media.png" alt="">
+      Social Media
+    </span>
+  </div>
+
+  <!-- Mobile close pill -->
+  <div class="mobile-nav-close" id="mobileNavClose">
+    Work
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+      <path d="M1 1l10 10M11 1L1 11" stroke="#4e4e4e" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <script>
+    // ── Live clock ──
+    function updateClock() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      const el = document.getElementById('localTime');
+      if (el) el.textContent = `${h}:${m}:${s}`;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+
+    // ── Page entrance: fade overlay out ──
+    const overlay = document.getElementById('page-overlay');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      overlay.style.opacity = '0';
+    }));
+
+    // ── Scroll fade-in for project cards ──
+    const fadeObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          fadeObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.05, rootMargin: '0px 0px -24px 0px' });
+    document.querySelectorAll('.project-card').forEach(el => fadeObserver.observe(el));
+
+    // Toggle Coming Soon blur on tap (mobile)
+    document.querySelectorAll('.card-wip').forEach(card => {
+      card.addEventListener('click', () => card.classList.toggle('is-tapped'));
+    });
+
+    // Footer local time
+    function updateFooterTime() {
+      const el = document.getElementById('footerTime');
+      if (!el) return;
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      const offset = -now.getTimezoneOffset() / 60;
+      const tz = 'PST';
+      el.textContent = `${h}:${m}:${s} ${tz}`;
+    }
+    updateFooterTime();
+    setInterval(updateFooterTime, 1000);
+
+    function copyEmail(btn) {
+      navigator.clipboard.writeText('hello@brandonwan.ca').then(() => {
+        btn.classList.add('copied');
+        const original = btn.innerHTML;
+        btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 13 13" fill="none"><polyline points="2,7 5,10 11,3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        setTimeout(() => { btn.innerHTML = original; btn.classList.remove('copied'); }, 1800);
+      });
+    }
+
+    function navigateTo(url) {
+      if (url === 'foodstash.html') {
+        const vid = document.querySelector('.card-video');
+        if (vid) {
+          sessionStorage.setItem('fs-video-time', vid.currentTime);
+          // Store card's exact position so foodstash can place the snapshot there
+          const r = vid.getBoundingClientRect();
+          sessionStorage.setItem('fs-card-rect', JSON.stringify(
+            { top: r.top, left: r.left, width: r.width, height: r.height }
+          ));
+          try {
+            const c = document.createElement('canvas');
+            c.width = vid.videoWidth || 1280;
+            c.height = vid.videoHeight || 720;
+            c.getContext('2d').drawImage(vid, 0, 0, c.width, c.height);
+            sessionStorage.setItem('fs-card-frame', c.toDataURL('image/jpeg', 0.85));
+          } catch(e) {}
+        }
+        // Navigate immediately — the snapshot on foodstash handles the visual dissolve
+        window.location.href = url;
+      } else {
+        // Unified exit: 320ms ease-out fade.
+        // Double rAF guarantees the new transition is committed before
+        // the opacity change, so the browser actually animates instead of snapping.
+        overlay.style.transition = 'opacity 320ms cubic-bezier(0.16, 1, 0.3, 1)';
+        overlay.style.pointerEvents = 'all';
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          overlay.style.opacity = '1';
+        }));
+        setTimeout(() => { window.location.href = url; }, 360);
+      }
+    }
+
+    // ══════════════════════════════════════════════
+    //  MENU DATA
+    //  Each item gets a grey box placeholder.
+    //  To add real images later, add: img: 'path/to/image.jpg'
+    //  and swap the .preview-box background for an <img> tag in build().
+    // ══════════════════════════════════════════════
+    const MENUS = {
+      work: [
+        { label: 'Food Stash', url: 'foodstash.html', img: 'VIDEO%20ASSETS/Foodstash/foodstash_logo.png' },
+        { label: 'MEC', url: 'mec.html', img: 'VIDEO%20ASSETS/MEC/mec_logo.png' },
+        { label: 'Refinery', url: 'refinery.html', img: 'VIDEO%20ASSETS/Refinery/cover.jpg' },
+        { label: 'The Creative Solution', url: 'tcs.html', img: 'VIDEO%20ASSETS/TCS/tcs-cover.jpg' },
+        { label: 'Yeezy', comingSoon: true, img: 'VIDEO%20ASSETS/Yeezy/yzy_logo.png' },
+      ],
+      playground: [
+        { label: 'Posters',      url: 'playground.html?filter=posters',      img: 'NAV/Poster.png'       },
+        { label: 'UI Design',    url: 'playground.html?filter=ui',            img: 'NAV/UI Design.png'    },
+        { label: 'Experimental', url: 'playground.html?filter=experimental',  img: 'NAV/Experimental.png' },
+        { label: 'Social Media', url: 'playground.html?filter=social',        img: 'NAV/Social Media.png' },
+      ],
+    };
+
+    // ── State ──
+    let openKey   = null;
+    let activeBox = null;   // currently visible .preview-box
+    let closeTimer = null;
+
+    const dropdown  = document.getElementById('navDropdown');
+    const list      = document.getElementById('dropdownList');
+    const previews  = document.getElementById('previewContainer');
+    const navCard   = document.getElementById('navCard');
+
+    // ── Build dropdown content for a key ──
+    function build(key) {
+      list.innerHTML     = '';
+      previews.innerHTML = '';
+      activeBox = null;
+
+      MENUS[key].forEach((item, i) => {
+        // Item text
+        const el = document.createElement('div');
+        el.className    = 'dropdown-item';
+        el.innerHTML    = item.comingSoon
+          ? `${item.label} <span style="font-weight:400; color:#c0c0c0;">(Coming Soon)</span>`
+          : item.label;
+        el.dataset.idx  = i;
+
+        el.addEventListener('mouseenter', () => {
+          list.classList.add('has-hover');
+          list.querySelectorAll('.dropdown-item').forEach(d => d.classList.remove('item-hovered'));
+          el.classList.add('item-hovered');
+          showBox(i);
+        });
+        el.addEventListener('mouseleave', () => el.classList.remove('item-hovered'));
+        if (item.url) el.addEventListener('click', () => navigateTo(item.url));
+        list.appendChild(el);
+
+        // Preview box (one per item, stacked)
+        const box = document.createElement('div');
+        box.className   = 'preview-box';
+        box.dataset.idx = i;
+        if (item.img) {
+          const img = document.createElement('img');
+          img.src = item.img;
+          img.style.cssText = 'width:100%;height:100%;object-fit:contain;display:block;border-radius:inherit;';
+          box.appendChild(img);
+        }
+        previews.appendChild(box);
+      });
+
+      // Clear hover state when mouse leaves the list
+      list.addEventListener('mouseleave', () => {
+        list.classList.remove('has-hover');
+        list.querySelectorAll('.dropdown-item').forEach(d => d.classList.remove('item-hovered'));
+        hideBox();
+      });
+    }
+
+    function showBox(idx) {
+      const target = previews.querySelector(`[data-idx="${idx}"]`);
+      if (!target || activeBox === target) return;
+
+      const switching = !!activeBox;
+
+      if (activeBox) {
+        activeBox.classList.remove('is-active', 'no-anim');
+        activeBox.classList.add('is-leaving');
+        const prev = activeBox;
+        setTimeout(() => prev.classList.remove('is-leaving'), 250);
+      }
+
+      target.classList.remove('is-leaving');
+      if (switching) target.classList.add('no-anim');
+      target.classList.add('is-active');
+      activeBox = target;
+    }
+
+    function hideBox() {
+      if (!activeBox) return;
+      activeBox.classList.remove('is-active');
+      activeBox.classList.add('is-leaving');
+      const prev = activeBox;
+      setTimeout(() => prev.classList.remove('is-leaving'), 250);
+      activeBox = null;
+    }
+
+    // ── Open dropdown ──
+    function openDropdown(key, btn) {
+      if (openKey === key) return;
+
+      const currentH = dropdown.offsetHeight; // snapshot before content changes
+      build(key);
+
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('is-active'));
+      btn.classList.add('is-active');
+
+      // Measure target height
+      dropdown.style.transition = 'none';
+      dropdown.style.height     = 'auto';
+      const targetH = dropdown.scrollHeight;
+
+      // Restore current height before animating
+      dropdown.style.height = (openKey !== null ? currentH : 0) + 'px';
+      dropdown.getBoundingClientRect(); // force reflow
+
+      // Open: spring feel. Switch between menus: slightly snappier.
+      const isSwitch = openKey !== null;
+      dropdown.style.transition = isSwitch
+        ? 'height 320ms cubic-bezier(0.34, 1.2, 0.64, 1)'
+        : 'height 480ms cubic-bezier(0.34, 1.2, 0.64, 1)';
+
+      dropdown.style.height = targetH + 'px';
+      openKey = key;
+    }
+
+    // ── Close dropdown ──
+    function closeDropdown() {
+      if (openKey === null) return;
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('is-active'));
+      hideBox();
+      // Close: snappy ease-out
+      dropdown.style.transition = 'height 280ms cubic-bezier(0.16, 1, 0.3, 1)';
+      dropdown.style.height     = '0px';
+      openKey = null;
+    }
+
+    // ── Hover wiring ──
+    // Small delay on leave so you can move mouse to dropdown without it closing
+    navCard.addEventListener('mouseleave', () => {
+      closeTimer = setTimeout(closeDropdown, 120);
+    });
+    navCard.addEventListener('mouseenter', () => {
+      clearTimeout(closeTimer);
+    });
+
+    const btnWork       = document.getElementById('btn-work');
+    const btnPlayground = document.getElementById('btn-playground');
+    const btnAbout      = document.getElementById('btn-about');
+
+    btnWork.addEventListener('mouseenter', () => {
+      clearTimeout(closeTimer);
+      openDropdown('work', btnWork);
+    });
+    btnWork.addEventListener('click', () => navigateTo('index.html'));
+
+    btnPlayground.addEventListener('mouseenter', () => {
+      clearTimeout(closeTimer);
+      openDropdown('playground', btnPlayground);
+    });
+    btnPlayground.addEventListener('click', () => navigateTo('playground.html'));
+
+    btnAbout.addEventListener('mouseenter', () => { clearTimeout(closeTimer); closeDropdown(); });
+    btnAbout.addEventListener('click', () => navigateTo('about.html'));
+
+    // ── Mobile nav overlay ──
+    const mobileNavPill    = document.getElementById('mobileNavPill');
+    const mobileNavOverlay = document.getElementById('mobileNavOverlay');
+    const mobileNavClose   = document.getElementById('mobileNavClose');
+
+    function openMobileNav() {
+      mobileNavOverlay.classList.add('is-open');
+      mobileNavClose.classList.add('is-open');
+      mobileNavPill.style.opacity = '0';
+      mobileNavPill.style.pointerEvents = 'none';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMobileNav() {
+      mobileNavOverlay.classList.remove('is-open');
+      mobileNavClose.classList.remove('is-open');
+      mobileNavPill.style.opacity = '1';
+      mobileNavPill.style.pointerEvents = 'auto';
+      document.body.style.overflow = '';
+    }
+
+    function mobileNavigate(url) {
+      closeMobileNav();
+      setTimeout(() => navigateTo(url), 80);
+    }
+
+    if (mobileNavPill)  mobileNavPill.addEventListener('click', openMobileNav);
+    if (mobileNavClose) mobileNavClose.addEventListener('click', closeMobileNav);
+  </script>
+
+  <!-- Showreel modal -->
+  <div id="showreelModal">
+    <div id="showreelBackdrop"></div>
+    <button id="showreelClose">Close</button>
+    <div id="showreelInner">
+      <video id="showreelVideo" src="SHOWREEL.mp4" preload="metadata" playsinline muted loop></video>
+      <button id="showreelMute" title="Toggle mute">
+        <!-- Muted icon (shown when muted) -->
+        <svg id="iconMuted" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <line x1="23" y1="9" x2="17" y2="15"/>
+          <line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+        <!-- Unmuted icon (shown when playing with sound) -->
+        <svg id="iconUnmuted" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ── Showreel modal ──
+    const showreelBtn    = document.getElementById('showreelBtn');
+    const showreelModal  = document.getElementById('showreelModal');
+    const showreelVideo  = document.getElementById('showreelVideo');
+    const showreelClose  = document.getElementById('showreelClose');
+    const showreelBack   = document.getElementById('showreelBackdrop');
+    const showreelMute   = document.getElementById('showreelMute');
+    const iconMuted      = document.getElementById('iconMuted');
+    const iconUnmuted    = document.getElementById('iconUnmuted');
+
+    function updateMuteIcon() {
+      iconMuted.style.display   = showreelVideo.muted ? 'block' : 'none';
+      iconUnmuted.style.display = showreelVideo.muted ? 'none'  : 'block';
+    }
+
+    function openShowreel(e) {
+      e.preventDefault();
+      showreelVideo.muted = true;
+      updateMuteIcon();
+      showreelVideo.play();
+      showreelModal.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeShowreel() {
+      showreelModal.classList.remove('is-open');
+      showreelVideo.pause();
+      showreelVideo.currentTime = 0;
+      showreelVideo.muted = true;
+      updateMuteIcon();
+      document.body.style.overflow = '';
+    }
+
+    showreelMute.addEventListener('click', () => {
+      showreelVideo.muted = !showreelVideo.muted;
+      updateMuteIcon();
+    });
+
+    // Mobile: tap video to show mute button briefly, then auto-hide after 3s
+    let muteHideTimer = null;
+    function showMuteTemporarily() {
+      showreelMute.style.opacity = '1';
+      clearTimeout(muteHideTimer);
+      muteHideTimer = setTimeout(() => {
+        showreelMute.style.opacity = '0';
+      }, 1500);
+    }
+    showreelVideo.addEventListener('touchstart', showMuteTemporarily, { passive: true });
+    showreelMute.addEventListener('touchstart', () => {
+      clearTimeout(muteHideTimer);
+      muteHideTimer = setTimeout(() => { showreelMute.style.opacity = '0'; }, 1500);
+    }, { passive: true });
+
+    if (showreelBtn) showreelBtn.addEventListener('click', openShowreel);
+    showreelClose.addEventListener('click', closeShowreel);
+    showreelBack.addEventListener('click', closeShowreel);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeShowreel(); });
+  </script>
+
+  <script src="bw-topnav.js" defer></script>
+<script src="bw-footer.js" defer></script>
+<script>
+  (function () {
+    var a = document.getElementById('homeEmail'); if (!a) return; var t;
+    a.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || !navigator.clipboard) return;
+      e.preventDefault();
+      navigator.clipboard.writeText('hello@brandonwan.ca').then(function () {
+        a.textContent = 'Copied'; clearTimeout(t); t = setTimeout(function () { a.textContent = 'Email'; }, 1600);
+      }, function () { location.href = 'mailto:hello@brandonwan.ca'; });
+    });
+  })();
+</script>
+<div id="navlab" style="position:fixed;bottom:24px;right:14px;z-index:9500;display:flex;gap:2px;padding:4px;border-radius:10px;background:rgba(222,222,222,.6);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font:500 11px/1 'Geist',sans-serif;letter-spacing:.02em;text-transform:uppercase">
+  <button data-s="gentle" style="all:unset;cursor:pointer;padding:8px 12px;border-radius:7px">Gentle</button>
+  <button data-s="yuri" style="all:unset;cursor:pointer;padding:8px 12px;border-radius:7px">Yuri</button>
+</div>
+<script>
+(function(){var r=document.documentElement,bs=document.querySelectorAll('#navlab button');
+function set(s){r.dataset.nav=s;bs.forEach(function(b){var on=b.dataset.s===s;b.style.background=on?'#fff':'transparent';b.style.color=on?'#000':'rgba(0,0,0,.4)';});history.replaceState(null,'','#'+s);}
+bs.forEach(function(b){b.onclick=function(){set(b.dataset.s)}});set(location.hash==='#yuri'?'yuri':'gentle');})();
+</script>
+</body>
+</html>

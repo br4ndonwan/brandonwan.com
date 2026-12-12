@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Case study nav: jump lab</title>
+<style>
+  @font-face { font-family:'Geist'; src:url('../FONT/Geist-Regular.woff2') format('woff2'); font-weight:400; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; background:#f4f4f4; font:400 14px/1.4 'Geist',-apple-system,sans-serif; letter-spacing:.02em; color:rgba(42,38,34,.88); -webkit-font-smoothing:antialiased; }
+  button{ appearance:none; border:0; background:none; font:inherit; letter-spacing:inherit; color:inherit; cursor:pointer; }
+  .stage{ min-height:100%; display:flex; align-items:center; justify-content:center; gap:64px; padding:40px 40px 120px; }
+  .phone{ width:390px; height:780px; border-radius:44px; background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,.06), 0 30px 60px -30px rgba(0,0,0,.25); overflow:hidden; flex:none; }
+  .phone iframe{ width:100%; height:100%; border:0; display:block; }
+  .notes{ width:300px; }
+  .notes h1{ font-size:14px; font-weight:400; }
+  .notes p{ margin-top:12px; color:rgba(42,38,34,.55); }
+  .notes .k{ margin-top:24px; color:rgba(42,38,34,.36); font-size:13px; }
+  .pages{ margin-top:24px; display:flex; gap:12px; color:rgba(42,38,34,.36); }
+  .pages button.on, .pages button:hover{ color:rgba(42,38,34,.88); }
+  .vers{ position:fixed; left:50%; bottom:20px; transform:translateX(-50%); z-index:10; display:flex; padding:5px; border-radius:10px;
+    background:rgba(241,241,241,.5); backdrop-filter:blur(50px); -webkit-backdrop-filter:blur(50px); font-size:13px; }
+  .vers button{ position:relative; z-index:1; height:30px; min-width:34px; padding:0 8px; display:flex; align-items:center; justify-content:center; color:rgba(0,0,0,.3); transition:color .18s cubic-bezier(.23,1,.32,1); }
+  .vers button.on{ color:#000; }
+  .vers button:active{ scale:.98; }
+  .vers i{ position:absolute; z-index:0; top:5px; left:0; height:30px; border-radius:8px; background:#fff; transition:transform .22s cubic-bezier(.77,0,.175,1), width .22s cubic-bezier(.77,0,.175,1); }
+  @media (max-width:760px){ .stage{ flex-direction:column; gap:24px; padding:20px 20px 100px; } .phone{ width:100%; max-width:390px; height:72vh; border-radius:28px; } .notes{ width:100%; max-width:390px; } }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone"><iframe id="f" title="Case study on a phone"></iframe></div>
+  <div class="notes">
+    <h1 id="t"></h1>
+    <p id="d"></p>
+    <div class="pages" id="pages"></div>
+    <p class="k">Arrow keys switch versions. Scroll the phone and try the bar at the bottom.</p>
+  </div>
+</div>
+<div class="vers" id="vers"><i></i></div>
+<script>
+const V = [
+  { name: 'Open up', d: 'Tap the section and a frosted list opens above the bar, like Yuri’s About panel. The white pill slides to what you pick, then it closes and scrolls you there.' },
+  { name: 'Step (on the site)', d: 'Arrows on either side of the section name. Tap to go back or forward one section. Quickest with one thumb, but no overview.' },
+  { name: 'Scrub', d: 'Dots show how far you are. Tap to go to the next section, or drag across the bar to scrub through sections and let go to jump.' },
+  { name: 'Row', d: 'Every section sits in a row you can swipe, with the white pill following you as you read. Tap any name to jump.' },
+];
+const PAGES = [['MEC', 'mec.html'], ['TCS', 'tcs.html'], ['Refinery', 'refinery.html']];
+let v = 0, pg = 0;
+const f = document.getElementById('f'), vers = document.getElementById('vers'), ind = vers.querySelector('i');
+const btns = V.map((x, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = String(k + 1).padStart(2, '0'); b.onclick = () => go(k); vers.appendChild(b); return b; });
+const pbs = PAGES.map(([n], k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => { pg = k; load(); }; document.getElementById('pages').appendChild(b); return b; });
+function place(instant) { const b = btns[v]; if (instant) ind.style.transition = 'none'; ind.style.width = b.offsetWidth + 'px'; ind.style.transform = `translateX(${b.offsetLeft}px)`; if (instant) { void ind.offsetWidth; ind.style.transition = ''; } }
+function load() {
+  pbs.forEach((b, i) => b.classList.toggle('on', i === pg));
+  f.src = '../' + PAGES[pg][1] + '?csnav=' + (v + 1);
+}
+function go(k) {
+  v = (k + V.length) % V.length;
+  btns.forEach((b, i) => b.classList.toggle('on', i === v)); place();
+  document.getElementById('t').textContent = String(v + 1).padStart(2, '0') + '  ' + V[v].name;
+  document.getElementById('d').textContent = V[v].d;
+  history.replaceState(null, '', '#' + (v + 1)); load();
+}
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(v + 1); if (e.key === 'ArrowLeft') go(v - 1); });
+addEventListener('resize', () => place(true));
+go(Math.max(0, (parseInt(location.hash.slice(1)) || 2) - 1)); place(true);
+if (document.fonts) document.fonts.ready.then(() => place(true));
+</script>
+</body>
+</html>

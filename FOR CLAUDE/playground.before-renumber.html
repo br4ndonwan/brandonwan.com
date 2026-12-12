@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="gate.js"></script>
+  <script src="bw-speed.js"></script>
+
+  <meta charset="UTF-8" />
+  <meta name="theme-color" content="#ffffff">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+  <title>Brandon Wan</title>
+  <link rel="icon" type="image/png" href="pfp.png">
+  <style>
+    @font-face { font-family:'Geist'; src:url('FONT/Geist-Regular.woff2') format('woff2'); font-weight:400; font-style:normal; font-display:swap; }
+    @font-face { font-family:'Geist'; src:url('FONT/Geist-Medium.woff2') format('woff2'); font-weight:500; font-style:normal; font-display:swap; }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    :root { --ink:rgba(42,38,34,.88); --mid:rgba(42,38,34,.55); --faint:rgba(42,38,34,.36); --meta:rgba(42,38,34,.45);
+      --out:cubic-bezier(.23,1,.32,1); --move:cubic-bezier(.77,0,.175,1); --pad:clamp(20px,3.333vw,48px); --box:#f7f7f7; }
+    html, body { background:#fff; overflow-x:clip; }
+    body { font:400 14px/1.4 'Geist',-apple-system,BlinkMacSystemFont,sans-serif; letter-spacing:.02em; color:var(--ink); -webkit-font-smoothing:antialiased; }
+    button { appearance:none; border:0; background:none; font:inherit; letter-spacing:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    button:active { scale:.98; }
+    sup { font-size:10px; vertical-align:top; position:relative; top:-1px; margin-left:3px; color:var(--faint); }
+
+    .pg { padding:120px var(--pad) 80px; min-height:100vh; }
+    /* header after cosmos.so, in the site's own nav style: title left, categories in a frosted pill
+       with a white one that slides, and the sort + shuffle buttons on the right */
+    .top { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:20px; margin-bottom:40px; }
+    .top h1 { font-size:24px; line-height:1.2; font-weight:400; letter-spacing:0; color:#000; }
+    .tabs, .tool, .menu { background:rgba(241,241,241,.5); -webkit-backdrop-filter:blur(50px); backdrop-filter:blur(50px); }
+    .tabs { position:relative; display:flex; padding:5px; border-radius:10px; }
+    .tabs i { position:absolute; z-index:0; top:5px; left:0; height:38px; border-radius:10px; background:#fff; pointer-events:none;
+      transition:transform .24s var(--out), width .24s var(--out); }
+    .tabs button { position:relative; z-index:1; height:38px; padding:0 20px; color:rgba(0,0,0,.25); white-space:nowrap; transition:color .15s cubic-bezier(.4,0,.2,1); }
+    .tabs button:hover { color:rgba(0,0,0,.55); }
+    .tabs button.on { color:#000; }
+    .tabs sup { color:inherit; opacity:.6; }
+    .tools { justify-self:end; position:relative; display:flex; gap:8px; }
+    .tool { display:flex; align-items:center; justify-content:center; width:48px; height:48px; border-radius:10px; color:rgba(0,0,0,.35); transition:color .15s cubic-bezier(.4,0,.2,1); }
+    .tool:hover, .tool.open { color:#000; }
+    .tool svg { display:block; width:16px; height:16px; }
+    .menu { position:absolute; z-index:20; top:calc(100% + 8px); right:0; display:flex; flex-direction:column; padding:5px; border-radius:10px; min-width:148px;
+      opacity:0; transform:translateY(-4px); transform-origin:top right; pointer-events:none; transition:opacity .18s var(--out), transform .18s var(--out); }
+    .menu.open { opacity:1; transform:none; pointer-events:auto; }
+    .menu button { height:38px; padding:0 14px; border-radius:10px; text-align:left; color:rgba(0,0,0,.4); transition:color .15s cubic-bezier(.4,0,.2,1), background-color .15s cubic-bezier(.4,0,.2,1); }
+    .menu button:hover { color:#000; }
+    .menu button.on { background:#fff; color:#000; }
+    @media (max-width:640px) {
+      .top { grid-template-columns:minmax(0,1fr) auto; row-gap:16px; margin-bottom:24px; }
+      .top h1 { font-size:20px; }
+      .tool { width:44px; height:44px; }
+      .tabs { grid-column:1 / -1; grid-row:2; overflow-x:auto; scrollbar-width:none; }
+      .tabs::-webkit-scrollbar { display:none; }
+      .tabs button { flex:1 0 auto; padding:0 14px; }
+    }
+
+    /* masonry of boxes */
+    /* boxes are placed by script (absolute), so wide pieces can take two columns */
+    .mas { position:relative; }
+    .mas > .box { position:absolute; top:0; left:0; }
+    .box { background:rgba(242,242,242,.5); border-radius:6px; padding:10px 16px; display:flex; flex-direction:column; cursor:pointer;
+      animation:boxin .26s var(--out) both; transition:background-color .2s var(--out); }
+    .box:hover { background:#f2f2f2; }
+    .box:active { scale:.99; }
+    .box .mt { display:flex; justify-content:space-between; gap:12px; margin-bottom:8px; }
+    .box .mt, .box .dt { font-size:12px; line-height:1.4; letter-spacing:normal; color:#a4a7ae; white-space:nowrap; }
+    .box .mt span:first-child { overflow:hidden; text-overflow:ellipsis; }
+    .box .dt { margin-top:auto; padding-top:8px; }
+    .box .md { display:block; width:100%; height:auto; background:#efefef; border-radius:3px; }
+    @keyframes boxin { from { opacity:0; transform:translateY(6px); } }
+
+    /* one piece (Figma 529:13261): the work centred, its name, code and date beside it */
+    .vw { position:fixed; inset:0; z-index:3000; background:#fff; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+      align-items:center; padding:15vh var(--pad); opacity:0; pointer-events:none; transition:opacity .2s var(--out); }
+    .vw.open { opacity:1; pointer-events:auto; transition-duration:.24s; }
+    .vw .stage { grid-column:2; display:flex; align-items:center; justify-content:center; height:70vh; max-width:min(64vw, 1100px); }
+    .vw .stage > * { display:block; max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; }
+    .vw .info { grid-column:3; align-self:center; padding-left:93px; font-size:16px; color:rgba(0,0,0,.6); }
+    .vw .info b { display:block; font-weight:400; color:#000; margin-bottom:22px; }
+    .vw .stage > *, .vw .info { transition:opacity .22s var(--out), transform .22s var(--out); }
+    .vw:not(.open) .stage > * { transform:scale(.98); }
+    .vw .stage.swap > *, .vw .info.swap { opacity:0; }
+
+    /* arrows, in a pill like the nav */
+    .vp { position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:3001; display:flex; align-items:center; padding:4px; border-radius:10px;
+      background:rgba(229,229,229,.5); backdrop-filter:blur(50px); -webkit-backdrop-filter:blur(50px); opacity:0; pointer-events:none; transition:opacity .2s var(--out); }
+    .vw.open + .vp { opacity:1; pointer-events:auto; }
+    .vp button { height:40px; display:flex; align-items:center; justify-content:center; color:rgba(0,0,0,.4); transition:color .2s var(--out), opacity .2s var(--out); }
+    .vp .ar { width:44px; }
+    .vp .ar:hover { color:#000; }
+    .vp .ar[disabled] { opacity:.3; pointer-events:none; }
+    .vp .n { min-width:72px; text-align:center; color:rgba(0,0,0,.4); font-variant-numeric:tabular-nums; }
+    .vp .x { margin-left:4px; padding:0 20px; border-radius:10px; background:#fff; color:rgba(0,0,0,.6); }
+    .vp .x:hover { color:#000; }
+
+    @media (max-width:640px) {
+      body { font-size:15px; }
+      .pg { padding-top:48px; }
+      .vw { display:flex; flex-direction:column; justify-content:center; align-items:stretch; gap:20px; padding:24px 20px 104px; }
+      .vw .stage { height:auto; max-height:62vh; max-width:none; }
+      .vw .stage > * { max-height:62vh; }
+      .vw .info { padding:0; font-size:15px; }
+      .vw .info b { margin-bottom:8px; }
+      .vp { width:calc(100% - 40px); justify-content:space-between; }
+    }
+    @media (prefers-reduced-motion:reduce) { .box { animation:none; } .vw, .vp, .vw * { transition:none !important; } }
+  </style>
+  <script src="bw-nav.js" defer blocking="render"></script>
+</head>
+<body>
+  <main class="pg">
+    <div class="top">
+      <h1>Side quests</h1>
+      <div class="tabs" id="tabs" role="tablist"><i aria-hidden="true"></i></div>
+      <div class="tools">
+        <button class="tool" id="sortBtn" type="button" aria-label="Sort" aria-haspopup="menu" aria-expanded="false" title="Sort"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13V3M2.5 5.5 5 3l2.5 2.5M11 3v10M8.5 10.5 11 13l2.5-2.5"/></svg></button>
+        <button class="tool" id="shuffle" type="button" aria-label="Shuffle" title="Shuffle"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h2.3c1.4 0 2.3.6 3.1 1.8l1.9 3.4c.7 1.2 1.7 1.8 3.1 1.8H14M2 11.5h2.3c1.4 0 2.3-.6 3.1-1.8M9.6 6.3c.7-1.2 1.6-1.8 2.9-1.8H14"/><path d="M12.4 3 14 4.5 12.4 6M12.4 10l1.6 1.5-1.6 1.5"/></svg></button>
+        <div class="menu" id="sortMenu" role="menu"><button type="button" role="menuitemradio" data-sort="recent" class="on">Recent</button><button type="button" role="menuitemradio" data-sort="oldest">Oldest</button></div>
+      </div>
+    </div>
+    <div id="grid"></div>
+  </main>
+
+  <div class="vw" id="vw" role="dialog" aria-modal="true" aria-label="Piece" aria-hidden="true">
+    <div class="stage" id="vwStage"></div>
+    <div class="info" id="vwInfo"></div>
+  </div>
+  <div class="vp" id="vp">
+    <button class="ar" id="vwPrev" type="button" aria-label="Previous"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <span class="n" id="vwN"></span>
+    <button class="ar" id="vwNext" type="button" aria-label="Next"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="x" id="vwClose" type="button">Close</button>
+  </div>
+
+  <footer id="bw-footer"></footer>
+
+  <script>
+    const POSTERS = [
+      { img: 'Executive Team.jpg', title: 'EXECUTIVE_TEAM',       code: 'SM-005', date: '20260403', tags: ['social'] },
+      { img: 'FROSH.jpg',         title: 'FROSH',                code: 'SM-004', date: '20260315', tags: ['social'] },
+      { img: 'Nourish.jpg',       title: 'THIS_IS_NOURISH',      code: 'SM-003', date: '20260210', tags: ['social'] },
+      { img: 'Valentine.jpg',     title: 'VALENTINES_TELEGRAM',  code: 'SM-002', date: '20260129', tags: ['social'] },
+      { img: 'Boardgame.jpg',     title: 'BOARD_GAME',           code: 'SM-001', date: '20260122', tags: ['social'] },
+      { img: 'recess_studio.jpg',        title: 'RECESS_STUDIO',    code: 'EX-020', date: '20261118', tags: ['experimental'] },
+      { img: 'agent_spike.jpg',          title: 'AGENT_SPIKE',      code: 'EX-019', date: '20261028', tags: ['experimental'] },
+      { img: 'tiwwd_shirt.jpg',          title: 'TIWWD_SHIRT',      code: 'EX-018', date: '20260722', tags: ['experimental'] },
+      { img: 'Saddest truth.jpg',        title: 'SADDEST_TRUTH',    code: 'EX-017', date: '20260204', tags: ['experimental'] },
+      { img: 'p 2.jpg',                 title: 'INNOCENCE',        code: 'EX-016', date: '20260109', tags: ['experimental'] },
+      { img: 'test 1.jpg',              title: 'MOODBOARD',        code: 'EX-015', date: '20260105', tags: ['experimental'] },
+      { img: 'bonzenfan.jpg',           title: 'BON_ZENFAN',       code: 'EX-014', date: '20260101', tags: ['experimental'] },
+      { img: 'trying touch design.mov', title: 'TOUCH_DESIGNER', code: 'EX-013', date: '20251219', tags: ['experimental'] },
+      { img: 'packky 1.jpg',             title: 'IATSU_STICKERS',   code: 'EX-012', date: '20251212', tags: ['experimental'] },
+      { img: 'Chapter 16.jpg',          title: 'CHAPTER_16',       code: 'EX-011', date: '20251023', tags: ['experimental'] },
+      { img: 'Frame 319.jpg',           title: 'SPEAKER',          code: 'EX-010', date: '20250512', tags: ['experimental'] },
+      { img: '[ ]GRADING_AD2.jpg',      title: '[ ]_GRADING_AD2', code: 'EX-009', date: '20250404', tags: ['experimental'] },
+      { img: '[ ]GRADING_AD1.jpg',      title: '[ ]_GRADING_AD1', code: 'EX-008', date: '20250404', tags: ['experimental'] },
+      { img: 'SIGMA.jpg',               title: 'SIGMA',            code: 'EX-007', date: '20250301', tags: ['experimental'] },
+      { img: 'xgrey.mp4',              title: 'X_GREY',           code: 'EX-006', date: '20180926', tags: ['experimental'] },
+      { img: 'UGLYGOD.mp4',             title: 'UGLYGOD',          code: 'EX-005', date: '20180915', tags: ['experimental'] },
+      { img: 'X.mp4',                   title: 'X',                code: 'EX-004', date: '20180902', tags: ['experimental'] },
+      { img: 'MILEAGE.mp4',             title: 'MILEAGE',          code: 'EX-003', date: '20180827', tags: ['experimental'] },
+      { img: 'CARTISKEPT.mp4',          title: 'CARTISKEPT',       code: 'EX-002', date: '20180819', tags: ['experimental'] },
+      { img: 'riot.mp4',                title: 'RIOT',             code: 'EX-001', date: '20180812', tags: ['experimental'] },
+      { img: 'all_roads.mp4',          title: 'ALL_ROADS',       code: 'UI-023', date: '20261121', tags: ['ui'] },
+      { img: 'scale.mp4',              title: 'SCALE',           code: 'UI-022', date: '20261119', tags: ['ui'] },
+      { img: 'recess_studio2.jpg',     title: 'RECESS_STUDIO2',  code: 'UI-021', date: '20261118', tags: ['ui'] },
+      { img: 'PERI.jpg',              title: 'PERI',            code: 'UI-020', date: '20260309', tags: ['ui'] },
+      { img: 'STEM.mp4',             title: 'STEM_PLAYER',     code: 'UI-019', date: '20260301', tags: ['ui'] },
+      { img: 'SPOTIFY.mp4',          title: 'MOOD_MIX_PROTO',  code: 'UI-018', date: '20260228', tags: ['ui'] },
+      { img: 'Duotang.mp4',          title: 'DUOTANG',         code: 'UI-017', date: '20260116', tags: ['ui'] },
+      { img: 'JIRACHI3.mp4',         title: 'JIRACHI3',        code: 'UI-016', date: '20260107', tags: ['ui'] },
+      { img: 'MEC EXPLORATION.jpg',  title: 'MEC_DISCOVERY',   code: 'UI-015', date: '20251112', tags: ['ui'] },
+      { img: 'TRANSLINK.mp4',        title: 'TRANSLINK',       code: 'UI-014', date: '20250820', tags: ['ui'] },
+      { img: 'READER.mp4',           title: 'READER',          code: 'UI-013', date: '20250815', tags: ['ui'] },
+      { img: 'IPOD.mp4',             title: 'IPOD_MAX',        code: 'UI-012', date: '20250803', tags: ['ui'] },
+      { img: 'AUS.mp4',              title: 'AUS_TAYLOR',      code: 'UI-011', date: '20250724', tags: ['ui'] },
+      { img: 'MIRROIR.jpg',          title: 'MIRRIOR',         code: 'UI-010', date: '20250528', tags: ['ui'] },
+      { img: 'JIRACHI2.jpg',         title: 'JIRACHI2',        code: 'UI-009', date: '20250519', tags: ['ui'] },
+      { img: 'JIRACHI.jpg',          title: 'JIRACHI1',        code: 'UI-008', date: '20250512', tags: ['ui'] },
+      { img: '[ ].jpg',              title: '[ ]_GRADING',     code: 'UI-007', date: '20250404', tags: ['ui'] },
+      { img: 'SPOTIFY.jpg',          title: 'MOOD_MIX',        code: 'UI-006', date: '20250327', tags: ['ui'] },
+      { img: 'POMODORO.jpg',         title: 'POMODORO',        code: 'UI-005', date: '20250322', tags: ['ui'] },
+      { img: 'BLOOM.jpg',            title: 'BLOOM',           code: 'UI-004', date: '20250320', tags: ['ui'] },
+      { img: 'archive.jpg',          title: 'ARCHIVED',        code: 'UI-003', date: '20250218', tags: ['ui'] },
+      { img: 'ACNE STUDIO.jpg',      title: 'ACNE_STUDIO',     code: 'UI-002', date: '20250216', tags: ['ui'] },
+      { img: 'Discogs.jpg',          title: 'DISCOGS',         code: 'UI-001', date: '20250203', tags: ['ui'] },
+      { img: 'ye_quartr.jpg',         title: 'YE_QUARTR_AD',        code: 'P-028', date: '20261120', tags: ['posters'] },
+      { img: 'national_treasures.jpg',title: 'NATIONAL_TREASURES',  code: 'P-027', date: '20260516', tags: ['posters'] },
+      { img: 'daisuke.jpg',           title: 'DAISUKE',             code: 'P-026', date: '20251228', tags: ['posters'] },
+      { img: 'ysts.jpg',              title: 'YSTS',                code: 'P-025', date: '20251204', tags: ['posters'] },
+      { img: 'loose.jpg',             title: 'LOOSE',               code: 'P-024', date: '20251028', tags: ['posters'] },
+      { img: 'baby_blue2.jpg',        title: 'BABY_BLUE2',          code: 'P-023', date: '20251025', tags: ['posters'] },
+      { img: 'baby_blue.jpg',         title: 'BABY_BLUE',           code: 'P-022', date: '20251025', tags: ['posters'] },
+      { img: 'love.jpg',              title: 'WDTEGUPTL',           code: 'P-022', date: '20251018', tags: ['posters'] },
+      { img: 'bsoas.jpg',             title: 'BSOAS',               code: 'P-021', date: '20251007', tags: ['posters'] },
+      { img: 'lotp.jpg',              title: 'TLOP',                code: 'P-022', date: '20251007', tags: ['posters'] },
+      { img: '06_rooney.jpg',         title: '06_ROONEY',           code: 'P-020', date: '20251006', tags: ['posters'] },
+      { img: 'wolf_in_sheep_skin.jpg',title: 'WOLF_IN_SHEEP_SKIN',  code: 'P-019', date: '20251005', tags: ['posters'] },
+      { img: 'bible.jpg',             title: 'BIBLE',               code: 'P-018', date: '20251003', tags: ['posters'] },
+      { img: 'jennifers_body.jpg',    title: 'JENNIFERS_BODY',      code: 'P-017', date: '20251001', tags: ['posters'] },
+      { img: 'nclb.jpg',              title: 'NCLB',                code: 'P-016', date: '20250928', tags: ['posters'] },
+      { img: 'horses.jpg',            title: 'HORSES',              code: 'P-015', date: '20250928', tags: ['posters'] },
+      { img: 'a_girl_is_a_gun.jpg',   title: 'A_GIRL_IS_A_GUN',    code: 'P-014', date: '20250523', tags: ['posters'] },
+      { img: 'yullia.jpg',            title: 'YULLIA',              code: 'P-013', date: '20250523', tags: ['posters'] },
+      { img: 'beabadoobee.jpg',       title: 'BEABADOOBEE',         code: 'P-012', date: '20250424', tags: ['posters'] },
+      { img: 'lust.jpg',              title: 'LUST',                code: 'P-011', date: '20250422', tags: ['posters'] },
+      { img: 'lust2.jpg',             title: 'LUST',                code: 'P-010', date: '20250422', tags: ['posters'] },
+      { img: 'like_him.jpg',          title: 'LIKE_HIM',            code: 'P-009', date: '20250419', tags: ['posters'] },
+      { img: 'tonight.jpg',           title: 'TONIGHT',             code: 'P-008', date: '20250414', tags: ['posters'] },
+      { img: 'opm_babi2.jpg',         title: 'OPM_BABI2',           code: 'P-007', date: '20250318', tags: ['posters'] },
+      { img: 'opmbabi.jpg',           title: 'OPM_BABI',            code: 'P-006', date: '20250318', tags: ['posters'] },
+      { img: 'owto_iwtn.jpg',         title: 'OWTO_IWTN',           code: 'P-005', date: '20250315', tags: ['posters'] },
+      { img: 'dbd.jpg',               title: 'DBD',                 code: 'P-004', date: '20250221', tags: ['posters'] },
+      { img: 'crush.jpg',             title: 'CRUSH',               code: 'P-003', date: '20250219', tags: ['posters'] },
+      { img: 'man_in_the_garden.jpg', title: 'MAN_IN_THE_GARGEN',   code: 'P-002', date: '20250210', tags: ['posters'] },
+      { img: 'ye.jpg',                title: 'YE',                  code: 'P-001', date: '20250130', tags: ['posters'] },
+    ];
+    const DIMS = {"recess_studio.jpg": [1200, 900], "agent_spike.jpg": [1200, 1200], "tiwwd_shirt.jpg": [1200, 1440], "all_roads.mp4": [990, 1080], "scale.mp4": [996, 1080], "recess_studio2.jpg": [1200, 675], "ye_quartr.jpg": [1200, 1453], "national_treasures.jpg": [1200, 1680],"Executive Team.jpg":[1289,818],"FROSH.jpg":[1200,761],"Nourish.jpg":[1200,1486],"Valentine.jpg":[1200,1486],"Boardgame.jpg":[1200,761],"Saddest truth.jpg":[1200,1215],"p 2.jpg":[1200,608],"test 1.jpg":[1200,612],"bonzenfan.jpg":[1200,793],"trying touch design.mov":[1120,728],"packky 1.jpg":[1200,1256],"Chapter 16.jpg":[1200,791],"Frame 319.jpg":[1200,857],"[ ]GRADING_AD2.jpg":[1200,784],"[ ]GRADING_AD1.jpg":[1200,783],"SIGMA.jpg":[1200,935],"xgrey.mp4":[860,1080],"UGLYGOD.mp4":[720,900],"X.mp4":[720,720],"MILEAGE.mp4":[720,900],"CARTISKEPT.mp4":[720,900],"riot.mp4":[720,378],"PERI.jpg":[1200,675],"STEM.mp4":[808,1080],"SPOTIFY.mp4":[1120,1640],"Duotang.mp4":[1120,1482],"JIRACHI3.mp4":[1120,786],"MEC EXPLORATION.jpg":[1200,937],"TRANSLINK.mp4":[1120,1468],"READER.mp4":[1120,1570],"IPOD.mp4":[1120,1426],"AUS.mp4":[1120,1440],"MIRROIR.jpg":[1200,779],"JIRACHI2.jpg":[1200,779],"JIRACHI.jpg":[1200,779],"[ ].jpg":[1200,937],"SPOTIFY.jpg":[1200,937],"POMODORO.jpg":[1200,634],"BLOOM.jpg":[1200,634],"archive.jpg":[1200,832],"ACNE STUDIO.jpg":[1200,937],"Discogs.jpg":[1200,937],"daisuke.jpg":[574,804],"ysts.jpg":[574,804],"loose.jpg":[574,804],"baby_blue2.jpg":[575,805],"baby_blue.jpg":[575,804],"love.jpg":[575,804],"bsoas.jpg":[574,804],"lotp.jpg":[574,804],"06_rooney.jpg":[574,804],"wolf_in_sheep_skin.jpg":[574,803],"bible.jpg":[574,804],"jennifers_body.jpg":[574,803],"nclb.jpg":[574,804],"horses.jpg":[574,803],"a_girl_is_a_gun.jpg":[573,803],"yullia.jpg":[574,804],"beabadoobee.jpg":[574,804],"lust.jpg":[1236,883],"lust2.jpg":[1236,883],"like_him.jpg":[575,804],"tonight.jpg":[575,804],"opm_babi2.jpg":[1236,883],"opmbabi.jpg":[1235,883],"owto_iwtn.jpg":[574,803],"dbd.jpg":[574,804],"crush.jpg":[574,803],"man_in_the_garden.jpg":[574,804],"ye.jpg":[574,803]};
+
+    const TYPES = [['all', 'All'], ['posters', 'Posters'], ['ui', 'UI Design'], ['experimental', 'Experimental'], ['social', 'Social Media']];
+    const FOLDER = { ui: 'UI IMGS', experimental: 'Experimental', social: 'Social Media', posters: 'Posters' };
+    const ITEMS = POSTERS.map((p, i) => {
+      const folder = FOLDER[p.tags[0]] || 'Posters';
+      const d = DIMS[p.img] || [1200, 1500];
+      const vid = /\.(mp4|webm|mov)$/i.test(p.img);
+      const base = p.img.replace(/\.[^.]+$/, '');
+      const web = ext => `${folder}/${encodeURIComponent(base + '-web.' + ext)}`;
+      // the grid uses small copies in each folder's thumbs/ (720px images, 8 second 480px video loops);
+      // the single view uses the full piece
+      const tb = ext => `${folder}/thumbs/${encodeURIComponent(base + '.' + ext)}`;
+      return { ...p, i, w: d[0], h: d[1], r: d[1] / d[0], vid,
+        src: vid ? web('mp4') : `${folder}/${encodeURIComponent(p.img)}`, poster: vid ? web('jpg') : null,
+        thumb: vid ? tb('mp4') : tb('jpg'), thumbPoster: vid ? tb('jpg') : null };
+    }).sort((a, b) => b.date.localeCompare(a.date));
+    const of = f => f === 'all' ? ITEMS : ITEMS.filter(x => x.tags.includes(f));
+    // "SADDEST_TRUTH" reads as "Saddest truth" in the single view
+    // Display names for the uppercase titles (acronyms like TLOP, NCLB, YSTS stay as they are)
+    const NAMES = {"RECESS_STUDIO": "Recess Studio", "AGENT_SPIKE": "Agent Spike", "TIWWD_SHIRT": "TIWWD Shirt", "ALL_ROADS": "All Roads", "SCALE": "Scale", "RECESS_STUDIO2": "Recess Studio 2", "YE_QUARTR_AD": "Ye Quartr Ad", "NATIONAL_TREASURES": "National Treasures", "EXECUTIVE_TEAM": "Executive Team", "FROSH": "Frosh", "THIS_IS_NOURISH": "This Is Nourish", "VALENTINES_TELEGRAM": "Valentine's Telegram", "BOARD_GAME": "Board Game", "SADDEST_TRUTH": "Saddest Truth", "INNOCENCE": "Innocence", "MOODBOARD": "Moodboard", "BON_ZENFAN": "Bon Zenfan", "TOUCH_DESIGNER": "TouchDesigner", "IATSU_STICKERS": "IATSU Stickers", "CHAPTER_16": "Chapter 16", "SPEAKER": "Speaker", "[ ]_GRADING_AD2": "[ ] Grading Ad 2", "[ ]_GRADING_AD1": "[ ] Grading Ad 1", "SIGMA": "Sigma", "X_GREY": "X Grey", "UGLYGOD": "Uglygod", "X": "X", "MILEAGE": "Mileage", "CARTISKEPT": "Cartiskept", "RIOT": "Riot", "PERI": "Peri", "STEM_PLAYER": "Stem Player", "MOOD_MIX_PROTO": "Mood Mix Prototype", "DUOTANG": "Duotang", "JIRACHI3": "Jirachi 3", "MEC_DISCOVERY": "MEC Discovery", "TRANSLINK": "TransLink", "READER": "Reader", "IPOD_MAX": "iPod Max", "AUS_TAYLOR": "AUS Taylor", "MIRRIOR": "Mirrior", "JIRACHI2": "Jirachi 2", "JIRACHI1": "Jirachi 1", "[ ]_GRADING": "[ ] Grading", "MOOD_MIX": "Mood Mix", "POMODORO": "Pomodoro", "BLOOM": "Bloom", "ARCHIVED": "Archived", "ACNE_STUDIO": "Acne Studios", "DISCOGS": "Discogs", "DAISUKE": "Daisuke", "LOOSE": "Loose", "BABY_BLUE2": "Baby Blue 2", "BABY_BLUE": "Baby Blue", "06_ROONEY": "06 Rooney", "WOLF_IN_SHEEP_SKIN": "Wolf in Sheep's Skin", "BIBLE": "Bible", "JENNIFERS_BODY": "Jennifer's Body", "HORSES": "Horses", "A_GIRL_IS_A_GUN": "A Girl Is a Gun", "YULLIA": "Yullia", "BEABADOOBEE": "Beabadoobee", "LUST": "Lust", "LIKE_HIM": "Like Him", "TONIGHT": "Tonight", "OPM_BABI2": "OPM Babi 2", "OPM_BABI": "OPM Babi", "OWTO_IWTN": "OWTO IWTN", "CRUSH": "Crush", "MAN_IN_THE_GARGEN": "Man in the Garden", "YE": "Ye"};
+    const nice = t => NAMES[t] || t.replace(/_/g, ' ');
+    const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+
+    // videos only load and play while they're on screen
+    const vids = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting }) => {
+      if (isIntersecting) { if (!v.src) v.src = v.dataset.src; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+      else if (!v.paused) v.pause();
+    }), { rootMargin: '300px 0px' });
+    const full = {}; // full-size pieces already fetched for the single view
+    function preload(it) { if (!it || it.vid || full[it.src]) return; const im = new Image(); im.src = it.src; full[it.src] = im.decode ? im.decode().catch(() => {}) : Promise.resolve(); }
+    function media(it, cls, eager) {
+      let m;
+      if (it.vid) {
+        m = h('video', cls); m.muted = true; m.loop = true; m.playsInline = true; m.preload = 'none';
+        if (eager) { m.poster = it.thumbPoster; m.src = it.src; m.autoplay = true; } else { m.poster = it.thumbPoster; m.dataset.src = it.thumb; vids.observe(m); }
+      } else {
+        m = h('img', cls); m.alt = it.title; m.decoding = 'async';
+        if (eager) {
+          // show the small copy straight away, then swap in the full piece once it's ready
+          m.src = it.thumb; preload(it); full[it.src].then(() => { if (m.isConnected || !m.parentNode) m.src = it.src; });
+        } else { m.src = it.thumb; m.loading = 'lazy'; }
+      }
+      m.width = it.w; m.height = it.h; m.style.aspectRatio = `${it.w}/${it.h}`;
+      return m;
+    }
+    function box(it, list, k) {
+      const b = h('div', 'box'); b.tabIndex = 0; b.setAttribute('role', 'button'); b.setAttribute('aria-label', nice(it.title));
+      b.append(h('div', 'mt', `<span>${nice(it.title)}</span><span>${it.code}</span>`), media(it, 'md'), h('div', 'dt', it.date));
+      b.style.animationDelay = Math.min(k * 14, 280) + 'ms';
+      const open = () => viewer.open(list, list.indexOf(it));
+      b.addEventListener('click', open);
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+      return b;
+    }
+    const cols = () => { const w = innerWidth; return w >= 1500 ? 6 : w >= 1100 ? 5 : w >= 760 ? 4 : 2; };
+
+    let filter = 'all', order = null, built = 0;
+    const grid = document.getElementById('grid');
+    function current() { const l = of(filter); return order ? order.filter(x => l.includes(x)) : l; }
+    // Wide pieces (landscape, about 3:2 or wider) take two columns so they don't end up tiny, but only where
+    // two neighbouring columns end at nearly the same height, so the grid never gets a hole. A wide piece
+    // waits a few boxes for such a spot; the small difference left is taken up by the box above it, and if no
+    // spot turns up it simply goes in one column like the rest.
+    const GAP = 8, WIDE = 0.7, TOL = 40, WAIT = 8;
+    let boxes = [];
+    function place() {
+      const wrap = grid.firstChild; if (!wrap || !boxes.length) return;
+      const n = cols(), W = wrap.clientWidth, cw = (W - GAP * (n - 1)) / n;
+      const wOf = sp => cw * sp + GAP * (sp - 1), isWide = it => n >= 2 && it.r <= WIDE;
+      // set every width first, then read every height in one go: one layout, real heights
+      boxes.forEach(([b, it]) => { b.style.height = ''; b.style.width = wOf(isWide(it) ? 2 : 1) + 'px'; });
+      const hgt = new Map(boxes.map(([b]) => [b, b.offsetHeight]));
+      const hs = new Array(n).fill(0), last = new Array(n).fill(null), pend = [], at = new Map();
+      // the box at the bottom of column k can stretch only if it's the bottom box in every column it covers
+      const canStretch = k => { const lb = last[k]; if (!lb) return true; const [j, sp] = at.get(lb); for (let c = j; c < j + sp; c++) if (last[c] !== lb) return false; return true; };
+      const put = (b, j, sp, top) => {
+        if (sp === 1 && parseFloat(b.style.width) > wOf(1) + 1) { b.style.width = wOf(1) + 'px'; hgt.set(b, b.offsetHeight); } // a wide piece that had to go in one column
+        const hh = hgt.get(b);
+        b.style.left = (j * (cw + GAP)) + 'px'; b.style.top = top + 'px';
+        for (let k = j; k < j + sp; k++) if (hs[k] < top - 0.5 && last[k]) {   // the box above takes up the small difference
+          const lb = last[k], [lj, ls] = at.get(lb); lb.style.height = (hgt.get(lb) + top - hs[k]) + 'px';
+          for (let c = lj; c < lj + ls; c++) hs[c] = top;
+        }
+        for (let k = j; k < j + sp; k++) { hs[k] = top + hh + GAP; last[k] = b; }
+        at.set(b, [j, sp]);
+      };
+      const single = b => { const j = hs.indexOf(Math.min(...hs)); put(b, j, 1, hs[j]); };
+      const tryWide = () => {
+        while (pend.length) {
+          let best = -1, top = Infinity;
+          for (let k = 0; k + 1 < n; k++) { const a = hs[k], c = hs[k + 1]; if (Math.abs(a - c) <= TOL && Math.max(a, c) < top && (Math.abs(a - c) < 0.5 || canStretch(a < c ? k : k + 1))) { top = Math.max(a, c); best = k; } }
+          if (best < 0 || top > Math.min(...hs) + 600) return;
+          put(pend.shift()[0], best, 2, top);
+        }
+      };
+      boxes.forEach(([b, it]) => {
+        if (isWide(it)) pend.push([b, 0]); else single(b);
+        tryWide();
+        pend.forEach(p => p[1]++);
+        while (pend.length && pend[0][1] > WAIT) single(pend.shift()[0]);
+      });
+      pend.forEach(([b]) => single(b));
+      wrap.style.height = Math.max(0, Math.max(...hs) - GAP) + 'px'; built = n; placedW = W;
+    }
+    let placedW = 0;
+    function draw() {
+      vids.disconnect();
+      const list = current(), wrap = h('div', 'mas');
+      boxes = list.map((it, k) => { const b = box(it, list, k); wrap.append(b); return [b, it]; });
+      grid.replaceChildren(wrap); place();
+    }
+
+    const tabs = document.getElementById('tabs');
+    const tabBtns = TYPES.map(([k, l]) => {
+      const b = h('button', '', `${l}<sup>${of(k).length}</sup>`); b.type = 'button'; b.setAttribute('role', 'tab');
+      b.onclick = () => setFilter(k, true);
+      tabs.append(b); return [k, b];
+    });
+    const tabPill = tabs.querySelector('i');
+    function movePill(instant) {
+      const on = tabBtns.find(([kk]) => kk === filter); if (!on) return; const b = on[1];
+      if (instant) tabPill.style.transition = 'none';
+      tabPill.style.width = b.offsetWidth + 'px'; tabPill.style.transform = `translateX(${b.offsetLeft}px)`;
+      if (instant) { tabPill.offsetWidth; tabPill.style.transition = ''; }
+    }
+    addEventListener('resize', () => movePill(true));
+    if (document.fonts) document.fonts.ready.then(() => movePill(true));
+    function setFilter(k, user) {
+      filter = k; tabBtns.forEach(([kk, b]) => { b.classList.toggle('on', kk === k); b.setAttribute('aria-selected', kk === k); });
+      movePill(!user);
+      if (user) history.replaceState(null, '', location.pathname + (k === 'all' ? '' : '?filter=' + k));
+      draw();
+    }
+    // sort: Recent (newest first) or Oldest; Shuffle mixes everything and leaves neither ticked
+    const sortBtn = document.getElementById('sortBtn'), sortMenu = document.getElementById('sortMenu');
+    const sortItems = [...sortMenu.querySelectorAll('button')];
+    function openMenu(o) { sortMenu.classList.toggle('open', o); sortBtn.classList.toggle('open', o); sortBtn.setAttribute('aria-expanded', o); }
+    sortBtn.onclick = () => openMenu(!sortMenu.classList.contains('open'));
+    sortItems.forEach(b => b.onclick = () => {
+      sortItems.forEach(x => x.classList.toggle('on', x === b));
+      order = b.dataset.sort === 'oldest' ? [...ITEMS].reverse() : null; openMenu(false); draw();
+    });
+    addEventListener('pointerdown', e => { if (!e.target.closest('.tools')) openMenu(false); });
+    addEventListener('keydown', e => { if (e.key === 'Escape') openMenu(false); });
+    document.getElementById('shuffle').onclick = () => { sortItems.forEach(x => x.classList.remove('on')); openMenu(false); order = [...ITEMS].sort(() => Math.random() - .5); draw(); };
+    addEventListener('resize', () => { clearTimeout(draw.t); draw.t = setTimeout(() => { const w = grid.firstChild && grid.firstChild.clientWidth; if (cols() !== built || w !== placedW) place(); }, 120); });
+
+    // ── single view ──
+    const viewer = (() => {
+      const el = document.getElementById('vw'), stage = document.getElementById('vwStage'), info = document.getElementById('vwInfo');
+      const prev = document.getElementById('vwPrev'), next = document.getElementById('vwNext'), n = document.getElementById('vwN');
+      let list = [], at = 0, opened = false;
+      function show(animate) {
+        const it = list[at];
+        const put = () => {
+          stage.replaceChildren(media(it, '', true));
+          info.innerHTML = `<b>${nice(it.title)}</b>${it.code}<br>${it.date}`;
+          n.textContent = `${at + 1} / ${list.length}`;
+          prev.disabled = at === 0; next.disabled = at === list.length - 1;
+          preload(list[at + 1]); preload(list[at - 1]);
+          stage.classList.remove('swap'); info.classList.remove('swap');
+          const u = new URL(location.href); u.searchParams.set('p', it.code); history.replaceState(null, '', u);
+        };
+        if (animate) { stage.classList.add('swap'); info.classList.add('swap'); setTimeout(put, 140); } else put();
+      }
+      function open(l, i) {
+        list = l; at = Math.max(0, i); show(false); opened = true;
+        el.classList.add('open'); el.setAttribute('aria-hidden', 'false');
+        document.documentElement.style.overflow = 'hidden';
+      }
+      function close() {
+        if (!opened) return; opened = false;
+        el.classList.remove('open'); el.setAttribute('aria-hidden', 'true');
+        document.documentElement.style.overflow = '';
+        const u = new URL(location.href); u.searchParams.delete('p'); history.replaceState(null, '', u);
+        setTimeout(() => { if (!opened) stage.replaceChildren(); }, 240);
+      }
+      const go = d => { const j = at + d; if (j < 0 || j >= list.length) return; at = j; show(true); };
+      prev.onclick = () => go(-1); next.onclick = () => go(1);
+      document.getElementById('vwClose').onclick = close;
+      el.addEventListener('click', e => { if (e.target === el) close(); });
+      addEventListener('keydown', e => {
+        if (!opened) return;
+        if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1);
+      });
+      // phones: swipe sideways to step through
+      let sx = null, sy = 0;
+      el.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      el.addEventListener('touchend', e => {
+        if (sx === null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+      }, { passive: true });
+      return { open, close };
+    })();
+
+    // ?filter=posters (old links) and ?p=P-012 (a single piece) both still land in the right place
+    const q = new URLSearchParams(location.search);
+    setFilter(TYPES.some(([k]) => k === q.get('filter')) ? q.get('filter') : 'all', false);
+    const deep = q.get('p') && ITEMS.find(x => x.code === q.get('p'));
+    if (deep) viewer.open(current().includes(deep) ? current() : ITEMS, (current().includes(deep) ? current() : ITEMS).indexOf(deep));
+    addEventListener('pageshow', e => { if (e.persisted && !new URLSearchParams(location.search).get('p')) viewer.close(); });
+  </script>
+  <script src="bw-footer.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Brandon Wan — Resume (Apple Retail)</title>
+  <style>
+    @page { size: letter; margin: 0.4in; }
+    @media print {
+      html, body { background: #fff !important; }
+      .resume { box-shadow: none !important; padding: 0 !important; max-width: 100% !important; }
+    }
+
+    @font-face { font-family: 'Geist'; src: local('Geist Regular'), url('../../fonts/Geist-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'Geist'; src: local('Geist Medium'), url('../../fonts/Geist-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+    @font-face { font-family: 'Geist'; src: local('Geist SemiBold'), url('../../fonts/Geist-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root { --ink: #1a1a1a; --muted: #848484; --soft: #c0c0c0; --hair: #ebebeb; --blue: #0000FF; }
+
+    html, body {
+      background: #f0f0f0;
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      color: var(--ink);
+      letter-spacing: -0.005em;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .resume {
+      width: 100%;
+      max-width: 8.5in;
+      min-height: 11in;
+      margin: 24px auto;
+      background: #fff;
+      padding: 0.4in 0.5in;
+      font-size: 10px;
+      line-height: 1.35;
+      box-shadow: 0 4px 32px rgba(0,0,0,0.08);
+    }
+
+    .header {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 28px;
+      align-items: start;
+      margin-bottom: 16px;
+    }
+    .header-left { display: flex; flex-direction: column; gap: 2px; }
+    .header-name { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; color: var(--ink); letter-spacing: -0.02em; }
+    .header-pfp { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+    .header-tagline { font-size: 11.5px; font-weight: 400; color: var(--soft); }
+    .header-col { display: flex; flex-direction: column; gap: 2px; font-size: 10px; line-height: 1.35; }
+    .header-col a { color: var(--blue); text-decoration: underline; }
+    .header-col span { color: var(--ink); }
+
+    .section-label {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--blue);
+      text-transform: uppercase;
+      margin-top: 14px;
+      margin-bottom: 7px;
+    }
+    .section-label:first-of-type { margin-top: 0; }
+
+    .entry { margin-bottom: 10px; }
+    .entry:last-child { margin-bottom: 0; }
+    .entry-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+    .entry-role { font-size: 12.5px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+    .entry-dates { font-size: 10px; color: var(--ink); font-weight: 400; white-space: nowrap; }
+    .entry-company { font-size: 10.5px; color: var(--muted); font-weight: 400; margin-top: 0; margin-bottom: 3px; }
+
+    .bullets { list-style: none; padding-left: 0; }
+    .bullets li {
+      position: relative;
+      padding-left: 11px;
+      font-size: 10px;
+      line-height: 1.45;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .bullets li::before {
+      content: '·';
+      position: absolute;
+      left: 2px;
+      top: -1px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .bullets b, .bullets strong { color: var(--ink); font-weight: 600; }
+
+    .edu-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 16px;
+      align-items: baseline;
+      font-size: 10.5px;
+    }
+    .edu-school { font-weight: 600; color: var(--ink); font-size: 11.5px; }
+    .edu-degree { color: var(--muted); }
+    .edu-date { color: var(--ink); white-space: nowrap; }
+    .edu-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      margin-top: 2px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 4px 16px;
+      font-size: 10px;
+      line-height: 1.45;
+    }
+    .skills-grid dt { font-weight: 600; color: var(--ink); }
+    .skills-grid dd { color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<div class="resume">
+
+  <header class="header">
+    <div class="header-left">
+      <div class="header-name">
+        <img class="header-pfp" src="../../pfp.png" alt="Brandon Wan">
+        Brandon Wan
+      </div>
+      <div class="header-tagline">A Product Designer Based in YVR</div>
+    </div>
+    <div class="header-col">
+      <a href="https://brandonwan.ca">brandonwan.ca</a>
+      <a href="https://linkedin.com/in/brandontywan">linkedin.com/in/brandontywan</a>
+    </div>
+    <div class="header-col">
+      <span>hello@brandonwan.ca</span>
+      <span>778-834-6505</span>
+    </div>
+  </header>
+
+  <!-- ══ Experience ══ -->
+  <div class="section-label">Experience</div>
+
+  <div class="entry">
+    <div class="entry-row">
+      <div class="entry-role">Sales Associate</div>
+      <div class="entry-dates">November 2025 — May 2026</div>
+    </div>
+    <div class="entry-company">H&amp;M</div>
+    <ul class="bullets">
+      <li><strong>Built lasting customer relationships</strong> by learning individual preferences and providing personalized product recommendations that drove repeat visits and add-on sales</li>
+      <li>Developed <strong>deep product knowledge</strong> across seasonal collections to confidently educate customers on fit, fabric, and styling, enriching their in-store experience</li>
+      <li>Supported <strong>multiple customers simultaneously</strong> in a high-traffic environment while maintaining a welcoming, inclusive atmosphere on the floor</li>
+    </ul>
+  </div>
+
+  <div class="entry">
+    <div class="entry-row">
+      <div class="entry-role">Sales Associate</div>
+      <div class="entry-dates">[YYYY] — [YYYY]</div>
+    </div>
+    <div class="entry-company">Aldo</div>
+    <ul class="bullets">
+      <li>Delivered a <strong>consultative customer experience</strong> by asking questions to understand needs and recommending footwear and accessories tailored to style, occasion, and budget</li>
+      <li>Maintained <strong>product expertise across 100+ SKUs</strong> and proactively shared knowledge with teammates to elevate the team's ability to serve customers</li>
+      <li>Contributed to <strong>visual merchandising and floor presentation</strong>, ensuring the store reflected the brand's standard of quality at all times</li>
+    </ul>
+  </div>
+
+  <div class="entry">
+    <div class="entry-row">
+      <div class="entry-role">Shift Lead</div>
+      <div class="entry-dates">July 2017 — May 2025</div>
+    </div>
+    <div class="entry-company">Little Caesars · Promoted from Crew Member</div>
+    <ul class="bullets">
+      <li><strong>Promoted from crew member to shift lead</strong>, stepping into <strong>team leadership</strong> by taking ownership of daily operations, opening and closing procedures, and customer satisfaction</li>
+      <li>Trained and mentored <strong>5+ crew members per shift</strong>, fostering a team environment where everyone contributed and learned from each other</li>
+      <li>Managed <strong>cash handling, register reconciliation, and end-of-day deposits</strong>, consistently trusted with sensitive information and store accountability</li>
+      <li>Resolved <strong>customer concerns on the spot</strong> with patience and care, turning negative experiences into positive ones and building trust with regulars</li>
+      <li>Demonstrated <strong>8 years of continuous reliability</strong> while balancing full-time education, consistently showing up for nights, weekends, and holidays as needed</li>
+    </ul>
+  </div>
+
+  <div class="entry">
+    <div class="entry-row">
+      <div class="entry-role">Designer</div>
+      <div class="entry-dates">2024 — Present</div>
+    </div>
+    <div class="entry-company">SFU Interactive Arts &amp; Technology Student Union (IATSU)</div>
+    <ul class="bullets">
+      <li>Designed <strong>event graphics, social media assets, and promotional materials</strong> for a student union representing 2,000+ students</li>
+      <li>Maintained <strong>visual consistency</strong> across all channels, establishing a cohesive creative direction that strengthened the union's brand presence</li>
+    </ul>
+  </div>
+
+  <div class="entry">
+    <div class="entry-row">
+      <div class="entry-role">Product Designer</div>
+      <div class="entry-dates">September 2025 — December 2025</div>
+    </div>
+    <div class="entry-company">Mountain Equipment Company — MEC Events App</div>
+    <ul class="bullets">
+      <li>Led <strong>customer research</strong> including interviews and field observation, discovering that 97% of customers didn't know MEC hosted community events</li>
+      <li>Translated customer insights into <strong>4 core product features</strong> designed to make events easier to find, understand, and join</li>
+    </ul>
+  </div>
+
+  <!-- ══ Education ══ -->
+  <div class="section-label">Education</div>
+  <div class="entry">
+    <div class="edu-row">
+      <span class="edu-school">Simon Fraser University</span>
+      <span class="edu-degree">B.Sc, Interactive Arts &amp; Technology (SIAT)</span>
+      <span class="edu-date">September 2022 — Present</span>
+    </div>
+    <div class="edu-meta">
+      <span>Dean's Honour Roll recipient</span>
+    </div>
+  </div>
+
+  <!-- ══ Skills ══ -->
+  <div class="section-label">Skills</div>
+  <dl class="skills-grid">
+    <dt>Retail</dt>
+    <dd>Consultative selling, product knowledge, visual merchandising, customer relationship building, cash handling, team leadership</dd>
+    <dt>Design</dt>
+    <dd>Figma, Adobe Creative Suite (Photoshop, Illustrator, InDesign, After Effects, Premiere Pro)</dd>
+    <dt>Technical</dt>
+    <dd>Apple product ecosystem (iPhone, iPad, Mac, Apple Watch, AirPods, services), Microsoft Office Suite</dd>
+    <dt>Languages</dt>
+    <dd>English, French, Mauritian Creole</dd>
+  </dl>
+
+</div>
+
+</body>
+</html>

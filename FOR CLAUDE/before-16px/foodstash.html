@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="gate.js"></script>
+  <script src="bw-speed.js"></script>
+
+  <meta charset="UTF-8" />
+  <meta name="theme-color" content="#ffffff">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+  <title>Brandon Wan</title>
+  <link rel="icon" type="image/png" href="pfp.png">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* ══════════════════════════════════════════════
+       DESIGN TOKENS — shared across index, foodstash, playground
+    ══════════════════════════════════════════════ */
+    :root {
+      /* Spacing scale (4 / 8 grid) */
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 24px;
+      --space-6: 32px;
+      --space-7: 48px;
+      --space-8: 64px;
+      --space-9: 80px;
+      --space-10: 120px;
+
+      /* Easing */
+      --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.2, 0.64, 1);
+      --ease-soft:   cubic-bezier(0.4, 0, 0.2, 1);
+
+      /* Duration */
+      --dur-fast: 180ms;
+      --dur-base: 320ms;
+      --dur-mid:  480ms;
+      --dur-rise: 700ms;
+      --dur-slow: 1000ms;
+    }
+
+    /* ── Page transition overlay (shared pattern across all pages) ── */
+    @keyframes snapshot-out  { from { opacity: 1; } to { opacity: 0; } }
+    #page-overlay {
+      position: fixed; inset: 0;
+      background: #ffffff;
+      z-index: 9990;
+      opacity: 1;
+      pointer-events: none;
+      transition: opacity var(--dur-slow) var(--ease-out);
+    }
+
+    @font-face {
+      font-family: 'Geist';
+      src: url('FONT/Geist-Regular.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Geist';
+      src: url('FONT/Geist-Medium.woff2') format('woff2');
+      font-weight: 500;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Geist';
+      src: url('fonts/Geist-SemiBold.woff2') format('woff2');
+      font-weight: 600;
+      font-style: normal;
+    }
+
+    body {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      letter-spacing: -0.02em;
+      background: #FFFFFF;
+      color: #13171D;
+    }
+
+    /* ── Nav uses original Geist font ── */
+    .nav-card, .nav-bar, .nav-item, .nav-dropdown, .nav-dropdown-inner,
+    .dropdown-list, .dropdown-item, .page-nav-popup, .popup-item {
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      letter-spacing: 0;
+    }
+
+    /* ══════════════════════════════
+       HERO — teaser height
+    ══════════════════════════════ */
+    .hero {
+      width: 100%;
+      height: 88vh;
+      overflow: hidden;
+    }
+    .hero video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      view-transition-name: foodstash-hero;
+    }
+
+/* ══════════════════════════════
+       CONTENT
+    ══════════════════════════════ */
+    .content {
+      padding-top:    var(--space-9);
+      padding-bottom: var(--space-7);
+      padding-left:   max(var(--space-9),  calc(50vw - 410px));
+      padding-right:  max(var(--space-6),  calc(50vw - 410px));
+    }
+
+    /* ── Metadata row ── */
+    .project-meta {
+      display: grid;
+      grid-template-columns: 112px 143px 184px 120px;
+      gap: var(--space-7);
+      margin-bottom: var(--space-9);
+    }
+    .meta-label {
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: 0.5px;
+      line-height: 20px;
+      color: #a4a7ae;
+      margin-bottom: var(--space-2);
+    }
+    .meta-value {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 20px;
+      color: #414651;
+    }
+    .meta-value p { margin-bottom: 4px; }
+
+    /* ── Section building blocks ── */
+    .cs-section { margin-bottom: var(--space-10); }
+
+    .section-label {
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 24px;
+      color: #a4a7ae;
+      margin-bottom: var(--space-4);
+    }
+    .section-heading {
+      font-size: 24px;
+      font-weight: 500;
+      line-height: 28px;
+      color: #0a0d12;
+      margin-bottom: var(--space-5);
+      max-width: 664px;
+    }
+    .text-lg {
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 28px;
+      color: #414651;
+      margin-bottom: var(--space-3);
+      max-width: 684px;
+    }
+    .text-md {
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 24px;
+      color: #414651;
+      margin-bottom: var(--space-3);
+      max-width: 674px;
+    }
+
+    /* ── Grey placeholder image (with scroll fade-in) ── */
+    .cs-placeholder {
+      background: #c3c3c3;
+      margin-top: var(--space-6);
+      margin-bottom: var(--space-8);
+      overflow: hidden;
+      position: relative;
+      outline: 2px solid #E8E8E8;
+      /* Scroll fade-in */
+      opacity: 0;
+      transform: translateY(12px);
+      transition:
+        opacity var(--dur-rise) var(--ease-out),
+        transform var(--dur-rise) var(--ease-out);
+    }
+    .cs-placeholder.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .cs-placeholder img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+    }
+    .cs-placeholder.wide  { width: 100%; height: 540px; max-width: 100%; }
+    .cs-placeholder.std   { width: 100%; height: 540px; max-width: 100%; }
+
+    /* ── Annotated mockup frames (CORE FLOWS) ── */
+    .anno-frame {
+      width: 100%;
+      max-width: 920px;
+      height: 540px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 2px solid #e0deda;
+      margin-top: var(--space-6);
+      display: flex;
+      flex-direction: column;
+    }
+    .anno-frame-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 14px;
+      height: 28px;
+      background: #1c1c1c;
+      flex-shrink: 0;
+    }
+    .anno-frame-label {
+      font-size: 10px;
+      font-family: 'Courier New', monospace;
+      font-weight: 500;
+      letter-spacing: 1px;
+      color: rgba(255,255,255,0.55);
+    }
+    .anno-frame-code {
+      font-size: 10px;
+      font-family: 'Courier New', monospace;
+      color: rgba(255,255,255,0.3);
+    }
+    .anno-frame-body {
+      flex: 1;
+      background: #d4d2cf;
+    }
+
+    /* ── 3-col image grid ── */
+    .img-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: var(--space-2);
+      margin-top: var(--space-6);
+      max-width: 920px;
+    }
+    .img-grid-3 .cs-placeholder {
+      margin-top: 0;
+      margin-bottom: 0;
+      height: 290px;
+    }
+
+    /* ── 3-col friction grid ── */
+    .friction-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: var(--space-7);
+      margin-top: var(--space-6);
+      max-width: 920px;
+    }
+    .friction-title {
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 24px;
+      color: #13171D;
+      margin-bottom: var(--space-2);
+    }
+    .friction-body {
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 24px;
+      color: #414651;
+    }
+
+    /* ── Project title ── */
+    .project-title {
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 40px;
+      color: #0a0d12;
+      max-width: 920px;
+      margin-bottom: var(--space-6);
+    }
+
+    /* ── Sub-sections ── */
+    .sub-section { margin-top: var(--space-9); }
+    /* Placeholder inside a sub-section — let sub-section spacing handle the gap below */
+    .sub-section .cs-placeholder { margin-bottom: 0; }
+    .sub-heading {
+      font-size: 24px;
+      font-weight: 500;
+      line-height: 28px;
+      color: #0a0d12;
+      margin-bottom: var(--space-4);
+      max-width: 674px;
+    }
+
+    /* ── 2-col image grid ── */
+    .img-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-2);
+      margin-top: var(--space-6);
+      max-width: 920px;
+    }
+    .img-grid-2 .cs-placeholder { margin-top: 0; margin-bottom: 0; height: auto; aspect-ratio: 1311 / 1002; }
+    .cs-placeholder.short { max-width: 920px; height: 362px; }
+
+    /* ── Callout quote ── */
+    .callout {
+      font-size: 18px;
+      font-weight: 400;
+      font-style: italic;
+      line-height: 28px;
+      color: #414651;
+      max-width: 674px;
+      padding: var(--space-5) var(--space-6);
+      border-left: 2px solid #d0cecc;
+      margin: var(--space-9) 0;
+    }
+
+    /* ── Design decision items ── */
+    .decision-item {
+      margin-top: var(--space-9);
+    }
+    .decision-item:first-of-type {
+      margin-top: 0;
+    }
+
+
+    /* ══════════════════════════════
+       LEFT PROGRESS NAV
+    ══════════════════════════════ */
+    .page-nav-wrap {
+      position: fixed;
+      left: var(--space-6);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-mid) var(--ease-out);
+    }
+    .page-nav-wrap.is-visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .page-nav-bars {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+    .page-nav-bar {
+      width: 22px;
+      height: 2px;
+      border-radius: 1px;
+      background: #e6e5e3;
+      cursor: pointer;
+      transition: background var(--dur-fast) var(--ease-out), width var(--dur-base) var(--ease-spring);
+    }
+    .page-nav-bar.is-active { background: #32302d; }
+    .page-nav-bar:hover { width: 30px; background: #32302d; }
+
+    .page-nav-popup {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-50%) translateX(-12px);
+      transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-mid) var(--ease-spring);
+      background: #fff;
+      border-radius: 6px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.09), 0 0 0 0.5px rgba(0,0,0,0.06);
+      padding: var(--space-3);
+      width: 220px;
+    }
+    .page-nav-popup.is-open {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateY(-50%) translateX(0);
+    }
+    .popup-item {
+      padding: var(--space-2) var(--space-3);
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+      color: #c8c7c5;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+    .popup-item.is-active,
+    .popup-item:hover { background: #e6e5e3; color: #2c2c2c; }
+
+    /* ══════════════════════════════
+       FLOATING NAV
+    ══════════════════════════════ */
+    .nav-wrapper {
+      position: fixed;
+      bottom: var(--space-6);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      width: fit-content;
+    }
+    .nav-card {
+      background: #fff;
+      border-radius: 6px;
+      box-shadow:
+        0 1px 2px rgba(0,0,0,0.06),
+        0 4px 20px rgba(0,0,0,0.10),
+        0 0 0 0.5px rgba(0,0,0,0.05);
+      overflow: hidden;
+      width: fit-content;
+    }
+    .nav-dropdown { height: 0; overflow: hidden; }
+    .nav-dropdown-inner {
+      width: 254px;
+      margin: 0 auto;
+      padding: 18px 0 28px;
+      position: relative;
+    }
+    .dropdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 84px;
+    }
+    .dropdown-item {
+      font-size: 14px;
+      font-weight: 400;
+      color: rgba(78,78,78,0.72);
+      cursor: pointer;
+      padding: 2px 0;
+      white-space: nowrap;
+      transform: translateX(0px);
+      transition:
+        transform var(--dur-base) var(--ease-spring),
+        opacity   var(--dur-fast) var(--ease-out),
+        color     var(--dur-fast) var(--ease-out);
+    }
+    .dropdown-item.item-hovered {
+      transform: translateX(3px);
+      color: rgba(78,78,78,1);
+      opacity: 1 !important;
+    }
+    .dropdown-list.has-hover .dropdown-item:not(.item-hovered) { opacity: 0.35; }
+    .preview-container {
+      position: absolute;
+      left: 182px; top: 18px;
+      width: 64px; height: 64px;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .preview-box {
+      position: absolute;
+      width: 64px; height: 64px;
+      left: 0; top: 0;
+      background: transparent;
+      opacity: 0;
+      transform: scale(1.06) translateY(4px);
+      transition:
+        opacity   var(--dur-base) var(--ease-soft),
+        transform var(--dur-mid)  var(--ease-spring);
+      will-change: opacity, transform;
+    }
+    .preview-box.is-active { opacity: 1; transform: scale(1) translateY(0px); }
+    .preview-box.is-active.no-anim { transition: none; }
+    .preview-box.is-leaving {
+      opacity: 0;
+      transform: scale(0.97) translateY(-2px);
+      transition:
+        opacity   var(--dur-base) var(--ease-out),
+        transform var(--dur-base) var(--ease-out);
+    }
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      padding: 2px 6px;
+      gap: var(--space-1);
+    }
+    .nav-item {
+      padding: 10px var(--space-4);
+      font-size: 14px;
+      font-weight: 400;
+      color: #4e4e4e;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      white-space: nowrap;
+      user-select: none;
+      transition: background var(--dur-base) var(--ease-out), color var(--dur-fast) var(--ease-out);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-item:hover { color: #1a1a1a; }
+    #btn-work       { border-radius: 24px; }
+    #btn-about      { border-radius: 30px; }
+    #btn-playground { border-radius: 36px; }
+    .nav-item.is-active { background: #e9e9e9; }
+    .chevron {
+      width: 10px; height: 10px;
+      flex-shrink: 0;
+      opacity: 0.6;
+      transition: transform var(--dur-base) var(--ease-spring);
+    }
+    .nav-item.is-active .chevron { transform: rotate(180deg); }
+
+    /* ══════════════════════════════
+       MOBILE RESPONSIVE
+    ══════════════════════════════ */
+    @media (max-width: 768px) {
+
+      /* Hide left progress nav on mobile */
+      .page-nav-wrap { display: none; }
+
+      /* Hero shorter on mobile */
+      .hero { height: 55vh; }
+
+      /* Tighter content padding */
+      .content {
+        padding-top: var(--space-7);
+        padding-bottom: var(--space-5);
+        padding-left: var(--space-5);
+        padding-right: var(--space-5);
+      }
+
+      /* Title */
+      .project-title { font-size: 22px; line-height: 30px; margin-bottom: var(--space-5); }
+
+      /* Meta — stack vertically */
+      .project-meta {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-5);
+        margin-bottom: var(--space-7);
+      }
+
+      /* Section headings */
+      .section-heading { font-size: 18px; line-height: 24px; }
+      .section-label { font-size: 13px; }
+      .sub-heading { font-size: 18px; line-height: 24px; }
+      .text-lg { font-size: 15px; line-height: 24px; }
+      .text-md { font-size: 14px; line-height: 22px; }
+
+      /* Images — full width, auto height */
+      .cs-placeholder.wide,
+      .cs-placeholder.std { height: auto; min-height: 200px; }
+      .cs-placeholder { margin-top: var(--space-5); margin-bottom: var(--space-6); }
+
+      /* Grids — stack to single col */
+      .img-grid-3 { grid-template-columns: 1fr; }
+      .img-grid-3 .cs-placeholder { height: 240px; }
+      .img-grid-2 { grid-template-columns: 1fr; }
+      .img-grid-2 .cs-placeholder { aspect-ratio: 1311/1002; }
+
+      /* Friction grid — stack */
+      .friction-grid { grid-template-columns: 1fr; gap: var(--space-5); }
+
+      /* Callout */
+      .callout { margin: var(--space-7) 0; padding: var(--space-5); font-size: 15px; }
+
+      /* Anno frames */
+      .anno-frame { height: auto; min-height: 240px; }
+
+      /* Section spacing */
+      .cs-section { margin-bottom: var(--space-8); }
+      .sub-section { margin-top: var(--space-7); }
+      .decision-item { margin-top: var(--space-7); }
+
+    }
+
+    /* ══════════════════════════════
+       MOBILE NAV OVERLAY
+    ══════════════════════════════ */
+    .mobile-nav-pill { display: none; }
+    .mobile-nav-overlay { display: none; }
+    .mobile-nav-close { display: none; }
+
+    @media (max-width: 768px) {
+      .nav-wrapper { display: none; }
+      .site-footer { display: none; }
+
+      .mobile-nav-pill {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        position: fixed;
+        bottom: 28px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1001;
+        background: #fff;
+        border-radius: 10px;
+        padding: 12px 28px;
+        font-size: 14px;
+        color: #4e4e4e;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 4px 20px rgba(0,0,0,0.10), 0 0 0 0.5px rgba(0,0,0,0.05);
+        cursor: pointer;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        white-space: nowrap;
+      }
+
+      @keyframes navItemIn {
+        from { opacity: 0; transform: translateY(22px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      .mobile-nav-overlay {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        inset: 0;
+        background: #fff;
+        z-index: 2000;
+        padding: 0 28px 120px;
+        overflow-y: auto;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity var(--dur-base) var(--ease-out);
+      }
+      .mobile-nav-overlay.is-open {
+        opacity: 1;
+        pointer-events: all;
+      }
+      /* Stagger children bottom-up when overlay opens */
+      .mobile-nav-overlay.is-open > * {
+        animation: navItemIn 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+      .mobile-nav-overlay.is-open > *:nth-last-child(1)  { animation-delay: 0ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(2)  { animation-delay: 45ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(3)  { animation-delay: 85ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(4)  { animation-delay: 120ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(5)  { animation-delay: 150ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(6)  { animation-delay: 178ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(7)  { animation-delay: 203ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(8)  { animation-delay: 225ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(9)  { animation-delay: 244ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(10) { animation-delay: 260ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(11) { animation-delay: 274ms; }
+      .mobile-nav-overlay.is-open > *:nth-last-child(12) { animation-delay: 286ms; }
+
+      .mobile-nav-section-label {
+        font-size: 11px;
+        color: #a4a7ae;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin: 32px 0 8px;
+      }
+      .mobile-nav-section-label:first-child { margin-top: 0; }
+
+      .mobile-nav-link {
+        font-size: 17px;
+        font-weight: 500;
+        color: #1a1a1a;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f0f0;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        text-decoration: none;
+        letter-spacing: -0.01em;
+      }
+      .mobile-nav-link.is-current { color: #b0b0b0; }
+
+      .mobile-nav-sub {
+        font-size: 17px;
+        font-weight: 400;
+        color: #1a1a1a;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f0f0;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        letter-spacing: -0.01em;
+      }
+      .mobile-nav-sub:last-child { border-bottom: none; }
+      .mobile-nav-sub.is-current { color: #b0b0b0; }
+
+      .mobile-nav-thumb {
+        width: 52px;
+        height: 52px;
+        border-radius: 10px;
+        object-fit: cover;
+        flex-shrink: 0;
+        background: #f0f0f0;
+
+      }
+
+      .mobile-nav-close {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        position: fixed;
+        bottom: 28px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 2001;
+        background: #fff;
+        border-radius: 10px;
+        padding: 12px 28px;
+        font-size: 14px;
+        color: #4e4e4e;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 4px 20px rgba(0,0,0,0.10), 0 0 0 0.5px rgba(0,0,0,0.05);
+        cursor: pointer;
+        user-select: none;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+      }
+      .mobile-nav-close.is-open {
+        opacity: 1;
+        pointer-events: all;
+      }
+
+    }
+
+    /* ── Footer ── */
+    .site-footer {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 28px 32px 48px;
+      margin-top: 20px;
+      border-top: 1px solid #ebebeb;
+      gap: 24px;
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+    }
+    .footer-right-group {
+      display: flex;
+      gap: 48px;
+      align-items: flex-start;
+      flex-shrink: 0;
+    }
+    .footer-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .footer-col--social { gap: 4px; }
+    .footer-col--resume { align-items: flex-end; }
+    .footer-label {
+      font-size: 14px;
+      font-weight: 400;
+      color: #1a1a1a;
+      margin-bottom: 2px;
+    }
+    .footer-muted {
+      font-size: 14px;
+      font-weight: 400;
+      color: #a0a0a0;
+    }
+    .footer-email-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .footer-copy-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      color: #c0c0c0;
+      display: flex;
+      align-items: center;
+      transition: color 0.15s ease;
+    }
+    .footer-copy-btn:hover { color: #13171D; }
+    .footer-link {
+      font-size: 14px;
+      font-weight: 400;
+      color: #a0a0a0;
+      text-decoration: none;
+      transition: color 0.15s ease;
+      white-space: nowrap;
+    }
+    .footer-link:hover { color: #13171D; }
+    .footer-link, .footer-label, .footer-muted { font-variant-emoji: text; }
+    @media (max-width: 500px) {
+      .footer-right-group { gap: 28px; }
+      .footer-label, .footer-muted, .footer-link { font-size: 13px; }
+    }
+    /* Bottom fade */
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 60px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.6));
+      pointer-events: none;
+      z-index: 999;
+    }
+  </style>
+  <script src="bw-nav.js" defer blocking="render"></script>
+</head>
+<body>
+
+  <div id="page-overlay" style="display:none"></div>
+
+  <!-- ── Hero: teaser video ── -->
+  <section class="hero">
+    <video id="heroVideo" autoplay loop muted playsinline preload="metadata">
+      <source src="VIDEO%20ASSETS/Foodstash/Cover%204k.mp4" type="video/mp4" />
+    </video>
+  </section>
+
+  <!-- ── Left progress nav ── -->
+  <div class="page-nav-wrap" id="pageNavWrap">
+    <div class="page-nav-bars">
+      <div class="page-nav-bar is-active" data-idx="0"></div>
+      <div class="page-nav-bar" data-idx="1"></div>
+      <div class="page-nav-bar" data-idx="2"></div>
+      <div class="page-nav-bar" data-idx="3"></div>
+      <div class="page-nav-bar" data-idx="4"></div>
+      <div class="page-nav-bar" data-idx="5"></div>
+      <div class="page-nav-bar" data-idx="6"></div>
+      <div class="page-nav-bar" data-idx="7"></div>
+    </div>
+    <div class="page-nav-popup" id="pageNavPopup">
+      <div class="popup-item is-active" data-idx="0">Overview</div>
+      <div class="popup-item" data-idx="1">Problem</div>
+      <div class="popup-item" data-idx="2">Solution</div>
+      <div class="popup-item" data-idx="3">Core Flow</div>
+      <div class="popup-item" data-idx="4">Research</div>
+      <div class="popup-item" data-idx="5">Decisions</div>
+      <div class="popup-item" data-idx="6">Video Pitch</div>
+      <div class="popup-item" data-idx="7">Takeaways</div>
+    </div>
+  </div>
+
+  <!-- ── Page content ── -->
+  <div class="content">
+
+    <!-- Project title -->
+    <h1 class="project-title">Website redesign converting site traffic into community action</h1>
+
+    <!-- Metadata -->
+    <div class="project-meta">
+      <div>
+        <div class="meta-label">TIMELINE</div>
+        <div class="meta-value">February 2026<br>(3 Days)</div>
+      </div>
+      <div>
+        <div class="meta-label">TEAM</div>
+        <div class="meta-value">
+          <p>Janel Co</p>
+          <p>Hazel Hau</p>
+          <p>Sarah Luong</p>
+        </div>
+      </div>
+      <div>
+        <div class="meta-label">MY CONTRIBUTIONS</div>
+        <div class="meta-value">
+          <p>UI/UX Design</p>
+          <p>Visual Design</p>
+          <p>Prototype</p>
+          <p>UX Research</p>
+        </div>
+      </div>
+      <div>
+        <div class="meta-label">ROLE</div>
+        <div class="meta-value">UX Designer</div>
+      </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section id="section-overview" class="cs-section">
+      <p class="section-label">OVERVIEW</p>
+      <h2 class="section-heading">The Work Was Real. The Website Wasn't Ready</h2>
+      <p class="text-lg">Food Stash is a non-profit organization that rescues surplus food and redistributes it to communities facing food insecurity.</p>
+      <p class="text-lg">Despite a strong mission and active programs, Food Stash's website was not structured to convert visitors into engaged supporters — a problem our team tackled well enough to place 3rd out of 32 at the FLUI Hackathon 2026.</p>
+      <div class="cs-placeholder wide" style="height:auto; aspect-ratio:3017/1796;" data-img-id="IMAGE1"></div>
+    </section>
+
+    <!-- PROBLEM -->
+    <section id="section-problem" class="cs-section">
+      <p class="section-label">PROBLEM</p>
+      <h2 class="section-heading">3 Friction Points Holding Back Conversion</h2>
+      <p class="text-md">Food Stash's website had a lot to offer but wasn't built to show it. Three core friction points were standing between visitors and action.</p>
+
+      <div class="friction-grid">
+        <div>
+          <div class="friction-title">Confusing Navigation and CTA's</div>
+          <div class="friction-body">Key pathways like programs and donations lacked clear prioritization, making action harder to find.</div>
+        </div>
+        <div>
+          <div class="friction-title">Inefficient Booking Flow</div>
+          <div class="friction-body">Rentals and events relied on back-and-forth emails, lacking a streamlined system for conversion.</div>
+        </div>
+        <div>
+          <div class="friction-title">Low Content Engagement</div>
+          <div class="friction-body">Dense, static layouts made exploration feel passive rather than guided.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOLUTION -->
+    <section id="section-solution" class="cs-section">
+      <p class="section-label">SOLUTION</p>
+      <h2 class="section-heading">Food Stash, Redesigned</h2>
+      <p class="text-md">A website rebuilt from the ground up to turn visitors into supporters.</p>
+
+      <div class="img-grid-2">
+        <div class="cs-placeholder" data-img-id="IMAGE2"></div>
+        <div class="cs-placeholder" data-img-id="IMAGE3"></div>
+      </div>
+      <div class="cs-placeholder short" style="margin-top:10px; margin-bottom:0;" data-img-id="IMAGE4" data-fit="natural"></div>
+
+      <p class="section-label" id="section-coreflows" style="margin-top:84px;">CORE FLOWS</p>
+
+      <!-- Redesigned Navigation -->
+      <div class="sub-section" id="section-navigation" style="margin-top:32px;">
+        <h3 class="sub-heading">Redesigned Navigation</h3>
+        <p class="text-md">A navigation bar that tells visitors exactly where to go and what to expect.</p>
+        <div class="cs-placeholder wide" data-img-id="IMAGE5" data-fit="natural"></div>
+      </div>
+
+      <!-- Interactive Rental System -->
+      <div class="sub-section" id="section-booking">
+        <h3 class="sub-heading">Interactive Rental System</h3>
+        <p class="text-md">A self-serve booking experience that replaces back and forth emails entirely.</p>
+        <div class="cs-placeholder wide" data-img-id="IMAGE6"></div>
+      </div>
+
+      <!-- Visual Identity Refresh -->
+      <div class="sub-section" id="section-identity">
+        <h3 class="sub-heading">Visual Identity Refresh</h3>
+        <p class="text-md">Micro-interactions, custom illustrations, and a refined color system that brings the mission to life.</p>
+        <div class="cs-placeholder wide" data-img-id="IMAGE7"></div>
+      </div>
+    </section>
+
+    <!-- RESEARCH -->
+    <section id="section-research" class="cs-section">
+      <p class="section-label" style="margin-bottom:32px;">RESEARCH</p>
+
+      <div class="sub-section" style="margin-top:0;">
+        <h3 class="sub-heading">Understanding The Space</h3>
+        <p class="text-md">We researched Food Stash's mission, programs, and positioning, while looking at how comparable organizations present themselves online.</p>
+        <div class="cs-placeholder std" data-img-id="IMAGE8"></div>
+      </div>
+
+      <div class="sub-section">
+        <h3 class="sub-heading">Breaking Down The Existing Experience</h3>
+        <p class="text-md">We conducted a website audit and built a sitemap to visualize every page and interaction. Three issues surfaced immediately:</p>
+        <ul class="text-md" style="padding-left:20px; margin-bottom:12px;">
+          <li>No clear sense of where to go or what to do</li>
+          <li>Content was overwhelming and hard to skim</li>
+          <li>Booking relied entirely on back-and-forth emails</li>
+        </ul>
+        <div class="cs-placeholder std" style="height:auto; aspect-ratio:3017/1983;" data-img-id="IMAGE16"></div>
+
+        <p class="text-md" style="margin-top:32px;">From there, we shaped our interview questions around the gaps we had already identified.</p>
+        <img src="VIDEO%20ASSETS/Foodstash/QUOTE.png" style="width:100%; height:auto; display:block; border-radius:3px; margin-top:24px; margin-bottom:0;" alt="">
+      </div>
+
+    </section>
+
+    <!-- DESIGN DECISIONS -->
+    <section id="section-decisions" class="cs-section">
+      <p class="section-label" style="margin-bottom:32px;">DESIGN DECISION</p>
+      <div class="decision-item">
+        <h3 class="sub-heading">An Interactive Map To Sell The Space</h3>
+        <p class="text-md">The stakeholder flagged that renters weren't getting enough context to commit. Rather than adding more static content, I designed an interactive map where clients can explore the space, click into individual rooms, and see details in context.</p>
+        <div class="cs-placeholder std" style="margin-bottom:0; height:auto; aspect-ratio:8044/4200;" data-img-id="IMAGE10"></div>
+      </div>
+
+      <div class="decision-item">
+        <h3 class="sub-heading">A Nav That Explains Itself</h3>
+        <p class="text-md">Food Stash's programs aren't self-explanatory to a first-time visitor. I redesigned the nav to include a brief description for each page and supporting icons to aid recognition.</p>
+        <div class="cs-placeholder std" style="margin-bottom:0; height:auto; aspect-ratio:8044/3920;" data-img-id="IMAGE11"></div>
+      </div>
+
+      <div class="decision-item">
+        <h3 class="sub-heading">Micro-Interactions To Build Identity</h3>
+        <p class="text-md">To address the lack of identity, I introduced hover animations on CTAs, loading animations between states, and custom illustrations built in collaboration with my teammate.</p>
+        <div class="img-grid-3">
+          <div class="cs-placeholder" data-img-id="IMAGE12"></div>
+          <div class="cs-placeholder" data-img-id="IMAGE13"></div>
+          <div class="cs-placeholder" data-img-id="IMAGE14"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- VIDEO PITCH -->
+    <section id="section-videopitch" class="cs-section">
+      <p class="section-label" style="margin-bottom:32px;">VIDEO PITCH</p>
+      <h2 class="sub-heading">The Story We Pitched</h2>
+      <p class="text-md" style="margin-top:24px; max-width:684px;">I co-scripted, voiced, and motion-designed this pitch video to bring FoodStash to life and communicate the problem we were solving.</p>
+      <a href="https://www.youtube.com/watch?v=kZYtSuFNTGI" target="_blank" rel="noopener"
+         style="margin-top:32px; display:block; width:100%; aspect-ratio:16/9; border-radius:3px; overflow:hidden; position:relative; background:#000; text-decoration:none;">
+        <img src="https://i.ytimg.com/vi/kZYtSuFNTGI/maxresdefault.jpg" alt="FoodStash Video Pitch"
+             style="width:100%; height:100%; object-fit:cover; display:block; opacity:0.85;">
+        <!-- Play button -->
+        <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none;">
+          <div style="width:68px; height:48px; background:rgba(0,0,0,0.75); border-radius:12px; display:flex; align-items:center; justify-content:center;">
+            <svg viewBox="0 0 24 24" style="width:28px; height:28px; fill:#fff; margin-left:3px;">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          </div>
+        </div>
+      </a>
+    </section>
+
+    <!-- TAKEAWAYS -->
+    <section id="section-takeaways" class="cs-section">
+      <p class="section-label" style="margin-bottom:32px;">TAKEAWAYS</p>
+      <h3 class="sub-heading">Process Over Ego</h3>
+      <p class="text-md">A 3-day hackathon teaches you fast. With a tight timeline and a team, I learned that strong task distribution matters more than individual output. Dropping your ego and trusting your teammates is what actually moves the work forward. Setting both soft and hard deadlines kept us accountable and made sure nothing fell through the cracks at the end.</p>
+      <img src="VIDEO ASSETS/Foodstash/WINNERS.jpg" style="width:100%;height:auto;display:block;margin-top:36px;outline:2px solid #E8E8E8;" />
+    </section>
+
+  </div>
+
+  <!-- ══ Footer ══ -->
+  <footer id="bw-footer"></footer>
+
+  <!-- ── Floating Nav ── -->
+  <div class="nav-wrapper">
+    <div class="nav-card" id="navCard">
+      <div class="nav-dropdown" id="navDropdown">
+        <div class="nav-dropdown-inner">
+          <div class="dropdown-list"     id="dropdownList"></div>
+          <div class="preview-container" id="previewContainer"></div>
+        </div>
+      </div>
+      <div class="nav-bar">
+        <div class="nav-item" id="btn-work">
+          Work
+          <svg class="chevron" viewBox="0 0 10 10" fill="none">
+            <path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="nav-item" id="btn-about">About</div>
+        <div class="nav-item" id="btn-playground">
+          Playground
+          <svg class="chevron" viewBox="0 0 10 10" fill="none">
+            <path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile nav pill -->
+  <div class="mobile-nav-pill" id="mobileNavPill">
+    Work
+    <svg width="14" height="10" viewBox="0 0 14 10" fill="none">
+      <path d="M1 1h12M1 5h12M1 9h12" stroke="#4e4e4e" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- Mobile nav overlay -->
+  <div class="mobile-nav-overlay" id="mobileNavOverlay">
+    <span class="mobile-nav-link" onclick="mobileNavigate('/')" style="align-items:center; position:sticky; top:0; background:#fff; z-index:10; margin-left:-28px; margin-right:-28px; padding: 52px 28px 20px;">
+      <img class="mobile-nav-thumb" loading="lazy" src="pfp.png" alt="" style="object-fit:cover;">
+      <span style="display:flex; flex-direction:column; gap:2px;">
+        <span style="font-size:17px; font-weight:500; color:#1a1a1a; line-height:1.2;">Brandon Wan</span>
+        <span style="font-size:13px; font-weight:400; color:#a0a0a0; line-height:1.2;">A Product Designer based in YVR</span>
+      </span>
+    </span>
+    <p class="mobile-nav-section-label">Work</p>
+    <span class="mobile-nav-link is-current" onclick="mobileNavigate('foodstash.html')">
+      <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/Foodstash/foodstash_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
+      Food Stash
+    </span>
+    <span class="mobile-nav-link" onclick="mobileNavigate('mec.html')">
+      <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/MEC/mec_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
+      MEC
+    </span>
+    <span class="mobile-nav-link" onclick="mobileNavigate('yeezy.html')">
+      <img class="mobile-nav-thumb" loading="lazy" src="VIDEO%20ASSETS/Yeezy/yzy_logo.png" alt="" style="object-fit:contain; background:#f0f0f0;">
+      Yeezy
+    </span>
+
+    <p class="mobile-nav-section-label">About</p>
+    <span class="mobile-nav-link" onclick="mobileNavigate('about.html')">
+      <div class="mobile-nav-thumb" style="background:#0000FF; flex-shrink:0;"></div>
+      About
+    </span>
+
+    <p class="mobile-nav-section-label">Playground</p>
+    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=posters')">
+      <img class="mobile-nav-thumb" loading="lazy" src="NAV/Poster.png" alt="">
+      Posters
+    </span>
+    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=ui')">
+      <img class="mobile-nav-thumb" loading="lazy" src="NAV/UI Design.png" alt="">
+      UI Design
+    </span>
+    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=experimental')">
+      <img class="mobile-nav-thumb" loading="lazy" src="NAV/Experimental.png" alt="">
+      Experimental
+    </span>
+    <span class="mobile-nav-sub" onclick="mobileNavigate('playground.html?filter=social')">
+      <img class="mobile-nav-thumb" loading="lazy" src="NAV/Social Media.png" alt="">
+      Social Media
+    </span>
+  </div>
+
+  <!-- Mobile close pill -->
+  <div class="mobile-nav-close" id="mobileNavClose">
+    Work
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+      <path d="M1 1l10 10M11 1L1 11" stroke="#4e4e4e" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <script>
+    // ── Image slot loader ──
+    // Maps IMAGE1–IMAGE14 → file in VIDEO ASSETS/Foodstash/
+    const IMAGE_MAP = {
+      'IMAGE1':  'VIDEO ASSETS/Foodstash/LANDING.png',
+      'IMAGE2':  'VIDEO ASSETS/Foodstash/BOOKING.png',
+      'IMAGE3':  'VIDEO ASSETS/Foodstash/CARD.png',
+      'IMAGE4':  'VIDEO ASSETS/Foodstash/RANDOM.mp4',
+      'IMAGE5':  'VIDEO ASSETS/Foodstash/Nav Bar.mp4',
+      'IMAGE6':  'VIDEO ASSETS/Foodstash/INTERACTIVEMAP.mp4',
+      'IMAGE7':  'VIDEO ASSETS/Foodstash/VISUALIDENTITY.mp4',
+      'IMAGE8':  'VIDEO ASSETS/Foodstash/Research.png',
+      'IMAGE9':  'VIDEO ASSETS/Foodstash/9.png',
+      'IMAGE10': 'VIDEO ASSETS/Foodstash/ROOM.png',
+      'IMAGE11': 'VIDEO ASSETS/Foodstash/11.png',
+      'IMAGE12': 'VIDEO ASSETS/Foodstash/CTA (NO CURSOR).mp4',
+      'IMAGE13': 'VIDEO ASSETS/Foodstash/BASKET.mp4',
+      'IMAGE14': 'VIDEO ASSETS/Foodstash/NUMBERROLL.mp4',
+      'IMAGE15': 'VIDEO ASSETS/Foodstash/WINNERS.jpg',
+      'IMAGE16': 'VIDEO ASSETS/Foodstash/research good.png',
+      'IMAGE17': 'VIDEO ASSETS/Foodstash/QUOTE.png',
+    };
+    document.querySelectorAll('[data-img-id]').forEach(slot => {
+      const id      = slot.getAttribute('data-img-id');
+      const src     = IMAGE_MAP[id];
+      const natural = slot.dataset.fit === 'natural';
+      if (!src) return;
+      slot.style.background = 'none';
+      if (natural) {
+        // Let the media size itself — remove fixed height, no object-fit cropping
+        slot.style.height = 'auto';
+        slot.style.position = 'static';
+      }
+      if (/\.(mp4|webm|mov)$/i.test(src)) {
+        const vid = document.createElement('video');
+        vid.src = src;
+        vid.autoplay = true; vid.loop = true; vid.muted = true; vid.playsInline = true;
+        vid.style.cssText = natural
+          ? 'width:100%;height:auto;display:block;border-radius:inherit;'
+          : 'width:100%;height:100%;object-fit:cover;display:block;';
+        slot.appendChild(vid);
+      } else {
+        const img = new Image();
+        img.onload = () => {
+          const el = document.createElement('img');
+          el.src = src;
+          el.style.cssText = natural
+            ? 'width:100%;height:auto;display:block;border-radius:inherit;'
+            : 'width:100%;height:100%;object-fit:cover;display:block;';
+          slot.appendChild(el);
+        };
+        img.src = src;
+      }
+    });
+  </script>
+
+  <script>
+    // Footer local time
+    function updateFooterTime() {
+      const el = document.getElementById('footerTime');
+      if (!el) return;
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      const offset = -now.getTimezoneOffset() / 60;
+      const tz = 'PST';
+      el.textContent = `${h}:${m}:${s} ${tz}`;
+    }
+    updateFooterTime();
+    setInterval(updateFooterTime, 1000);
+
+    function copyEmail(btn) {
+      navigator.clipboard.writeText('hello@brandonwan.ca').then(() => {
+        btn.classList.add('copied');
+        const original = btn.innerHTML;
+        btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 13 13" fill="none"><polyline points="2,7 5,10 11,3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        setTimeout(() => { btn.innerHTML = original; btn.classList.remove('copied'); }, 1800);
+      });
+    }
+
+    // ── Page entrance + crossfade ──
+    const overlay   = document.getElementById('page-overlay');
+    const heroVideo = document.getElementById('heroVideo');
+    const savedTime  = parseFloat(sessionStorage.getItem('fs-video-time')  || '0');
+    const savedFrame = sessionStorage.getItem('fs-card-frame');
+    const savedRect  = JSON.parse(sessionStorage.getItem('fs-card-rect') || 'null');
+
+    // Hide the hero video — will fade in after the snapshot dissolves
+    heroVideo.style.opacity   = '0';
+    heroVideo.style.transition = 'none';
+
+    // Seek immediately so the right frame is ready by the time the video fades in
+    if (savedTime > 0) {
+      sessionStorage.removeItem('fs-video-time');
+      function doSeek() {
+        heroVideo.currentTime = savedTime;
+        heroVideo.play().catch(() => {});
+      }
+      if (heroVideo.readyState >= 1) doSeek();
+      else heroVideo.addEventListener('loadedmetadata', doSeek, { once: true });
+    }
+
+    if (savedFrame && savedRect) {
+      sessionStorage.removeItem('fs-card-frame');
+      sessionStorage.removeItem('fs-card-rect');
+
+      // Dismiss the page-overlay immediately — snapshot handles the dissolve
+      overlay.style.opacity   = '0';
+
+      // Index snapshot: same background + video frame at the card's exact position.
+      // Fades away over the fully-visible foodstash page.
+      const snap = document.createElement('div');
+      snap.style.cssText = `
+        position:fixed; inset:0; z-index:9999; pointer-events:none;
+        background:#F7F7F7;
+        animation: snapshot-out 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      `;
+      const img = document.createElement('img');
+      img.style.cssText = `
+        position:absolute;
+        top:${savedRect.top}px; left:${savedRect.left}px;
+        width:${savedRect.width}px; height:${savedRect.height}px;
+        object-fit:cover; border-radius:3px; display:block;
+      `;
+      img.src = savedFrame;
+      snap.appendChild(img);
+      document.body.appendChild(snap);
+
+      // When snapshot is done, fade the hero video in smoothly
+      snap.addEventListener('animationend', () => {
+        snap.remove();
+        heroVideo.style.transition = 'opacity 1000ms cubic-bezier(0.16, 1, 0.3, 1)';
+        heroVideo.style.opacity    = '1';
+      });
+    } else {
+      // No snapshot (direct navigation) — use overlay fade pattern
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        overlay.style.opacity = '0';
+      }));
+      heroVideo.style.transition = 'opacity 1000ms cubic-bezier(0.16, 1, 0.3, 1)';
+      setTimeout(() => { heroVideo.style.opacity = '1'; }, 40);
+    }
+
+    // ── Scroll fade-in for case-study placeholders ──
+    const fadeObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          fadeObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.05, rootMargin: '0px 0px -32px 0px' });
+    document.querySelectorAll('.cs-placeholder').forEach(el => fadeObserver.observe(el));
+
+    function navigateTo(url) {
+      // Unified exit: 320ms ease-out fade.
+      // Double rAF guarantees the new transition is committed before
+      // the opacity change, so the browser actually animates instead of snapping.
+      overlay.style.transition = 'opacity 320ms cubic-bezier(0.16, 1, 0.3, 1)';
+      overlay.style.pointerEvents = 'all';
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        overlay.style.opacity = '1';
+      }));
+      window.location.href = url;
+    }
+
+    // ── Left nav: show after hero scrolled past ──
+    const navWrap  = document.getElementById('pageNavWrap');
+    const navPopup = document.getElementById('pageNavPopup');
+
+    const SECTION_IDS = [
+      'section-overview', 'section-problem', 'section-solution',
+      'section-coreflows', // Core Flow → scrolls to CORE FLOWS label within solution
+      'section-research', 'section-decisions', 'section-videopitch', 'section-takeaways'
+    ];
+    const sectionEls  = SECTION_IDS.map(id => document.getElementById(id)).filter(Boolean);
+    const navBars     = [...document.querySelectorAll('.page-nav-bar')];
+    const popupItems  = [...document.querySelectorAll('.popup-item')];
+
+    function setActive(idx) {
+      navBars.forEach((b, i)   => b.classList.toggle('is-active', i === idx));
+      popupItems.forEach((p, i) => p.classList.toggle('is-active', i === idx));
+    }
+
+    // Scroll-spy: highlight bar for the section nearest the top of the viewport
+    window.addEventListener('scroll', () => {
+      navWrap.classList.toggle('is-visible', window.scrollY > window.innerHeight * 0.5);
+      let best = 0;
+      sectionEls.forEach((el, i) => {
+        if (el.getBoundingClientRect().top <= window.innerHeight * 0.45) best = i;
+      });
+      setActive(best);
+    }, { passive: true });
+
+    // Popup item click → scroll to section with 70px top offset
+    popupItems.forEach((item, i) => {
+      item.addEventListener('click', () => {
+        const el = sectionEls[i];
+        if (!el) return;
+        const top = el.getBoundingClientRect().top + window.scrollY - 70;
+        window.scrollTo({ top, behavior: 'smooth' });
+      });
+    });
+
+    let navTimer;
+    navWrap.addEventListener('mouseenter', () => { clearTimeout(navTimer); navPopup.classList.add('is-open'); });
+    navWrap.addEventListener('mouseleave', () => { navTimer = setTimeout(() => navPopup.classList.remove('is-open'), 120); });
+
+    // ══════════════════════════════════════════════
+    //  FLOATING NAV
+    // ══════════════════════════════════════════════
+    const MENUS = {
+      work: [
+        { label: 'Food Stash', url: 'foodstash.html', img: 'VIDEO%20ASSETS/Foodstash/foodstash_logo.png' },
+        { label: 'MEC', url: 'mec.html', img: 'VIDEO%20ASSETS/MEC/mec_logo.png' },
+        { label: 'Yeezy', url: 'yeezy.html', img: 'VIDEO%20ASSETS/Yeezy/yzy_logo.png' },
+      ],
+      playground: [
+        { label: 'Posters',      url: 'playground.html?filter=posters',      img: 'NAV/Poster.png'       },
+        { label: 'UI Design',    url: 'playground.html?filter=ui',            img: 'NAV/UI Design.png'    },
+        { label: 'Experimental', url: 'playground.html?filter=experimental',  img: 'NAV/Experimental.png' },
+        { label: 'Social Media', url: 'playground.html?filter=social',        img: 'NAV/Social Media.png' },
+      ],
+    };
+
+    let openKey    = null;
+    let activeBox  = null;
+    let closeTimer = null;
+
+    const dropdown = document.getElementById('navDropdown');
+    const list     = document.getElementById('dropdownList');
+    const previews = document.getElementById('previewContainer');
+    const navCard  = document.getElementById('navCard');
+
+    function build(key) {
+      list.innerHTML = ''; previews.innerHTML = ''; activeBox = null;
+      MENUS[key].forEach((item, i) => {
+        const el = document.createElement('div');
+        el.className = 'dropdown-item';
+        el.innerHTML = item.comingSoon
+          ? `${item.label} <span style="font-weight:400; color:#c0c0c0;">(Coming Soon)</span>`
+          : item.label;
+        el.dataset.idx = i;
+        el.addEventListener('mouseenter', () => {
+          list.classList.add('has-hover');
+          list.querySelectorAll('.dropdown-item').forEach(d => d.classList.remove('item-hovered'));
+          el.classList.add('item-hovered');
+          showBox(i);
+        });
+        el.addEventListener('mouseleave', () => el.classList.remove('item-hovered'));
+        if (item.url) el.addEventListener('click', () => navigateTo(item.url));
+        list.appendChild(el);
+
+        const box = document.createElement('div');
+        box.className = 'preview-box';
+        box.dataset.idx = i;
+        if (item.img) {
+          const img = document.createElement('img');
+          img.loading = 'lazy'; img.src = item.img;
+          img.style.cssText = 'width:100%;height:100%;object-fit:contain;display:block;border-radius:inherit;';
+          box.appendChild(img);
+        }
+        previews.appendChild(box);
+      });
+      list.addEventListener('mouseleave', () => {
+        list.classList.remove('has-hover');
+        list.querySelectorAll('.dropdown-item').forEach(d => d.classList.remove('item-hovered'));
+        hideBox();
+      });
+    }
+
+    function showBox(idx) {
+      const target = previews.querySelector(`[data-idx="${idx}"]`);
+      if (!target || activeBox === target) return;
+      const switching = !!activeBox;
+      if (activeBox) {
+        activeBox.classList.remove('is-active', 'no-anim');
+        activeBox.classList.add('is-leaving');
+        const prev = activeBox;
+        setTimeout(() => prev.classList.remove('is-leaving'), 250);
+      }
+      target.classList.remove('is-leaving');
+      if (switching) target.classList.add('no-anim');
+      target.classList.add('is-active');
+      activeBox = target;
+    }
+
+    function hideBox() {
+      if (!activeBox) return;
+      activeBox.classList.remove('is-active');
+      activeBox.classList.add('is-leaving');
+      const prev = activeBox;
+      setTimeout(() => prev.classList.remove('is-leaving'), 250);
+      activeBox = null;
+    }
+
+    function openDropdown(key, btn) {
+      if (openKey === key) return;
+      const currentH = dropdown.offsetHeight;
+      build(key);
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      dropdown.style.transition = 'none';
+      dropdown.style.height     = 'auto';
+      const targetH = dropdown.scrollHeight;
+      dropdown.style.height = (openKey !== null ? currentH : 0) + 'px';
+      dropdown.getBoundingClientRect();
+      const isSwitch = openKey !== null;
+      dropdown.style.transition = isSwitch
+        ? 'height 320ms cubic-bezier(0.34, 1.2, 0.64, 1)'
+        : 'height 480ms cubic-bezier(0.34, 1.2, 0.64, 1)';
+      dropdown.style.height = targetH + 'px';
+      openKey = key;
+    }
+
+    function closeDropdown() {
+      if (openKey === null) return;
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('is-active'));
+      hideBox();
+      dropdown.style.transition = 'height 280ms cubic-bezier(0.16, 1, 0.3, 1)';
+      dropdown.style.height     = '0px';
+      openKey = null;
+    }
+
+    navCard.addEventListener('mouseleave', () => { closeTimer = setTimeout(closeDropdown, 120); });
+    navCard.addEventListener('mouseenter', () => { clearTimeout(closeTimer); });
+
+    const btnWork       = document.getElementById('btn-work');
+    const btnPlayground = document.getElementById('btn-playground');
+    const btnAbout      = document.getElementById('btn-about');
+
+    btnWork.addEventListener('mouseenter', () => { clearTimeout(closeTimer); openDropdown('work', btnWork); });
+    btnWork.addEventListener('click', () => navigateTo('/'));
+
+    btnPlayground.addEventListener('mouseenter', () => { clearTimeout(closeTimer); openDropdown('playground', btnPlayground); });
+    btnPlayground.addEventListener('click', () => navigateTo('playground.html'));
+
+    btnAbout.addEventListener('mouseenter', () => { clearTimeout(closeTimer); closeDropdown(); });
+    btnAbout.addEventListener('click', () => navigateTo('about.html'));
+
+    // ── Mobile nav overlay ──
+    const mobileNavPill    = document.getElementById('mobileNavPill');
+    const mobileNavOverlay = document.getElementById('mobileNavOverlay');
+    const mobileNavClose   = document.getElementById('mobileNavClose');
+
+    function openMobileNav() {
+      mobileNavOverlay.classList.add('is-open');
+      mobileNavClose.classList.add('is-open');
+      mobileNavPill.style.opacity = '0';
+      mobileNavPill.style.pointerEvents = 'none';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMobileNav() {
+      mobileNavOverlay.classList.remove('is-open');
+      mobileNavClose.classList.remove('is-open');
+      mobileNavPill.style.opacity = '1';
+      mobileNavPill.style.pointerEvents = 'auto';
+      document.body.style.overflow = '';
+    }
+
+    function mobileNavigate(url) {
+      closeMobileNav();
+      setTimeout(() => navigateTo(url), 80);
+    }
+
+    if (mobileNavPill)  mobileNavPill.addEventListener('click', openMobileNav);
+    if (mobileNavClose) mobileNavClose.addEventListener('click', closeMobileNav);
+  </script>
+
+<script src="bw-footer.js" defer></script>
+</body>
+</html>

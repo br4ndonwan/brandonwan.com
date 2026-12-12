@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEC · Lack of clarity · 20 visuals</title>
+<style>
+  @font-face { font-family:'Geist'; src:url('../../FONT/Geist-Regular.woff2') format('woff2'); font-weight:400; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--ink:rgba(42,38,34,.88);--faint:rgba(42,38,34,.36)}
+  body{background:#fefefe;color:var(--ink);font:400 14px/1.4 'Geist',-apple-system,sans-serif;letter-spacing:.02em;-webkit-font-smoothing:antialiased;padding:64px 48px 120px}
+  header{max-width:1380px;margin:0 auto 48px}
+  header p+p{color:var(--faint);margin-top:4px}
+  .grid{max-width:1380px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 24px}
+  figure{min-width:0}
+  figcaption{display:flex;gap:12px;margin-top:12px}
+  figcaption b{font-weight:400;color:var(--faint);width:22px;flex:none}
+  figcaption span{color:var(--faint)}
+  figcaption em{font-style:normal;color:var(--ink)}
+  /* same card as the case study */
+  .mec-card{display:grid;grid-template-columns:216px 1fr;aspect-ratio:666/380;background:#f7f7f7;overflow:hidden}
+  .mec-card-text{padding:24px;display:flex;flex-direction:column;justify-content:space-between}
+  .mec-card-num{color:var(--faint)}
+  .mec-card-d{color:var(--faint);margin-top:8px}
+  .mec-card-art{background:#ececec}
+  .mec-card-art svg{display:block;width:100%;height:100%}
+  @media (max-width:1100px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><p>Lack of clarity · 20 options</p><p>Same language as cards 1 and 3: blue solids, thin dashed outlines, grey lines, slow eased motion on the #ececec panel.</p></header>
+<div class="grid" id="grid"></div>
+
+<script>
+const NS='http://www.w3.org/2000/svg', BLUE='#0000FF', GREY='#8A8A8A', S=73.28, RX=1.79, CX=324, CY=239;
+const el=(p,tag,a={})=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const dashed={fill:'none',stroke:'#000','stroke-width':.9,'stroke-dasharray':'3 3'};
+const sq=(p,x,y,a={})=>el(p,'rect',{x,y,width:S,height:S,rx:RX,...a});
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;          // same in-out as the orbit card
+const sine=(t,p,ph=0)=>(1-Math.cos(2*Math.PI*(t/p+ph)))/2;   // 0..1..0, loops
+const clamp=x=>Math.max(0,Math.min(1,x));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const hash=n=>{let x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)};
+
+const V=[
+ {name:'Out of focus',note:'The event is there, but you can never quite make it out. It sharpens a little, then slips back.',
+  build(s){const d=el(s,'defs');const f=el(d,'filter',{id:'b1',x:'-50%',y:'-50%',width:'200%',height:'200%'});this.g=el(f,'feGaussianBlur',{stdDeviation:10});
+    sq(s,CX-S/2-82,CY-S/2,{...dashed});sq(s,CX-S/2+82,CY-S/2,{...dashed});this.r=sq(s,CX-S/2,CY-S/2,{fill:BLUE,filter:'url(#b1)'})},
+  draw(t){this.g.setAttribute('stdDeviation',(4+8*(1-ease(sine(t,5.2)))).toFixed(2))}},
+
+ {name:'Missing details',note:'A listing as a set of tiles. Only some of the information is ever filled in, and it keeps shifting.',
+  build(s){this.t=[];for(let r=0;r<2;r++)for(let c=0;c<3;c++){const x=CX-1.5*S-8.2+c*(S+8.2),y=CY-S-4.1+r*(S+8.2);sq(s,x,y,dashed);this.t.push(sq(s,x,y,{fill:BLUE,opacity:0}))}},
+  draw(t){const SETS=[[0,4],[1,3,5],[2,4],[0,5]],T=1.6,i=Math.floor(t/T)%4,f=ease(clamp(((t%T)/T)/.35));const A=SETS[(i+3)%4],B=SETS[i];this.t.forEach((e,k)=>{const a=A.includes(k)?1:0,b=B.includes(k)?1:0;e.setAttribute('opacity',(a+(b-a)*f).toFixed(3))})}},
+
+ {name:'Hesitate',note:'The tile comes up to the sign-up slot, slows, and pulls back before it lands.',
+  build(s){sq(s,CX+60,CY-S/2,dashed);this.r=sq(s,0,CY-S/2,{fill:BLUE})},
+  draw(t){const p=(t%4.4)/4.4;let x;if(p<.45)x=-150+220*ease(p/.45);else if(p<.62)x=70-12*Math.sin(Math.PI*(p-.45)/.17);else x=70-220*ease((p-.62)/.38);this.r.setAttribute('x',(CX-S/2+x).toFixed(2))}},
+
+ {name:'Frosted',note:'You can tell something is behind the glass, but not what it is.',
+  build(s){const d=el(s,'defs');const f=el(d,'filter',{id:'b4'});el(f,'feGaussianBlur',{stdDeviation:14});
+    this.a=sq(s,0,0,{fill:BLUE});this.b=el(s,'circle',{r:30,fill:BLUE});
+    el(s,'rect',{x:CX-150,y:CY-110,width:300,height:220,rx:RX*2,fill:'#ececec',opacity:.78});
+    el(s,'rect',{x:CX-150,y:CY-110,width:300,height:220,rx:RX*2,...dashed})},
+  draw(t){const a=sine(t,6),b=sine(t,7.4,.3);this.a.setAttribute('x',(CX-120+90*ease(a)).toFixed(2));this.a.setAttribute('y',(CY-60+20*b).toFixed(2));this.b.setAttribute('cx',(CX+70-60*ease(b)).toFixed(2));this.b.setAttribute('cy',(CY+30-40*a).toFixed(2))}},
+
+ {name:'Skeleton',note:'Gear, skill level, host: placeholders that shimmer like they are loading, but never fill in.',
+  build(s){this.bars=[];const W=[260,190,230];W.forEach((w,i)=>{const y=CY-62+i*44;el(s,'rect',{x:CX-140,y,width:280,height:22,rx:RX,...dashed});this.bars.push(el(s,'rect',{x:CX-140,y,width:w,height:22,rx:RX,fill:BLUE,opacity:.18}))});
+    const d=el(s,'defs');const lg=el(d,'linearGradient',{id:'sh',x1:0,x2:1});[['0',0],['.5',.9],['1',0]].forEach(([o,a])=>el(lg,'stop',{offset:o,'stop-color':BLUE,'stop-opacity':a}));
+    this.sh=el(s,'rect',{y:CY-62,width:90,height:110,fill:'url(#sh)',opacity:.55});const cp=el(d,'clipPath',{id:'cp5'});W.forEach((w,i)=>el(cp,'rect',{x:CX-140,y:CY-62+i*44,width:w,height:22,rx:RX}));this.sh.setAttribute('clip-path','url(#cp5)')},
+  draw(t){const p=(t%2.2)/2.2;this.sh.setAttribute('x',(CX-240+380*ease(p)).toFixed(2))}},
+
+ {name:'Can’t decide',note:'Two outlines, one tile. It swings toward each and settles on neither.',
+  build(s){sq(s,CX-150,CY-S/2,dashed);sq(s,CX+150-S,CY-S/2,dashed);this.r=sq(s,0,CY-S/2,{fill:BLUE})},
+  draw(t){const x=Math.sin(2*Math.PI*t/4.2)*(60+12*Math.sin(2*Math.PI*t/8.4));this.r.setAttribute('x',(CX-S/2+x).toFixed(2))}},
+
+ {name:'Low resolution',note:'The picture you get from a listing: blocky, never resolving into the real thing.',
+  build(s){this.c=[];const n=8,sz=18;for(let r=0;r<n;r++)for(let c=0;c<n;c++){this.c.push(el(s,'rect',{x:CX-n*sz/2+c*sz,y:CY-n*sz/2+r*sz,width:sz-1.2,height:sz-1.2,rx:.8,fill:BLUE,opacity:0}))}this.n=n},
+  draw(t){const n=this.n,k=Math.floor(t*2.5);this.c.forEach((e,i)=>{const r=Math.floor(i/n),c=i%n;const d=Math.hypot(r-3.5,c-3.5)/5;const v=clamp(1.15-d-.35*hash(i+k*13));e.setAttribute('opacity',(v>.45?v:v*.25).toFixed(2))})}},
+
+ {name:'Doesn’t match',note:'What the listing shows versus what you get. The shape never lines up with its outline.',
+  build(s){el(s,'circle',{cx:CX,cy:CY,r:58,...dashed});this.c=el(s,'circle',{r:58,fill:BLUE,opacity:.92})},
+  draw(t){const a=2*Math.PI*t/7;this.c.setAttribute('cx',(CX+34*Math.cos(a)).toFixed(2));this.c.setAttribute('cy',(CY+20*Math.sin(2*a)).toFixed(2))}},
+
+ {name:'Three blanks',note:'Gear, skill, host. The dot checks each one and finds nothing there.',
+  build(s){this.o=[-110,0,110].map(dx=>el(s,'circle',{cx:CX+dx,cy:CY,r:30,...dashed}));this.d=el(s,'circle',{cy:CY,r:10,fill:BLUE})},
+  draw(t){const p=(t%4.8)/4.8*3, i=Math.floor(p), f=p-i; const xs=[-110,0,110,-110];const x=xs[i]+(xs[i+1]-xs[i])*ease(clamp((f-.55)/.45));const y=-Math.sin(Math.PI*clamp((f-.55)/.45))*(i===2?0:26);this.d.setAttribute('cx',(CX+x).toFixed(2));this.d.setAttribute('cy',(CY+y).toFixed(2))}},
+
+ {name:'Won’t assemble',note:'The pieces are almost a tile, then drift apart again.',
+  build(s){this.p=[];const n=4,sz=S/n;for(let r=0;r<n;r++)for(let c=0;c<n;c++)this.p.push({e:el(s,'rect',{width:sz-.6,height:sz-.6,rx:.6,fill:BLUE}),x:CX-S/2+c*sz,y:CY-S/2+r*sz,a:hash(r*7+c)*6.28,d:28+44*hash(r*3+c*11)});sq(s,CX-S/2,CY-S/2,dashed)},
+  draw(t){const k=.35+.65*(1-ease(sine(t,6)));this.p.forEach(o=>{o.e.setAttribute('x',(o.x+Math.cos(o.a)*o.d*k).toFixed(2));o.e.setAttribute('y',(o.y+Math.sin(o.a)*o.d*k).toFixed(2))})}},
+
+ {name:'Ghost',note:'Barely there. The details fade in just enough to notice, then fade away.',
+  build(s){sq(s,CX-S/2,CY-S/2,dashed);this.r=sq(s,CX-S/2,CY-S/2,{fill:BLUE})},
+  draw(t){this.r.setAttribute('opacity',(.06+.32*ease(sine(t,4.6))).toFixed(3))}},
+
+ {name:'Behind the panel',note:'Most of the event is hidden. The panel shifts, but never far enough.',
+  build(s){this.r=sq(s,CX-S/2,CY-S/2,{fill:BLUE});this.p=el(s,'rect',{y:CY-90,width:180,height:180,rx:RX*2,fill:'#ececec'});this.o=el(s,'rect',{y:CY-90,width:180,height:180,rx:RX*2,fill:'none',stroke:GREY,'stroke-width':1})},
+  draw(t){const x=CX-200+50*ease(sine(t,5.4));this.p.setAttribute('x',x.toFixed(2));this.o.setAttribute('x',x.toFixed(2))}},
+
+ {name:'Keyhole',note:'You only ever see a slice of it through a small opening.',
+  build(s){const d=el(s,'defs');const cp=el(d,'clipPath',{id:'k13'});el(cp,'circle',{cx:CX,cy:CY,r:34});
+    el(s,'circle',{cx:CX,cy:CY,r:34,...dashed});const g=el(s,'g',{'clip-path':'url(#k13)'});this.a=sq(g,0,0,{fill:BLUE});this.b=el(g,'circle',{r:40,fill:BLUE})},
+  draw(t){this.a.setAttribute('x',(CX-110+120*ease(sine(t,6.2))).toFixed(2));this.a.setAttribute('y',(CY-60+30*sine(t,4.1)).toFixed(2));this.b.setAttribute('cx',(CX+90-120*ease(sine(t,5.1,.4))).toFixed(2));this.b.setAttribute('cy',(CY+40-30*sine(t,3.7,.2)).toFixed(2))}},
+
+ {name:'Unknown size',note:'Is it beginner or advanced? The tile can’t settle on how big it is.',
+  build(s){[.55,1,1.45].forEach(k=>el(s,'rect',{x:CX-S*k/2,y:CY-S*k/2,width:S*k,height:S*k,rx:RX,...dashed}));this.r=sq(s,0,0,{fill:BLUE})},
+  draw(t){const seq=[1,.55,1.45,1,1.45,.55],T=1.3,i=Math.floor(t/T)%seq.length,f=ease(clamp(((t%T)/T)/.55));const k=seq[i]+(seq[(i+1)%seq.length]-seq[i])*f;
+    this.r.setAttribute('x',(CX-S*k/2).toFixed(2));this.r.setAttribute('y',(CY-S*k/2).toFixed(2));this.r.setAttribute('width',(S*k).toFixed(2));this.r.setAttribute('height',(S*k).toFixed(2))}},
+
+ {name:'Below the line',note:'Only the tip is visible. Everything you need to know sits under the surface.',
+  build(s){el(s,'line',{x1:CX-200,x2:CX+200,y1:CY,y2:CY,stroke:GREY,'stroke-width':1});const d=el(s,'defs');const cp=el(d,'clipPath',{id:'c15'});el(cp,'rect',{x:0,y:0,width:648,height:CY});
+    this.ghost=el(s,'rect',{width:S*1.6,height:S*1.6,rx:RX,...dashed});const g=el(s,'g',{'clip-path':'url(#c15)'});this.r=el(g,'rect',{width:S*1.6,height:S*1.6,rx:RX,fill:BLUE})},
+  draw(t){const y=CY-18-10*ease(sine(t,4.8)),x=CX-S*.8+6*Math.sin(2*Math.PI*t/6);[this.r,this.ghost].forEach(e=>{e.setAttribute('x',x.toFixed(2));e.setAttribute('y',y.toFixed(2))})}},
+
+ {name:'Fork',note:'Which way? The dot reaches the split and wavers between paths.',
+  build(s){el(s,'path',{d:`M${CX-220} ${CY} L${CX-30} ${CY} L${CX+160} ${CY-90} M${CX-30} ${CY} L${CX+160} ${CY+90}`,...dashed,'stroke-linejoin':'round'});
+    el(s,'circle',{cx:CX+160,cy:CY-90,r:12,...dashed});el(s,'circle',{cx:CX+160,cy:CY+90,r:12,...dashed});this.d=el(s,'circle',{r:12,fill:BLUE})},
+  draw(t){const p=(t%5)/5;let x,y;if(p<.4){x=CX-220+190*ease(p/.4);y=CY}else if(p<.85){const w=(p-.4)/.45;x=CX-30+16*Math.sin(Math.PI*w);y=CY+Math.sin(w*2*Math.PI*1.5)*12*Math.sin(Math.PI*w)}else{x=CX-30-190*ease((p-.85)/.15);y=CY}this.d.setAttribute('cx',x.toFixed(2));this.d.setAttribute('cy',y.toFixed(2))}},
+
+ {name:'Scan',note:'A light passes over and you catch a strip of the details, never the whole thing.',
+  build(s){const d=el(s,'defs');const f=el(d,'filter',{id:'b17'});el(f,'feGaussianBlur',{stdDeviation:12});const cp=el(d,'clipPath',{id:'c17'});this.cr=el(cp,'rect',{x:CX-140,width:280,height:26});
+    this.blur=el(s,'g',{filter:'url(#b17)',opacity:.55});this.sharp=el(s,'g',{'clip-path':'url(#c17)'});
+    for(const g of [this.blur,this.sharp]){sq(g,CX-120,CY-50,{fill:BLUE});el(g,'circle',{cx:CX+40,cy:CY-14,r:34,fill:BLUE});el(g,'rect',{x:CX-120,y:CY+40,width:220,height:16,rx:RX,fill:BLUE})}
+    this.ln=el(s,'line',{x1:CX-160,x2:CX+160,stroke:'#000','stroke-width':.9,'stroke-dasharray':'3 3'})},
+  draw(t){const y=CY-80+150*ease(sine(t,5));this.cr.setAttribute('y',(y-13).toFixed(2));this.ln.setAttribute('y1',y.toFixed(2));this.ln.setAttribute('y2',y.toFixed(2))}},
+
+ {name:'Shaky outline',note:'The edges of the event keep moving. You can’t pin down what it is.',
+  build(s){this.p=el(s,'path',{fill:BLUE});this.o=el(s,'path',{...dashed})},
+  draw(t){const R=62,N=90;let d='',o='';for(let i=0;i<=N;i++){const a=i/N*2*Math.PI;const r=R+7*Math.sin(3*a+t*1.3)+5*Math.sin(5*a-t*.9)+4*Math.sin(2*a+t*.6);const r2=R+8;
+      d+=(i?'L':'M')+(CX+r*Math.cos(a)).toFixed(1)+' '+(CY+r*Math.sin(a)).toFixed(1);o+=(i?'L':'M')+(CX+r2*Math.cos(a)).toFixed(1)+' '+(CY+r2*Math.sin(a)).toFixed(1)}
+    this.p.setAttribute('d',d+'Z');this.o.setAttribute('d',o+'Z')}},
+
+ {name:'Half a picture',note:'One side of the tile is clear, the other is only an outline you have to guess at.',
+  build(s){const d=el(s,'defs');const cp=el(d,'clipPath',{id:'c19'});this.cr=el(cp,'rect',{x:0,y:0,height:478});
+    sq(s,CX-S,CY-S,{width:S*2,height:S*2,...dashed});const g=el(s,'g',{'clip-path':'url(#c19)'});el(g,'rect',{x:CX-S,y:CY-S,width:S*2,height:S*2,rx:RX,fill:BLUE})},
+  draw(t){const w=S*(.55+.5*ease(sine(t,5.6)));this.cr.setAttribute('x',CX-S);this.cr.setAttribute('width',w.toFixed(2))}},
+
+ {name:'Second guessing',note:'It reaches for the slot, stops, reaches again. A small, repeated hesitation, like card 1’s float.',
+  build(s){this.slot=sq(s,CX-S/2,CY-S/2+50,dashed);this.r=sq(s,CX-S/2,0,{fill:BLUE})},
+  draw(t){const p=(t%4)/4;const K=[[0,-70],[.3,32],[.42,32],[.55,2],[.68,34],[.8,34],[1,-70]];let y=-70;for(let i=0;i<K.length-1;i++){if(p>=K[i][0]&&p<=K[i+1][0]){y=K[i][1]+(K[i+1][1]-K[i][1])*ease((p-K[i][0])/(K[i+1][0]-K[i][0]));break}}this.r.setAttribute('y',(CY-S/2+y).toFixed(2))}},
+];
+
+const grid=document.getElementById('grid'); const live=[];
+V.forEach((v,i)=>{
+  const f=document.createElement('figure');
+  f.innerHTML=`<div class="mec-card"><div class="mec-card-text"><span class="mec-card-num">2</span><div><p>Lack of clarity</p><p class="mec-card-d">Listings rarely said what gear, skill level or host to expect, so people hesitated to sign up.</p></div></div><div class="mec-card-art"><svg viewBox="0 0 648 478" role="img" aria-label="${v.name}"></svg></div></div><figcaption><b>${String(i+1).padStart(2,'0')}</b><div><em>${v.name}</em><br><span>${v.note}</span></div></figcaption>`;
+  grid.appendChild(f);const svg=f.querySelector('svg');v.build(svg);v.draw(0);live.push({v,svg,on:false});
+});
+const io=new IntersectionObserver(es=>es.forEach(e=>{const o=live.find(l=>l.svg===e.target);if(o)o.on=e.isIntersecting}),{rootMargin:'200px'});
+live.forEach(l=>io.observe(l.svg));
+const t0=performance.now();
+window.renderAt=t=>live.forEach(l=>l.v.draw(t));
+(function tick(now){const t=(now-t0)/1000;live.forEach(l=>{if(l.on)l.v.draw(t)});requestAnimationFrame(tick)})(t0);
+</script>
+</body>
+</html>

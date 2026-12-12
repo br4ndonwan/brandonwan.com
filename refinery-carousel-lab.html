@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refinery — carousel lab</title>
+<style>
+  @font-face { font-family: 'Geist RF'; src: url('FONT/Geist-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Geist RF'; src: url('FONT/Geist-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { overflow-x: clip; }
+  body { background: #fefefe; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  img { display: block; width: 100%; }
+
+  :root {
+    --ink: rgba(42,38,34,0.88); --faint: rgba(42,38,34,0.36); --line: rgba(42,38,34,0.12);
+    --card: #ececec;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .echo {
+    display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); column-gap: 24px;
+    padding: 160px clamp(20px, 8.333vw, 120px) 50vh; color: var(--ink);
+    font-family: 'Geist RF', 'Geist', -apple-system, sans-serif;
+    font-size: 14px; line-height: 1.4; letter-spacing: 0.02em;
+  }
+  .row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; }
+  .row + .row { margin-top: 220px; }
+  .e-label { grid-column: 1 / span 2; grid-row: 1; color: var(--faint); }
+  .e-media { grid-column: 6 / span 6; grid-row: 1; position: relative; }
+  .e-body { grid-column: 6 / span 5; grid-row: 2; margin-top: 32px; max-width: 421px; }
+  .e-body h2 { font: inherit; }
+  .e-body p { margin-top: 20px; }
+  .faint { color: var(--faint); }
+
+  /* ── Lab switcher ── */
+  .lab {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 50;
+    display: flex; align-items: center; gap: 2px; padding: 4px;
+    background: rgba(254,254,254,0.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--line); border-radius: 999px;
+    font: 500 12px/1 'Geist RF', sans-serif; letter-spacing: 0.02em; color: var(--faint);
+  }
+  .lab button { height: 28px; min-width: 28px; padding: 0 9px; border-radius: 999px; transition: background .2s, color .2s; }
+  .lab button:hover { color: var(--ink); }
+  .lab button.on { background: rgba(42,38,34,0.88); color: #fefefe; }
+  .lab-name { padding: 0 12px 0 10px; color: var(--ink); white-space: nowrap; min-width: 150px; }
+  .lab-hint { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 50;
+    font: 12px 'Geist RF', sans-serif; color: var(--faint); letter-spacing: .02em; white-space: nowrap; }
+
+  .frame { aspect-ratio: 1333 / 899; background: var(--card); overflow: hidden; position: relative; }
+  .frame img { position: absolute; inset: 0; height: 100%; object-fit: cover; }
+  .meta { display: flex; justify-content: space-between; gap: 16px; margin-top: 10px; font-size: 12px; color: var(--faint); }
+  .meta .cap { color: var(--ink); transition: opacity .2s; }
+  .fadeimg { opacity: 0; transition: opacity .35s ease; }
+  .fadeimg.on { opacity: 1; }
+
+  /* 01 Stack */
+  .v-stack figure + figure { margin-top: 24px; }
+
+  /* 02 Click-through */
+  .v-click .frame { cursor: none; }
+  .cursor-tag { position: fixed; z-index: 60; pointer-events: none; font: 12px 'Geist RF', sans-serif; letter-spacing: .02em;
+    color: var(--ink); background: #fefefe; padding: 5px 9px; border-radius: 999px; transform: translate(-50%, -50%);
+    opacity: 0; transition: opacity .15s; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+  /* 03 Text index */
+  .v-index-list { grid-column: 3 / span 3; grid-row: 1; list-style: none; }
+  .v-index-list li { padding: 0 0 8px; }
+  .v-index-list button { text-align: left; color: var(--faint); transition: color .2s; display: flex; gap: 12px; }
+  .v-index-list button:hover, .v-index-list button.on { color: var(--ink); }
+  .v-index-list .n { width: 18px; }
+
+  /* 04 Hover scrub */
+  .v-scrub .frame { cursor: ew-resize; }
+  .ticks { display: flex; gap: 4px; margin-top: 12px; }
+  .ticks i { flex: 1; height: 2px; background: var(--line); transition: background .2s; }
+  .ticks i.on { background: var(--ink); }
+
+  /* 05 Thumbnails */
+  .thumbs { display: flex; gap: 8px; margin-top: 8px; }
+  .thumbs button { width: calc((100% - 40px) / 6); aspect-ratio: 1333/899; background: var(--card); opacity: .4; transition: opacity .25s; overflow: hidden; }
+  .thumbs button img { height: 100%; object-fit: cover; }
+  .thumbs button:hover { opacity: .75; }
+  .thumbs button.on { opacity: 1; }
+
+  /* 06 Deck */
+  .deck { position: relative; aspect-ratio: 1333 / 899; margin-bottom: 36px; cursor: pointer; }
+  .deck .card { position: absolute; inset: 0; background: var(--card); overflow: hidden;
+    transition: transform .7s var(--spring), opacity .5s ease, filter .5s ease; transform-origin: 50% 100%; }
+  .deck .card img { height: 100%; object-fit: cover; }
+
+  /* 07 Contact sheet */
+  .sheet { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; position: relative; }
+  .sheet .tile { aspect-ratio: 1333/899; background: var(--card); overflow: hidden; cursor: zoom-in; transition: opacity .3s; }
+  .sheet .tile img { height: 100%; object-fit: cover; }
+  .sheet.has-open .tile { opacity: 0.0; }
+  .sheet .big { position: absolute; background: var(--card); overflow: hidden; cursor: zoom-out; z-index: 2;
+    transition: all .55s var(--spring); }
+  .sheet .big img { height: 100%; object-fit: cover; }
+
+  /* 08 Sticky scroll */
+  .v-sticky .rail { position: relative; }
+  .v-sticky .pin { position: sticky; top: calc(50vh - 220px); }
+
+  /* 09 Accordion */
+  .acc { display: flex; gap: 8px; }
+  .acc button { position: relative; flex: 0 0 56px; background: var(--card); overflow: hidden;
+    transition: flex-basis .7s var(--spring), flex-grow .7s var(--spring); }
+  .acc button.on { flex: 1 1 0; }
+  .acc button img { position: absolute; inset: 0; height: 100%; width: auto; max-width: none; left: 50%; transform: translateX(-50%); }
+  .acc button.on img { left: 0; transform: none; width: 100%; object-fit: cover; }
+  .acc button::after { content: attr(data-n); position: absolute; left: 8px; bottom: 8px; font-size: 12px; color: var(--faint); transition: opacity .3s; }
+  .acc button.on::after { opacity: 0; }
+
+  /* 10 Stories */
+  .bars { display: flex; gap: 4px; margin-bottom: 10px; }
+  .bars i { flex: 1; height: 2px; background: var(--line); position: relative; overflow: hidden; cursor: pointer; }
+  .bars i b { position: absolute; inset: 0; background: var(--ink); transform-origin: left; transform: scaleX(0); }
+  .v-stories .frame { cursor: pointer; }
+
+  @media (max-width: 900px) {
+    .echo { grid-template-columns: minmax(0,1fr); padding: 120px 20px 50vh; }
+    .e-label, .e-media, .e-body, .v-index-list { grid-column: 1; }
+    .e-label { grid-row: 1; margin-bottom: 12px; }
+    .e-media { grid-row: 2; }
+    .v-index-list { grid-row: 3; margin-top: 16px; }
+    .e-body { grid-row: 4; }
+    .lab { top: auto; bottom: 16px; max-width: calc(100vw - 24px); overflow-x: auto; }
+    .lab-name { display: none; }
+    .lab-hint { display: none; }
+    .cursor-tag { display: none; }
+  }
+</style>
+</head>
+<body>
+<nav class="lab" id="lab"><span class="lab-name" id="labName"></span></nav>
+<div class="lab-hint">Keys 1–0 switch versions</div>
+<div class="cursor-tag" id="ctag">Next</div>
+
+<main class="echo">
+  <section class="row" data-set="world">
+    <p class="e-label">02</p>
+    <div class="e-media"></div>
+    <div class="e-body">
+      <h2>World building</h2>
+      <p>Identifying conviction as Refinery's core feeling helped give the brand a clear point of view.</p>
+      <p>From there, I explored different concepts of refinement and compounding to build the world the brand lives in.</p>
+      <p>The partners weren't a fan of most of the explorations, so it was back to the drawing board.</p>
+    </div>
+  </section>
+  <section class="row" data-set="cells">
+    <p class="e-label">03</p>
+    <div class="e-media"></div>
+    <div class="e-body">
+      <h2>Cells and neural networks</h2>
+      <p>Refinery trains neural networks, an idea borrowed from the brain, where learning grows from cells that begin as an undefined cluster and slowly organize, much like a model taking shape from noise.</p>
+      <p>Diving deeper, I found Santiago Ramón y Cajal, who challenged the “state of the art” of his time and proved it wrong with evidence anyone could inspect, the same conviction Refinery is built on.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+const P = 'VIDEO%20ASSETS/Refinery/';
+const SETS = {
+  world: [
+    ['world-1-conviction.png', 'Grounded in conviction'],
+    ['world-2-logo-concepts.jpg', 'Early logo concepts'],
+    ['world-3-establishing.jpg', 'Establishing the world'],
+    ['world-4-rough-concepts.jpg', 'Visualizing rough concepts'],
+  ],
+  cells: [
+    ['cells-1-neurons.jpg', 'Cajal’s neurons, dithered'],
+    ['cells-2-structure.png', 'Cell structure studies'],
+    ['cells-3-logo.png', 'The mark'],
+  ],
+};
+const VERSIONS = [
+  ['Stack', stack], ['Click through', clickThrough], ['Text index', textIndex], ['Hover scrub', scrub],
+  ['Thumbnails', thumbs], ['Deck', deck], ['Contact sheet', sheet], ['Sticky scroll', sticky],
+  ['Accordion', accordion], ['Stories', stories],
+];
+const pad = n => String(n).padStart(2, '0');
+const img = (f, alt = '', cls = '') => `<img src="${P}${f}" alt="${alt}" class="${cls}" draggable="false">`;
+let cleanups = [];
+const onCleanup = fn => cleanups.push(fn);
+
+/* ── shared: a frame whose image crossfades, plus caption + counter ── */
+function fader(media, items, { meta = true, extra = '' } = {}) {
+  media.innerHTML = `${extra}<div class="frame">${items.map((it, i) => img(it[0], it[1], 'fadeimg' + (i ? '' : ' on'))).join('')}</div>` +
+    (meta ? `<div class="meta"><span class="cap">${items[0][1]}</span><span class="count">1 / ${items.length}</span></div>` : '');
+  const imgs = [...media.querySelectorAll('.frame img')];
+  let cur = 0;
+  const set = i => {
+    i = (i + items.length) % items.length;
+    if (i === cur) return;
+    imgs[cur].classList.remove('on'); imgs[i].classList.add('on'); cur = i;
+    if (meta) { media.querySelector('.cap').textContent = items[i][1]; media.querySelector('.count').textContent = `${i + 1} / ${items.length}`; }
+    media.dispatchEvent(new CustomEvent('slide', { detail: i }));
+  };
+  return { set, get: () => cur, frame: media.querySelector('.frame') };
+}
+
+/* 01 — Stack: no carousel at all, every image in the column */
+function stack(media, items) {
+  media.classList.add('v-stack');
+  media.innerHTML = items.map((it, i) =>
+    `<figure><div class="frame">${img(it[0], it[1])}</div><figcaption class="meta"><span class="cap">${it[1]}</span><span>${pad(i + 1)}</span></figcaption></figure>`).join('');
+}
+
+/* 02 — Click through: click the right half for next, left half for back */
+function clickThrough(media, items) {
+  media.classList.add('v-click');
+  const f = fader(media, items);
+  const tag = document.getElementById('ctag');
+  const side = e => (e.clientX - f.frame.getBoundingClientRect().left) / f.frame.clientWidth < 0.35 ? -1 : 1;
+  f.frame.addEventListener('mousemove', e => { tag.style.left = e.clientX + 'px'; tag.style.top = e.clientY + 'px'; tag.style.opacity = 1; tag.textContent = side(e) < 0 ? 'Back' : 'Next'; });
+  f.frame.addEventListener('mouseleave', () => tag.style.opacity = 0);
+  f.frame.addEventListener('click', e => f.set(f.get() + side(e)));
+  onCleanup(() => tag.style.opacity = 0);
+}
+
+/* 03 — Text index: titles live in the empty left columns */
+function textIndex(media, items) {
+  const f = fader(media, items, { meta: false });
+  const list = document.createElement('ol');
+  list.className = 'v-index-list';
+  list.innerHTML = items.map((it, i) => `<li><button class="${i ? '' : 'on'}"><span class="n">${pad(i + 1)}</span>${it[1]}</button></li>`).join('');
+  media.parentElement.insertBefore(list, media);
+  const btns = [...list.querySelectorAll('button')];
+  btns.forEach((b, i) => { b.addEventListener('mouseenter', () => f.set(i)); b.addEventListener('click', () => f.set(i)); });
+  media.addEventListener('slide', e => btns.forEach((b, i) => b.classList.toggle('on', i === e.detail)));
+  f.frame.style.cursor = 'pointer';
+  f.frame.addEventListener('click', () => f.set(f.get() + 1));
+  onCleanup(() => list.remove());
+}
+
+/* 04 — Hover scrub: sweep across the image to flip through it */
+function scrub(media, items) {
+  media.classList.add('v-scrub');
+  const f = fader(media, items);
+  media.insertAdjacentHTML('beforeend', `<div class="ticks">${items.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>`);
+  const ticks = [...media.querySelectorAll('.ticks i')];
+  const at = x => { const r = f.frame.getBoundingClientRect(); f.set(Math.min(items.length - 1, Math.max(0, Math.floor((x - r.left) / r.width * items.length)))); };
+  f.frame.addEventListener('pointermove', e => at(e.clientX));
+  f.frame.addEventListener('pointerdown', e => at(e.clientX));
+  media.addEventListener('slide', e => ticks.forEach((t, i) => t.classList.toggle('on', i === e.detail)));
+  // swap images instantly when scrubbing, so it feels like flipping pages
+  f.frame.querySelectorAll('img').forEach(im => im.style.transitionDuration = '0s');
+}
+
+/* 05 — Thumbnails under the image */
+function thumbs(media, items) {
+  const f = fader(media, items, { meta: false });
+  media.insertAdjacentHTML('beforeend', `<div class="thumbs">${items.map((it, i) => `<button class="${i ? '' : 'on'}" aria-label="${it[1]}">${img(it[0])}</button>`).join('')}</div><div class="meta"><span class="cap">${items[0][1]}</span><span class="count">1 / ${items.length}</span></div>`);
+  const bs = [...media.querySelectorAll('.thumbs button')];
+  bs.forEach((b, i) => b.addEventListener('click', () => f.set(i)));
+  media.addEventListener('slide', e => {
+    bs.forEach((b, i) => b.classList.toggle('on', i === e.detail));
+    media.querySelector('.cap').textContent = items[e.detail][1];
+    media.querySelector('.count').textContent = `${e.detail + 1} / ${items.length}`;
+  });
+}
+
+/* 06 — Deck: a pile of cards, click to send the top one to the back */
+function deck(media, items) {
+  media.innerHTML = `<div class="deck">${items.map((it, i) => `<div class="card">${img(it[0], it[1])}</div>`).join('')}</div><div class="meta"><span class="cap">${items[0][1]}</span><span class="count">1 / ${items.length}</span></div>`;
+  const cards = [...media.querySelectorAll('.card')];
+  let order = cards.map((_, i) => i);
+  const lay = () => order.forEach((ci, depth) => {
+    const c = cards[ci];
+    c.style.zIndex = items.length - depth;
+    c.style.transform = `translateY(${depth * 14}px) scale(${1 - depth * 0.045})`;
+    c.style.filter = `brightness(${1 - depth * 0.04})`;
+    c.style.opacity = depth > 2 ? 0 : 1;
+  });
+  lay();
+  let busy = false;
+  media.querySelector('.deck').addEventListener('click', () => {
+    if (busy) return; busy = true;
+    const top = cards[order[0]];
+    top.style.transform = 'translate(-4%, -6%) rotate(-3deg) scale(1.02)';
+    top.style.opacity = 0;
+    setTimeout(() => {
+      order.push(order.shift());
+      top.style.transition = 'none'; lay(); top.style.opacity = 0;
+      requestAnimationFrame(() => requestAnimationFrame(() => { top.style.transition = ''; lay(); busy = false; }));
+      media.querySelector('.cap').textContent = items[order[0]][1];
+      media.querySelector('.count').textContent = `${order[0] + 1} / ${items.length}`;
+    }, 260);
+  });
+}
+
+/* 07 — Contact sheet: everything at once, click one to open it in place */
+function sheet(media, items) {
+  media.innerHTML = `<div class="sheet">${items.map((it, i) => `<button class="tile" data-i="${i}">${img(it[0], it[1])}</button>`).join('')}</div><div class="meta"><span class="cap">${items.length} explorations</span><span class="count">Click to open</span></div>`;
+  const sh = media.querySelector('.sheet');
+  let big = null, from = null;
+  const rectIn = el => ({ left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight });
+  const place = (el, r) => Object.assign(el.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  const close = () => {
+    if (!big) return;
+    sh.classList.remove('has-open'); place(big, rectIn(from));
+    const b = big; big = null;
+    setTimeout(() => b.remove(), 550);
+    media.querySelector('.cap').textContent = `${items.length} explorations`;
+    media.querySelector('.count').textContent = 'Click to open';
+  };
+  sh.querySelectorAll('.tile').forEach(t => t.addEventListener('click', () => {
+    from = t; const i = +t.dataset.i;
+    big = document.createElement('button'); big.className = 'big'; big.innerHTML = img(items[i][0], items[i][1]);
+    place(big, rectIn(t)); sh.appendChild(big);
+    // open to the full sheet width, keeping the image's own shape
+    const w = sh.clientWidth, h = w * 899 / 1333;
+    const top = Math.max(0, Math.min(t.offsetTop, sh.clientHeight - h));
+    requestAnimationFrame(() => requestAnimationFrame(() => { sh.classList.add('has-open'); place(big, { left: 0, top, width: w, height: h }); }));
+    big.addEventListener('click', close);
+    media.querySelector('.cap').textContent = items[i][1];
+    media.querySelector('.count').textContent = `${i + 1} / ${items.length}`;
+  }));
+}
+
+/* 08 — Sticky scroll: the image holds still while the page scroll flips it */
+function sticky(media, items) {
+  media.classList.add('v-sticky');
+  media.innerHTML = `<div class="rail" style="height:${items.length * 60}vh"><div class="pin"></div></div>`;
+  const pin = media.querySelector('.pin');
+  const f = fader(pin, items, { extra: '' });
+  const rail = media.querySelector('.rail');
+  const onScroll = () => {
+    const r = rail.getBoundingClientRect(), span = r.height - pin.offsetHeight;
+    const p = Math.min(0.999, Math.max(0, (window.innerHeight / 2 - 220 - r.top) / span));
+    const i = Math.floor(p * items.length);
+    if (i !== f.get()) f.set(i);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onCleanup(() => window.removeEventListener('scroll', onScroll));
+}
+
+/* 09 — Accordion: slices of every image, hover one to open it */
+function accordion(media, items) {
+  media.innerHTML = `<div class="acc">${items.map((it, i) => `<button class="${i ? '' : 'on'}" data-n="${pad(i + 1)}" aria-label="${it[1]}">${img(it[0])}</button>`).join('')}</div><div class="meta"><span class="cap">${items[0][1]}</span><span class="count">1 / ${items.length}</span></div>`;
+  const acc = media.querySelector('.acc'), bs = [...acc.children];
+  const size = () => { const w = acc.clientWidth - (items.length - 1) * (56 + 8); acc.style.height = (w * 899 / 1333) + 'px'; };
+  size(); window.addEventListener('resize', size); onCleanup(() => window.removeEventListener('resize', size));
+  const set = i => {
+    bs.forEach((b, k) => b.classList.toggle('on', k === i));
+    media.querySelector('.cap').textContent = items[i][1];
+    media.querySelector('.count').textContent = `${i + 1} / ${items.length}`;
+  };
+  bs.forEach((b, i) => { b.addEventListener('mouseenter', () => set(i)); b.addEventListener('click', () => set(i)); });
+}
+
+/* 10 — Stories: plays on its own while it's on screen, hover to pause */
+function stories(media, items) {
+  media.classList.add('v-stories');
+  const f = fader(media, items, { extra: `<div class="bars">${items.map(() => '<i><b></b></i>').join('')}</div>` });
+  const bars = [...media.querySelectorAll('.bars b')];
+  const DUR = 3800;
+  let t = 0, last = performance.now(), paused = false, visible = false, raf;
+  const paint = () => bars.forEach((b, i) => b.style.transform = `scaleX(${i < f.get() ? 1 : i > f.get() ? 0 : t / DUR})`);
+  const go = i => { t = 0; f.set(i); paint(); };
+  const tick = now => {
+    const dt = now - last; last = now;
+    if (!paused && visible) { t += dt; if (t >= DUR) go(f.get() + 1); paint(); }
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  f.frame.addEventListener('mouseenter', () => paused = true);
+  f.frame.addEventListener('mouseleave', () => paused = false);
+  f.frame.addEventListener('click', e => { const r = f.frame.getBoundingClientRect(); go(f.get() + ((e.clientX - r.left) / r.width < 0.35 ? -1 : 1)); });
+  media.querySelectorAll('.bars i').forEach((el, i) => el.addEventListener('click', () => go(i)));
+  const io = new IntersectionObserver(([en]) => visible = en.isIntersecting, { threshold: 0.4 });
+  io.observe(media);
+  onCleanup(() => { cancelAnimationFrame(raf); io.disconnect(); });
+}
+
+/* ── switcher ── */
+const lab = document.getElementById('lab'), labName = document.getElementById('labName');
+VERSIONS.forEach((v, i) => {
+  const b = document.createElement('button');
+  b.textContent = pad(i + 1); b.title = v[0];
+  b.addEventListener('click', () => show(i));
+  lab.appendChild(b);
+});
+function show(i) {
+  cleanups.forEach(fn => fn()); cleanups = [];
+  document.querySelectorAll('.row').forEach(row => {
+    const media = row.querySelector('.e-media');
+    media.className = 'e-media'; media.innerHTML = '';
+    VERSIONS[i][1](media, SETS[row.dataset.set]);
+  });
+  [...lab.querySelectorAll('button')].forEach((b, k) => b.classList.toggle('on', k === i));
+  labName.textContent = `${pad(i + 1)}  ${VERSIONS[i][0]}`;
+  history.replaceState(null, '', '#' + (i + 1));
+}
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key === '0' ? 9 : Number(e.key) - 1;
+  if (k >= 0 && k < VERSIONS.length) show(k);
+});
+show(Math.min(VERSIONS.length, Math.max(1, parseInt(location.hash.slice(1)) || 1)) - 1);
+</script>
+</body>
+</html>

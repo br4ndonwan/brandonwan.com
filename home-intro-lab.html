@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" class="is-loading">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brandon Wan — Intro lab</title>
+<link rel="icon" type="image/png" href="pfp.png">
+<script src="gate.js"></script>
+<style>
+  @font-face { font-family: 'Geist RF'; src: url('FONT/Geist-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Geist RF'; src: url('FONT/Geist-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+
+  :root {
+    --ink: rgba(0,0,0,.88); --faint: rgba(0,0,0,.36); --line: rgba(0,0,0,.08);
+    --pad: clamp(20px, 3.333vw, 48px);
+    --ease: cubic-bezier(.22,1,.36,1);
+    --fold: cubic-bezier(.8,-.2,.2,1.2);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font: 400 14px/1.45 'Geist RF', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif; letter-spacing: .01em; color: var(--ink); background: #fff;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  a { color: inherit; text-decoration: none; }
+  p { margin: 0; }
+  img, video { display: block; }
+
+  /* ── Page: layout 02, sticky bio ── */
+  .page { display: grid; grid-template-columns: repeat(12,1fr); gap: 0 20px; padding: 120px var(--pad) 160px; }
+  .page aside { grid-column: 1 / span 4; position: sticky; top: 120px; align-self: start; }
+  .page main { grid-column: 6 / -1; display: flex; flex-direction: column; gap: 16px; }
+  .hd-n { display: flex; align-items: center; gap: 6px; font-weight: 500; color: #000; }
+  .hd-n img { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; }
+  .hd-r { color: var(--faint); margin-top: 2px; }
+  .bio { margin-top: 24px; max-width: 380px; }
+  .bio p + p { margin-top: 14px; }
+  .lk { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 32px; }
+  .lk a { color: var(--faint); transition: color .2s; } .lk a:hover { color: #000; }
+  @media (max-width: 768px) { .page { display: block; padding-top: 72px; } .page aside { position: static; margin-bottom: 48px; } }
+
+  .card { display: block; background: #f7f7f7; border-radius: 6px; padding: 10px 16px; }
+  .card-m { display: flex; justify-content: space-between; font-size: 12px; color: #a4a7ae; margin-bottom: 8px; }
+  .card-m em { font-style: normal; color: #c8c8c8; }
+  .card-i { border-radius: 3px; overflow: hidden; aspect-ratio: 16/9; background: #eee; }
+  .card-i > * { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease); }
+  .card:not(.wip):hover .card-i > * { transform: scale(1.03); }
+  .card-t { font-size: 12px; color: #a4a7ae; margin-top: 8px; }
+  .card.wip { cursor: default; }
+
+  /* ── Reveal ── */
+  .rv { transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: calc(var(--d, 0) * 80ms); }
+  .is-loading .rv { opacity: 0; transform: translateY(12px); transition: none; }
+  .bw-nav { transition: opacity .6s var(--ease) .35s; }
+  .is-loading .bw-nav { opacity: 0; transition: none; }
+  /* variant 3: words of the first sentence */
+  .tw { transition: opacity .5s var(--ease), filter .5s var(--ease); }
+  .is-typing .tw { opacity: 0; filter: blur(4px); }
+  .is-typing .tw.on { opacity: 1; filter: none; }
+  .is-typing .rest, .is-typing .later { opacity: 0; transform: translateY(12px); }
+  .rest, .later { transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: calc(var(--d, 0) * 80ms); }
+
+  /* ── The pill ── */
+  .ld { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; pointer-events: auto; cursor: default; }
+  .pill { position: relative; display: flex; align-items: center; height: 52px; min-width: 52px; border-radius: 26px; background: #f2f2f2; color: #0a0a0a;
+    font: 500 21px/52px 'Geist RF', sans-serif; letter-spacing: 0; white-space: pre; overflow: hidden; transform: scale(0); }
+  .pill .s { display: block; flex: none; overflow: hidden; height: 52px; width: 0; transition: width var(--t, 260ms) var(--fold); }
+  .pill .s i { font-style: normal; display: inline-block; transition: opacity .16s, transform .35s var(--ease); }
+  .pill .ph { position: absolute; inset: 4px; border-radius: 50%; object-fit: cover; width: calc(100% - 8px); height: calc(100% - 8px); opacity: 0; transition: opacity .25s; }
+  .pill .caret { display: block; flex: none; width: 2px; height: 22px; background: #0a0a0a; margin-left: 1px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ── Lab bar ── */
+  .lab { position: fixed; bottom: 33px; right: 14px; z-index: 9500; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 12px;
+    background: rgba(222,222,222,.55); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+  .lab button { all: unset; cursor: pointer; height: 28px; min-width: 28px; padding: 0 2px; box-sizing: border-box; border-radius: 8px; display: grid; place-items: center; color: rgba(0,0,0,.5); font: 500 11px/1 'Geist RF', sans-serif; letter-spacing: .02em; text-transform: uppercase; }
+  .lab button:hover { background: #fff; color: #000; }
+  .lab button.rp { padding: 0 10px; }
+  .lab span { min-width: 200px; text-align: center; font: 500 11px/1 'Geist RF', sans-serif; letter-spacing: .02em; text-transform: uppercase; color: #000; }
+  .lab span i { font-style: normal; color: rgba(0,0,0,.35); margin-right: 8px; }
+  @media (max-width: 600px) { .lab { top: 8px; bottom: auto; right: auto; left: 50%; transform: translateX(-50%); } .lab span { min-width: 150px; font-size: 10px; } }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <aside>
+    <div class="hd">
+      <div class="hd-n rv" style="--d:0"><img src="pfp.png" alt="" id="pfp">Brandon Wan</div>
+      <div class="hd-r rv" style="--d:1">Product Designer, Vancouver</div>
+    </div>
+    <div class="bio">
+      <p class="rv" style="--d:2"><span class="first">I design interfaces, experiences and identities that help others realise ideas beyond what they imagined possible.</span> <span class="rest" style="--d:0">I am driven by curiosity, and design for how something feels as much as how it works.</span></p>
+      <p class="rv later" style="--d:3">I value collaboration as much as craft, and believe great work happens when different perspectives meet.</p>
+    </div>
+    <nav class="lk rv later" style="--d:4"><a href="mailto:hello@brandonwan.ca">Email</a><a href="BrandonWanResume.pdf" target="_blank">Resume</a><a href="https://linkedin.com/in/brandontywan" target="_blank">LinkedIn</a><a href="https://x.com/br4ndonwan" target="_blank">Twitter</a></nav>
+  </aside>
+  <main id="work"></main>
+</div>
+
+<div class="lab" aria-label="Intro switcher">
+  <button data-d="-1" aria-label="Previous">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M8.5 3.5 5 7l3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <span id="labName"></span>
+  <button data-d="1" aria-label="Next">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5.5 3.5 9 7l-3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <button class="rp" id="replay">Replay</button>
+</div>
+
+<script>
+(function () {
+  /* The line in the pill. Change it here. */
+  var LINE = 'I design for how things feel';
+  var SWAP = ['interfaces', 'experiences', 'identities'];
+
+  var P = [
+    { n: 'Food Stash', id: 'CS-001', t: 'UI/UX Design, Prototype, UX Research', href: 'foodstash.html', v: 'VIDEO%20ASSETS/Foodstash/Cover%204k.mp4', bg: '#efefef' },
+    { n: 'MEC', id: 'CS-002', t: 'UI/UX Design, Prototype, UX Research', href: 'mec.html', i: 'VIDEO%20ASSETS/MEC/mec_cover.png', bg: '#efefef' },
+    { n: 'Refinery', id: 'CS-003', t: 'Brand Identity, Website, Tooling', href: 'refinery.html', i: 'VIDEO%20ASSETS/Refinery/cover.jpg', bg: '#000' },
+    { n: 'The Creative Solution', id: 'CS-004', t: 'Lessons from an agency', href: 'tcs.html', i: 'VIDEO%20ASSETS/TCS/tcs-cover.jpg', bg: '#191919' },
+    { n: 'Yeezy', id: 'CS-005', t: 'Visual Design, UI/UX Design', i: 'VIDEO%20ASSETS/Yeezy/yzy_cover.png', bg: '#efefef', wip: true }
+  ];
+  document.getElementById('work').innerHTML = P.map(function (p, i) {
+    var m = p.v ? '<video src="' + p.v + '" muted loop autoplay playsinline preload="metadata"></video>' : '<img src="' + p.i + '" alt="' + p.n + '">';
+    return '<a class="card rv later' + (p.wip ? ' wip' : '') + '"' + (p.wip ? '' : ' href="' + p.href + '"') + ' style="--d:' + (i + 3) + '"><div class="card-m"><span>' + p.n + (p.wip ? ' <em>(Coming Soon)</em>' : '') +
+      '</span><span>' + p.id + '</span></div><div class="card-i" style="background:' + p.bg + '">' + m + '</div><div class="card-t">' + p.t + '</div></a>';
+  }).join('');
+  document.querySelectorAll('video').forEach(function (v) { v.muted = true; var q = v.play(); if (q && q.catch) q.catch(function () {}); });
+
+  /* Split the first sentence into words for variant 3 */
+  var first = document.querySelector('.first');
+  first.innerHTML = first.textContent.split(' ').map(function (w) { return '<span class="tw">' + w + '</span>'; }).join(' ');
+
+  var root = document.documentElement;
+  var run = 0, speed = 1, timers = [];
+  function wait(ms) { return new Promise(function (r) { timers.push(setTimeout(r, ms * speed)); }); }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function popIn(pill) { return pill.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 340, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'forwards' }).finished; }
+  function popOut(pill) { return pill.animate([{ transform: 'scale(1)' }, { transform: 'scale(0)' }], { duration: 320, easing: 'cubic-bezier(.6,0,.4,1)', fill: 'forwards' }).finished; }
+
+  function reset() {
+    timers.forEach(clearTimeout); timers = []; speed = 1;
+    document.querySelectorAll('.ld').forEach(function (n) { n.remove(); });
+    root.classList.remove('is-typing');
+    root.classList.add('is-loading');
+    document.querySelectorAll('.tw').forEach(function (w) { w.classList.remove('on'); });
+    var ph = document.getElementById('pfp'); ph.style.opacity = '';
+    scrollTo(0, 0);
+  }
+  function reveal() { root.classList.remove('is-loading'); }
+
+  /* Build a pill out of segments. Each segment opens from 0 to its own width. */
+  function makePill(segs, opts) {
+    opts = opts || {};
+    var ld = el('div', 'ld'), pill = el('div', 'pill');
+    ld.appendChild(pill); document.body.appendChild(ld);
+    var spans = segs.map(function (s) { var sp = el('span', 's', '<i>' + s.replace(/ /g, ' ') + '</i>'); pill.appendChild(sp); return sp; });
+    if (opts.caret) pill.appendChild(el('span', 'caret'));
+    if (opts.photo) { var im = el('img', 'ph'); im.src = 'pfp.png'; im.alt = ''; pill.appendChild(im); }
+    var widths = spans.map(function (s) { s.style.width = 'auto'; var w = s.scrollWidth; s.style.width = '0px'; return w; });
+    /* The mark (first segment) alone makes a circle */
+    var pad = Math.max(14, (52 - widths[0]) / 2);
+    pill.style.padding = '0 ' + pad + 'px';
+    ld.addEventListener('click', function () { speed = .25; });
+    return { ld: ld, pill: pill, spans: spans, widths: widths, open: function (i, t) { spans[i].style.setProperty('--t', (t || 260) + 'ms'); spans[i].style.width = widths[i] + 'px'; spans[i].firstChild.style.opacity = ''; },
+      close: function (i, t) { spans[i].style.setProperty('--t', (t || 450) + 'ms'); spans[i].style.width = '0px'; spans[i].firstChild.style.opacity = 0; } };
+  }
+  function words(line) { var w = line.split(' '); return w.map(function (x, i) { return i < w.length - 1 ? x + ' ' : x; }); }
+
+  /* Shared: grow, type words, hold, fold into the mark */
+  async function typeAndFold(my, pk, from, to, step) {
+    await popIn(pk.pill); if (my !== run) return false;
+    await wait(80);
+    for (var i = from; i <= to; i++) { pk.open(i); await wait(step || 170); if (my !== run) return false; }
+    await wait(900); if (my !== run) return false;
+    for (var j = from; j <= to; j++) pk.close(j, 450);
+    pk.open(0, 450);
+    await wait(450 + 180); return my === run;
+  }
+
+  var V = [
+    { name: 'Pill, folds to B', play: async function (my) {
+      var pk = makePill(['B'].concat(words(LINE)));
+      if (!await typeAndFold(my, pk, 1, pk.spans.length - 1)) return;
+      setTimeout(reveal, 120); await popOut(pk.pill); pk.ld.remove();
+    } },
+
+    { name: 'Pill, lands as your photo', play: async function (my) {
+      var pk = makePill(['B'].concat(words(LINE)), { photo: true });
+      if (!await typeAndFold(my, pk, 1, pk.spans.length - 1)) return;
+      var ph = pk.pill.querySelector('.ph'); ph.style.opacity = 1; pk.spans[0].style.opacity = 0;
+      await wait(380); if (my !== run) return;
+      var dst = document.getElementById('pfp'); dst.style.opacity = 0;
+      reveal();
+      var a = pk.pill.getBoundingClientRect(), b = dst.getBoundingClientRect();
+      var s = b.width / (a.width - 8);
+      var dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+      pk.pill.style.background = 'transparent';
+      await pk.pill.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')' }],
+        { duration: 760, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' }).finished;
+      dst.style.opacity = ''; pk.ld.remove();
+    } },
+
+    { name: 'In place, first line only', play: async function (my) {
+      root.classList.add('is-typing');
+      reveal();
+      await wait(500); if (my !== run) return;
+      var ws = document.querySelectorAll('.tw');
+      for (var i = 0; i < ws.length; i++) { ws[i].classList.add('on'); await wait(85); if (my !== run) return; }
+      await wait(350); if (my !== run) return;
+      root.classList.remove('is-typing');
+    } },
+
+    { name: 'Pill, letter by letter', play: async function (my) {
+      var pk = makePill(['B'].concat(LINE.split('')), { caret: true });
+      var caret = pk.pill.querySelector('.caret');
+      await popIn(pk.pill); if (my !== run) return;
+      await wait(250);
+      for (var i = 1; i < pk.spans.length; i++) { pk.open(i, 90); await wait(LINE[i - 1] === ' ' ? 90 : 48 + Math.random() * 40); if (my !== run) return; }
+      await wait(900); if (my !== run) return;
+      caret.style.display = 'none';
+      for (var j = 1; j < pk.spans.length; j++) pk.close(j, 450);
+      pk.open(0, 450); await wait(630); if (my !== run) return;
+      setTimeout(reveal, 120); await popOut(pk.pill); pk.ld.remove();
+    } },
+
+    { name: 'Pill, word swap', play: async function (my) {
+      var pk = makePill(['B', 'I ', 'design '].concat(SWAP));
+      await popIn(pk.pill); if (my !== run) return;
+      await wait(80);
+      pk.open(1); await wait(170); pk.open(2); await wait(170); pk.open(3); if (my !== run) return;
+      for (var k = 1; k < SWAP.length; k++) {
+        await wait(900); if (my !== run) return;
+        var out = pk.spans[2 + k], inn = pk.spans[3 + k];
+        out.querySelector('i').style.cssText = 'opacity:0;transform:translateY(-60%)';
+        inn.querySelector('i').style.cssText = 'opacity:0;transform:translateY(60%)';
+        pk.close(2 + k, 380); pk.open(3 + k, 380);
+        await wait(60); inn.querySelector('i').style.cssText = '';
+      }
+      await wait(1000); if (my !== run) return;
+      for (var j = 1; j < pk.spans.length; j++) pk.close(j, 450);
+      pk.open(0, 450); await wait(630); if (my !== run) return;
+      setTimeout(reveal, 120); await popOut(pk.pill); pk.ld.remove();
+    } },
+
+    { name: 'Pill, becomes the nav', play: async function (my) {
+      var pk = makePill(['B'].concat(words(LINE)));
+      await popIn(pk.pill); if (my !== run) return;
+      await wait(80);
+      for (var i = 1; i < pk.spans.length; i++) { pk.open(i); await wait(170); if (my !== run) return; }
+      await wait(900); if (my !== run) return;
+      var nav = document.querySelector('.bw-nav');
+      if (!nav) { reveal(); pk.ld.remove(); return; }
+      pk.spans.forEach(function (s) { s.querySelector('i').style.opacity = 0; });
+      await wait(220); if (my !== run) return;
+      var a = pk.pill.getBoundingClientRect();
+      nav.style.transition = 'none'; nav.style.opacity = 0;
+      var b = nav.getBoundingClientRect();
+      pk.ld.style.display = 'block';
+      var pl = pk.pill;
+      pl.getAnimations().forEach(function (an) { an.commitStyles(); an.cancel(); });
+      pl.style.cssText += ';position:fixed;margin:0;transform:none;left:' + a.left + 'px;top:' + a.top + 'px;width:' + a.width + 'px;height:' + a.height + 'px;padding:0';
+      pl.innerHTML = '';
+      void pl.offsetWidth;
+      reveal();
+      pl.style.transition = 'left .75s cubic-bezier(.65,0,.25,1), top .75s cubic-bezier(.65,0,.25,1), width .75s cubic-bezier(.65,0,.25,1), height .75s cubic-bezier(.65,0,.25,1), border-radius .75s, background .75s';
+      pl.style.left = b.left + 'px'; pl.style.top = b.top + 'px'; pl.style.width = b.width + 'px'; pl.style.height = b.height + 'px';
+      pl.style.borderRadius = '20px'; pl.style.background = 'rgba(222,222,222,.5)';
+      await wait(760);
+      nav.style.transition = 'opacity .25s'; nav.style.opacity = 1;
+      await wait(260);
+      nav.style.transition = ''; nav.style.opacity = '';
+      pk.ld.remove();
+    } }
+  ];
+
+  var label = document.getElementById('labName');
+  var cur = Math.max(0, Math.min(V.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+  function play(i) {
+    cur = (i + V.length) % V.length;
+    label.innerHTML = '<i>' + ('0' + (cur + 1)).slice(-2) + ' / ' + ('0' + V.length).slice(-2) + '</i>' + V[cur].name;
+    history.replaceState(null, '', '#' + (cur + 1));
+    var my = ++run; reset();
+    var go = function () {
+      if (my !== run) return;
+      /* Wait a beat for the nav script and fonts so measurements are right */
+      Promise.resolve(document.fonts && document.fonts.ready).then(function () { setTimeout(function () { if (my === run) V[cur].play(my); }, 150); });
+    };
+    if (root.classList.contains('bw-locked')) {
+      var mo = new MutationObserver(function () { if (!root.classList.contains('bw-locked')) { mo.disconnect(); go(); } });
+      mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+    } else go();
+  }
+  document.querySelectorAll('.lab [data-d]').forEach(function (b) { b.addEventListener('click', function () { play(cur + +b.dataset.d); }); });
+  document.getElementById('replay').addEventListener('click', function () { play(cur); });
+  addEventListener('keydown', function (e) {
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight') play(cur + 1);
+    else if (e.key === 'ArrowLeft') play(cur - 1);
+    else if (e.key === 'r' || e.key === 'R') play(cur);
+    else speed = .25;
+  });
+  addEventListener('load', function () { play(cur); });
+})();
+</script>
+<script src="bw-nav.js" defer></script>
+<script src="bw-footer.js" defer></script>
+</body>
+</html>

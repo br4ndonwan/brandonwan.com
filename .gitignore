@@ -8,3 +8,7 @@ node_modules/
 .next/
 content/
 next-env.d.ts
+
+# unused files moved out of public/ (2026-12-12)
+_public-archive/
+hurricane/

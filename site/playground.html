@@ -8,7 +8,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
-  <title>Brandon Wan</title>
+  <title>Playground — Brandon Wan</title>
+  <meta name="description" content="Posters, UI design, experimental work and social media.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.brandonwan.ca/playground">
+  <meta property="og:title" content="Playground — Brandon Wan">
+  <meta property="og:description" content="Posters, UI design, experimental work and social media.">
+  <meta property="og:image" content="https://www.brandonwan.ca/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Playground — Brandon Wan">
+  <meta name="twitter:description" content="Posters, UI design, experimental work and social media.">
+  <meta name="twitter:image" content="https://www.brandonwan.ca/og.png">
   <link rel="icon" type="image/png" href="pfp.png">
   <style>
     @font-face { font-family:'Geist'; src:url('FONT/Geist-Regular.woff2') format('woff2'); font-weight:400; font-style:normal; font-display:swap; }
@@ -318,6 +328,16 @@
         src: vid ? web('mp4') : `${folder}/${encodeURIComponent(p.img)}`, poster: vid ? web('jpg') : null,
         thumb: vid ? tb('mp4') : tb('jpg'), thumbPoster: vid ? tb('jpg') : null };
     }).sort((a, b) => b.date.localeCompare(a.date));
+    // full-size videos come in AV1, HEVC and H.264, all made from the master. Use the sharpest one this device
+    // can decode smoothly (H.264 until we know), so retina screens get the full-quality file without stutter.
+    if (navigator.mediaCapabilities) {
+      const can = c => navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: `video/mp4; codecs="${c}"`, width: 1680, height: 2160, bitrate: 8e6, framerate: 60 } })
+        .then(r => r.supported && r.smooth).catch(() => false);
+      can('av01.0.13M.08').then(ok => ok ? 'av1' : can('hvc1.1.6.L153.B0').then(ok2 => ok2 ? 'hevc' : null)).then(ext => {
+        const has = ['READER', 'Duotang', 'JIRACHI3', 'AUS', 'TRANSLINK', 'IPOD', 'SPOTIFY', 'STEM', 'MILEAGE', 'X', 'riot', 'UGLYGOD', 'CARTISKEPT', 'xgrey', 'trying touch design'];
+        if (ext) ITEMS.forEach(x => { if (x.vid && has.includes(x.img.replace(/\.[^.]+$/, ''))) x.src = x.src.replace(/-web\.mp4$/, `-web.${ext}.mp4`); });
+      });
+    }
     const of = f => f === 'all' ? ITEMS : ITEMS.filter(x => x.tags.includes(f));
     // "SADDEST_TRUTH" reads as "Saddest truth" in the single view
     // Display names for the uppercase titles (acronyms like LOTP, NCLB, YSTS stay as they are)

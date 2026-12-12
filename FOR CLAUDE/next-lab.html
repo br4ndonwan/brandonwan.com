@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Next case study lab</title>
+<style>
+  @font-face { font-family:'Geist RF'; src:url('../FONT/Geist-Regular.woff2') format('woff2'); font-weight:400; }
+  @font-face { font-family:'Geist RF'; src:url('../FONT/Geist-Medium.woff2') format('woff2'); font-weight:500; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  :root{ --ink:rgba(42,38,34,.88); --mid:rgba(42,38,34,.55); --faint:rgba(42,38,34,.36); --out:cubic-bezier(.23,1,.32,1); --move:cubic-bezier(.77,0,.175,1); }
+  body{ font:400 14px/1.4 'Geist RF',-apple-system,BlinkMacSystemFont,sans-serif; letter-spacing:.02em; color:var(--ink); -webkit-font-smoothing:antialiased; background:#fff; }
+  a{ color:inherit; text-decoration:none; }
+  .page{ max-width:560px; margin:0 auto; padding:120px 20px 120px; }
+  h1{ font:inherit; font-weight:500; color:#000; }
+  .sub{ color:var(--mid); margin-top:2px; }
+  .how{ color:var(--faint); margin-top:24px; }
+  .how b{ font-weight:400; color:var(--ink); }
+  h2{ font:inherit; font-weight:500; color:#000; margin:56px 0 12px; }
+  .list{ position:relative; margin:0 -12px; }
+  .pill{ position:absolute; left:0; right:0; top:0; border-radius:8px; background:#f2f2f2; opacity:0; pointer-events:none; transition:transform .24s var(--move), height .24s var(--move), opacity .18s var(--out); }
+  .row{ position:relative; z-index:1; display:grid; grid-template-columns:28px minmax(0,1fr); padding:10px 12px; border-radius:8px; }
+  .row + .row{ margin-top:4px; }
+  .row .n{ color:var(--faint); }
+  .row .d{ color:var(--mid); display:block; }
+  .row:active{ scale:.98; transition:scale .18s var(--out); }
+  .off{ display:inline-block; margin-top:40px; color:var(--faint); }
+  .off:hover{ color:var(--ink); }
+  @media (hover:none){ .pill{ display:none; } }
+  @media (max-width:640px){ .page{ padding-top:48px; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <h1>Next case study</h1>
+  <p class="sub">15 ways to get from one case study to the next.</p>
+  <p class="how">Pick one and it opens Refinery at the bottom. Click through to MEC and TCS like a visitor would. The dark pill in the corner switches versions on the spot (<b>[</b> and <b>]</b> work too), <b>End</b> jumps to the bottom and <b>Exit</b> turns the lab off.</p>
+
+  <h2>At the end of the page</h2>
+  <div class="list" data-l></div>
+  <h2>Always on screen</h2>
+  <div class="list" data-l2></div>
+
+  <a class="off" href="../refinery.html?nl=off">Turn the lab off</a>
+</main>
+<script>
+  var V = [
+    ['Next line', 'One quiet line under the last section: Next case study, the name, the tags.'],
+    ['Next card', 'The next project as a card, like the ones on your home page, with its cover playing.'],
+    ['Previous and next', 'Previous on the left, next on the right. Simple both ways.'],
+    ['More work list', 'All three as a list with the sliding grey pill from the Writings page. The one you\'re on says Reading now.'],
+    ['Three covers', 'Three small covers in a row. The one you\'re on is faded.'],
+    ['Big next cover', 'The next cover as wide as the case study images, playing. The whole thing is the link.'],
+    ['Keep scrolling', 'At the very bottom, keep scrolling and a line fills up. When it\'s full the next one opens.'],
+    ['Footer pill', 'A full width pill right above the footer, in the footer style.'],
+    ['Switcher pill', 'Always at the bottom: back arrow, where you are (1/3), next arrow.'],
+    ['Pill near the end', 'A Next pill that only slides up once you\'re near the end.'],
+    ['Case pill at the top', 'The three case studies in a pill at the top, like the main nav. The white pill slides to the one you open.'],
+    ['In the sidebar', 'The three case studies under the sections in the left sidebar. Phones get the next line.'],
+    ['Thumbnail pill', 'Tiny covers of all three in a pill at the bottom. Tap one to go.'],
+    ['Next in the dock', 'Phones: a Next button in the bar with Back. Desktop: a small Next pill bottom right.'],
+    ['Side arrows and keys', 'Arrows on the left and right edges, and the arrow keys. Phones get previous and next at the end.']
+  ];
+  function fill(box, from, to) {
+    var pill = document.createElement('span'); pill.className = 'pill'; box.appendChild(pill);
+    var shown = false;
+    function go(r) { if (!shown) pill.style.transition = 'none'; pill.style.transform = 'translateY(' + r.offsetTop + 'px)'; pill.style.height = r.offsetHeight + 'px'; if (!shown) { void pill.offsetWidth; pill.style.transition = ''; shown = true; } pill.style.opacity = 1; }
+    for (var i = from; i < to; i++) {
+      var a = document.createElement('a'); a.className = 'row'; a.href = '../refinery.html?nl=' + (i + 1) + '#nl-end';
+      a.innerHTML = '<span class="n">' + (i < 9 ? '0' : '') + (i + 1) + '</span><span><span>' + V[i][0] + '</span><span class="d">' + V[i][1] + '</span></span>';
+      a.addEventListener('pointerenter', function () { go(this); });
+      box.appendChild(a);
+    }
+    box.addEventListener('pointerleave', function () { pill.style.opacity = 0; shown = false; });
+  }
+  fill(document.querySelector('[data-l]'), 0, 8);
+  fill(document.querySelector('[data-l2]'), 8, 15);
+</script>
+</body>
+</html>

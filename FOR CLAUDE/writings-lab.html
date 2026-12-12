@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Writings lab</title>
+<style>
+  @font-face { font-family:'Geist'; src:url('../FONT/Geist-Regular.woff2') format('woff2'); font-weight:400; }
+  @font-face { font-family:'Geist'; src:url('../FONT/Geist-Medium.woff2') format('woff2'); font-weight:500; }
+  @font-face { font-family:'EB Garamond'; src:url('../FONT/EBGaramond-Regular.woff2') format('woff2'); font-weight:400; font-display:swap; }
+  @font-face { font-family:'EB Garamond'; src:url('../FONT/EBGaramond-Italic.woff2') format('woff2'); font-weight:400; font-style:italic; font-display:swap; }
+  @font-face { font-family:'EB Garamond'; src:url('../FONT/EBGaramond-Medium.woff2') format('woff2'); font-weight:500; font-display:swap; }
+  @font-face { font-family:'Geist Mono'; src:url('../FONT/GeistMono-Regular.woff2') format('woff2'); font-weight:400; font-display:swap; }
+  @font-face { font-family:'IM Fell DW Pica'; src:url('../FONT/IMFellDWPica-Regular.woff2') format('woff2'); font-weight:400; font-display:swap; }
+  @font-face { font-family:'IM Fell DW Pica'; src:url('../FONT/IMFellDWPica-Italic.woff2') format('woff2'); font-weight:400; font-style:italic; font-display:swap; }
+  @font-face { font-family:'IM Fell DW Pica SC'; src:url('../FONT/IMFellDWPicaSC-Regular.woff2') format('woff2'); font-weight:400; font-display:swap; }
+  @font-face { font-family:'Goudy Initialen'; src:url('../FONT/GoudyInitialen.woff2') format('woff2'); font-display:block; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  :root{ --ink:rgba(42,38,34,.88); --mid:rgba(42,38,34,.55); --faint:rgba(42,38,34,.36); --line:rgba(42,38,34,.08);
+    --out:cubic-bezier(.23,1,.32,1); --move:cubic-bezier(.77,0,.175,1); --pad:clamp(20px,3.333vw,48px); --box:#f7f7f7; }
+  html,body{ background:#fff; overflow-x:clip; }
+  body{ font:400 14px/1.45 'Geist',-apple-system,BlinkMacSystemFont,sans-serif; letter-spacing:.02em; color:var(--ink); -webkit-font-smoothing:antialiased; }
+  button{ appearance:none; border:0; background:none; font:inherit; letter-spacing:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  button:active{ scale:.98; }
+  a{ color:inherit; }
+  .pg{ padding:120px var(--pad) 120px; min-height:100vh; animation:in .26s var(--out) both; }
+  @keyframes in{ from{ opacity:0; transform:translateY(6px); } }
+  .g{ display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; align-items:start; }
+  .faint{ color:var(--faint); } .mid{ color:var(--mid); }
+  .t18{ font-size:18px; font-weight:500; letter-spacing:-.005em; color:#000; line-height:1.25; }
+  .t24{ font-size:24px; font-weight:400; letter-spacing:-.005em; color:#000; line-height:1.2; }
+  .pill{ height:32px; padding:0 12px; border-radius:10px; background:#f2f2f2; display:inline-flex; align-items:center; gap:6px; color:var(--ink); transition:background-color .2s var(--out); }
+  .pill:hover{ background:#ebebeb; }
+  .clickable{ cursor:pointer; }
+  .wip{ opacity:.45; cursor:default; }
+  .chip{ font-size:12px; color:var(--faint); }
+  .prose p + p{ margin-top:14px; }
+  .prose h3{ font:inherit; font-weight:500; color:#000; margin:44px 0 14px; }
+  .prose .sign{ margin-top:14px; }
+  .seg{ position:relative; display:inline-flex; padding:4px; border-radius:10px; background:rgba(229,229,229,.5); backdrop-filter:blur(50px); -webkit-backdrop-filter:blur(50px); }
+  .seg button{ position:relative; z-index:1; height:32px; padding:0 14px; color:rgba(0,0,0,.4); transition:color .2s var(--out); white-space:nowrap; }
+  .seg button.on{ color:#000; }
+  .seg i{ position:absolute; z-index:0; top:4px; left:0; height:32px; border-radius:7px; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.05); transition:transform .24s var(--move), width .24s var(--move); }
+  sup{ font-size:10px; vertical-align:top; position:relative; top:-1px; margin-left:3px; color:var(--faint); }
+
+  /* ───── landing ───── */
+  .L1 .head, .L1 .row{ display:grid; grid-template-columns:72px minmax(0,1fr) 120px 140px 72px; gap:16px; align-items:center; padding:0 12px; }
+  .L1 .head{ color:var(--faint); height:32px; }
+  .L1 .row{ height:44px; border-radius:6px; transition:background-color .18s var(--out); }
+  .L1 .row.clickable:hover{ background:var(--box); }
+  .L1 .row b{ font-weight:400; color:#000; }
+  .L1 .row span:last-child, .L1 .head span:last-child{ text-align:right; }
+  .L1 h1{ grid-column:1 / span 6; margin-bottom:48px; }
+
+  .L2 .cards{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .L2 .box{ background:var(--box); border-radius:6px; padding:10px 16px; display:flex; flex-direction:column; min-height:280px; transition:background-color .2s var(--out); }
+  .L2 .box.clickable:hover{ background:#f2f2f2; }
+  .L2 .mt, .L2 .dt{ display:flex; justify-content:space-between; font-size:12px; color:rgba(42,38,34,.45); }
+  .L2 .body{ flex:1; padding:32px 0; }
+  .L2 .body p{ margin-top:10px; color:var(--mid); display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+
+  .L3 .feat{ grid-column:1 / span 7; }
+  .L3 .feat .t24{ font-size:40px; letter-spacing:-.02em; margin:12px 0 16px; }
+  .L3 .feat p{ max-width:560px; font-size:16px; color:var(--mid); }
+  .L3 .feat .pill{ margin-top:24px; }
+  .L3 .more{ grid-column:1 / -1; margin-top:96px; }
+  .L3 .more .r{ display:flex; gap:24px; padding:12px 0; border-top:1px solid var(--line); }
+  .L3 .more .r span:first-child{ width:72px; color:var(--faint); }
+
+  .L4 .yr{ grid-column:1 / span 2; position:sticky; top:120px; color:var(--faint); }
+  .L4 .list{ grid-column:5 / span 5; }
+  .L4 .e + .e{ margin-top:56px; }
+  .L4 .e p{ color:var(--mid); margin-top:8px; }
+  .L4 .e .d{ margin-top:12px; font-size:12px; color:var(--faint); }
+
+  .L5 .e{ grid-column:1 / span 9; }
+  .L5 .e + .e{ margin-top:96px; }
+  .L5 .meta{ display:flex; gap:20px; color:var(--faint); margin-bottom:16px; }
+  .L5 .meta b{ font-weight:400; color:var(--ink); }
+  .L5 .quote{ font-size:26px; line-height:1.28; letter-spacing:-.01em; color:#000; }
+  .L5 .go{ display:inline-block; margin-top:20px; color:var(--faint); text-decoration:underline; text-underline-offset:3px; }
+
+  .L6 .covers{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .L6 .cv{ aspect-ratio:4/3; background:var(--box); border-radius:6px; padding:12px 16px; display:flex; flex-direction:column; justify-content:space-between; transition:background-color .2s var(--out); }
+  .L6 .cv.clickable:hover{ background:#f2f2f2; }
+  .L6 .cv .mt{ display:flex; justify-content:space-between; font-size:12px; color:rgba(42,38,34,.45); }
+  .L6 .cv h2{ font:400 clamp(28px,3.4vw,52px)/1 'Geist',sans-serif; letter-spacing:-.03em; color:#000; max-width:80%; }
+
+  .L7 .e{ grid-column:3 / span 8; }
+  .L7 .e + .e{ margin-top:72px; }
+  .L7 .top{ display:flex; justify-content:space-between; align-items:baseline; }
+  .L7 .top span{ color:var(--faint); }
+  .L7 .toc{ display:flex; flex-wrap:wrap; gap:6px; margin-top:16px; }
+  .L7 .toc button{ height:28px; padding:0 10px; border-radius:10px; background:var(--box); color:var(--mid); transition:background-color .2s var(--out), color .2s var(--out); }
+  .L7 .toc button:hover{ background:#f2f2f2; color:#000; }
+  .L7 .toc button span{ color:var(--faint); margin-right:6px; }
+
+  .L8 .tl{ grid-column:3 / span 7; position:relative; padding-left:28px; }
+  .L8 .tl::before{ content:''; position:absolute; left:3px; top:6px; bottom:6px; width:1px; background:var(--line); }
+  .L8 .e{ position:relative; }
+  .L8 .e + .e{ margin-top:64px; }
+  .L8 .e::before{ content:''; position:absolute; left:-28px; top:6px; width:7px; height:7px; border-radius:50%; background:#000; }
+  .L8 .e.wip::before{ background:#fff; box-shadow:inset 0 0 0 1px var(--faint); }
+  .L8 .e .d{ color:var(--faint); margin-bottom:6px; }
+  .L8 .e p{ color:var(--mid); margin-top:8px; }
+
+  .L9 .bar{ display:flex; justify-content:space-between; align-items:center; margin-bottom:32px; }
+  .L9 .row{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px; padding:16px 12px; border-radius:6px; transition:background-color .18s var(--out); animation:in .22s var(--out) both; }
+  .L9 .row.clickable:hover{ background:var(--box); }
+  .L9 .row p{ color:var(--mid); margin-top:4px; }
+  .L9 .row .d{ color:var(--faint); text-align:right; }
+
+  .L10 .side{ grid-column:1 / span 4; }
+  .L10 .side button{ display:flex; justify-content:space-between; width:100%; height:44px; padding:0 12px; border-radius:10px; text-align:left; color:var(--faint); transition:background-color .2s var(--out), color .2s var(--out); }
+  .L10 .side button.on{ background:#f2f2f2; color:#000; }
+  .L10 .side button span{ font-size:12px; color:var(--faint); }
+  .L10 .pv{ grid-column:6 / span 6; }
+  .L10 .pv .meta{ color:var(--faint); margin:8px 0 24px; }
+  .L10 .pv .prose{ max-width:520px; color:var(--mid); -webkit-mask-image:linear-gradient(#000 60%, transparent); mask-image:linear-gradient(#000 60%, transparent); max-height:320px; overflow:hidden; }
+  .L10 .pv .pill{ margin-top:16px; }
+
+  /* ───── article ───── */
+  .meta{ display:flex; flex-wrap:wrap; gap:4px 20px; color:var(--faint); margin-top:10px; }
+  .back{ color:var(--faint); display:inline-flex; gap:6px; align-items:center; margin-bottom:40px; }
+  .back:hover{ color:var(--ink); }
+
+  .A1 .col{ grid-column:5 / span 4; }
+  .A1 .art-head{ margin-bottom:36px; }
+
+  .A2 .hd{ grid-column:5 / span 5; margin-bottom:96px; }
+  .A2 .facts{ display:flex; gap:40px; margin-top:40px; }
+  .A2 .facts span{ display:block; color:var(--faint); }
+  .A2 .sec{ grid-column:1 / -1; display:grid; grid-template-columns:subgrid; margin-top:80px; }
+  .A2 .sec .lab{ grid-column:1 / span 3; color:var(--faint); }
+  .A2 .sec .lab b{ display:block; font-weight:400; color:var(--ink); }
+  .A2 .sec .prose{ grid-column:5 / span 5; }
+  .A2 .intro{ grid-column:5 / span 5; }
+
+  .A3 .toc{ grid-column:1 / span 3; position:sticky; top:120px; }
+  .A3 .toc ol{ list-style:none; position:relative; padding-left:16px; margin-top:24px; }
+  .A3 .toc li + li{ margin-top:8px; }
+  .A3 .toc button{ color:var(--faint); text-align:left; transition:color .2s var(--out); }
+  .A3 .toc button.on, .A3 .toc button:hover{ color:var(--ink); }
+  .A3 .toc .ind{ position:absolute; left:0; top:0; width:2px; height:14px; border-radius:1px; background:var(--ink); transition:transform .24s var(--move); }
+  .A3 .toc .prog{ margin-top:24px; color:var(--faint); font-size:12px; font-variant-numeric:tabular-nums; }
+  .A3 .body{ grid-column:5 / span 5; }
+
+  .A4 .big{ grid-column:1 / span 9; font-size:clamp(22px,2.4vw,32px); line-height:1.25; letter-spacing:-.015em; color:#000; margin:40px 0 96px; }
+  .A4 .body{ grid-column:5 / span 5; }
+  .A4 .end{ grid-column:1 / -1; margin-top:120px; font-size:clamp(44px,8vw,120px); line-height:.95; letter-spacing:-.04em; color:#000; }
+
+  .A5 .body{ grid-column:5 / span 6; }
+  .A5 .les{ margin-top:96px; }
+  .A5 .les .n{ color:var(--faint); }
+  .A5 .les h3{ font:400 24px/1.2 'Geist',sans-serif; letter-spacing:-.005em; color:#000; margin:6px 0 20px; }
+
+  .A6 .hd{ grid-column:4 / span 5; margin-bottom:56px; }
+  .A6 .sec{ grid-column:1 / -1; display:grid; grid-template-columns:subgrid; }
+  .A6 .sec .prose{ grid-column:4 / span 5; }
+  .A6 .sec aside{ grid-column:10 / span 3; position:sticky; top:120px; font-size:18px; line-height:1.3; letter-spacing:-.005em; color:#000; padding-top:58px; }
+  .A6 .sec aside::before{ content:''; display:block; width:16px; height:2px; background:var(--ink); margin-bottom:12px; }
+
+  .A7 .paper{ grid-column:3 / span 8; background:var(--box); border-radius:6px; padding:10px 16px; }
+  .A7 .mt, .A7 .dt{ display:flex; justify-content:space-between; font-size:12px; color:rgba(42,38,34,.45); }
+  .A7 .in{ max-width:540px; margin:72px auto 96px 12%; }
+
+  .A8 .hd{ grid-column:1 / span 8; margin-bottom:72px; }
+  .A8 .sec{ grid-column:1 / -1; display:grid; grid-template-columns:subgrid; padding-top:40px; margin-top:40px; border-top:1px solid var(--line); }
+  .A8 .sec h3{ grid-column:1 / span 3; font:inherit; font-weight:500; color:#000; }
+  .A8 .sec .prose{ grid-column:4 / -1; columns:2; column-gap:24px; }
+  .A8 .sec .prose p{ break-inside:avoid; }
+
+  .A9 .page{ grid-column:3 / span 6; min-height:calc(100vh - 280px); display:flex; flex-direction:column; justify-content:center; animation:in .24s var(--out) both; }
+  .A9 .page .n{ color:var(--faint); margin-bottom:12px; }
+  .A9 .page h3{ font:400 24px/1.2 'Geist',sans-serif; color:#000; margin-bottom:20px; }
+  .vp9{ position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:900; display:flex; align-items:center; padding:4px; border-radius:10px; background:rgba(229,229,229,.5); backdrop-filter:blur(50px); -webkit-backdrop-filter:blur(50px); }
+  .vp9 button{ width:44px; height:40px; display:flex; align-items:center; justify-content:center; color:rgba(0,0,0,.4); }
+  .vp9 button[disabled]{ opacity:.3; pointer-events:none; }
+  .vp9 span{ min-width:64px; text-align:center; color:rgba(0,0,0,.4); font-variant-numeric:tabular-nums; }
+
+  .A10 .note{ grid-column:2 / span 6; }
+  .A10 .tools{ display:flex; gap:6px; margin-bottom:48px; }
+  .A10 .stamp{ font-size:12px; color:var(--faint); margin-bottom:16px; }
+  .A10 .prose h3{ margin-top:28px; }
+
+
+  /* ───── minimal set ───── */
+  .wcol{ grid-column:5 / span 5; }
+  .ttl{ font-size:14px; font-weight:400; color:#000; }
+  .lst{ margin-top:72px; }
+  .lst .it{ display:flex; align-items:baseline; gap:16px; padding:14px 0; color:var(--faint); transition:color .2s var(--out); }
+  .lst .it.clickable:hover{ color:var(--ink); }
+  .lst .it .r{ margin-left:auto; font-size:12px; color:var(--faint); white-space:nowrap; }
+  .lst.lines .it{ border-bottom:1px solid var(--line); }
+  .lst.lines .it:first-child{ border-top:1px solid var(--line); }
+  .lst.ink .it{ color:var(--ink); } .lst.ink .it.clickable:hover{ color:#000; }
+  .lst .it .c{ width:56px; flex:none; font-size:12px; color:var(--faint); }
+  .lst.rows .it{ padding:12px; margin:0 -12px; border-radius:6px; transition:background-color .18s var(--out), color .2s var(--out); }
+  .lst.rows .it.clickable:hover{ background:var(--box); }
+  .lst .it .ex{ display:block; font-size:13px; color:var(--faint); margin-top:4px; }
+  .lst .stack{ display:block; }
+  .tag{ font-size:12px; height:22px; padding:0 8px; border-radius:7px; background:#f2f2f2; color:var(--mid); display:inline-flex; align-items:center; }
+  .yrrow{ display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; margin-top:72px; }
+  .yrrow .y{ grid-column:1 / span 2; color:var(--faint); padding-top:14px; }
+  .yrrow .lst{ grid-column:5 / span 5; margin-top:0; }
+  .prosey{ margin-top:72px; line-height:1.9; color:var(--faint); }
+  .prosey a{ color:var(--ink); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; cursor:pointer; }
+  .prosey .soon{ color:var(--faint); }
+  .side2{ grid-column:1 / span 3; color:var(--ink); }
+  .side2 p{ color:var(--faint); margin-top:4px; }
+
+  .M .col{ grid-column:5 / span 4; }
+  .M.wide .col{ grid-column:4 / span 6; }
+  .M.wide .prose{ line-height:1.65; }
+  .M .crumb{ color:var(--faint); margin-bottom:56px; display:flex; gap:8px; }
+  .M .crumb button{ color:var(--faint); } .M .crumb button:hover{ color:var(--ink); }
+  .M .crumb b{ font-weight:400; color:var(--ink); }
+  .M .mhead{ margin-bottom:36px; }
+  .M .mhead .meta{ margin-top:4px; }
+  .M.faintH .prose h3{ font-weight:400; color:var(--faint); }
+  .M.numH .prose h3 .faint{ font-weight:400; }
+  .M .endnav{ margin-top:72px; padding-top:14px; border-top:1px solid var(--line); display:flex; justify-content:space-between; color:var(--faint); }
+  .M .endnav button{ color:var(--faint); } .M .endnav button:hover{ color:var(--ink); }
+  .M .mini{ grid-column:1 / span 3; position:sticky; top:120px; font-size:13px; }
+  .M .mini ol{ list-style:none; }
+  .M .mini li + li{ margin-top:4px; }
+  .M .mini button{ color:var(--faint); text-align:left; transition:color .2s var(--out); }
+  .M .mini button.on, .M .mini button:hover{ color:var(--ink); }
+  .M .msec{ grid-column:1 / -1; display:grid; grid-template-columns:subgrid; }
+  .M .msec .prose{ grid-column:5 / span 4; }
+  .M .msec aside{ grid-column:10 / span 3; position:sticky; top:120px; padding-top:58px; color:var(--faint); font-size:13px; }
+  @media (max-width:900px){ .yrrow > *, .M .msec > *{ grid-column:1 / -1 !important; } .M .mini, .M .msec aside{ position:static; } .M .mini{ margin-bottom:32px; } .M .msec aside{ padding-top:12px; } }
+
+  /* ───── reading settings (article 11) ───── */
+  html.rd-dark, html.rd-dark body{ background:#0e0e0e; }
+  html.rd-dark{ --ink:rgba(255,255,255,.88); --mid:rgba(255,255,255,.6); --faint:rgba(255,255,255,.38); --line:rgba(255,255,255,.1); --box:#181818; }
+  html.rd-dark body{ color:var(--ink); }
+  html.rd-dark .ttl, html.rd-dark .prose h3, html.rd-dark .R .lede{ color:#fff; }
+  html.rd-dark .bw-nav{ background:rgba(40,40,40,.55)!important; }
+  html.rd-dark .bw-nav a{ color:rgba(255,255,255,.4)!important; } html.rd-dark .bw-nav a.is-on{ color:#000!important; }
+  html.rd-dark .bw-footer .f-pill{ background:#181818!important; color:rgba(255,255,255,.88)!important; }
+  html.rd-dark .bw-footer .f-mail .m{ color:rgba(255,255,255,.4)!important; }
+  html, body{ transition:background-color .26s var(--out), color .26s var(--out); }
+
+  .R{ --rw:560px; }
+  .R.g{ grid-template-columns:minmax(208px,1fr) minmax(0,var(--rw)) minmax(208px,1fr); column-gap:48px; transition:grid-template-columns .26s var(--move); }
+  .R .lft{ grid-column:1; grid-row:1; position:sticky; top:120px; }
+  .R .lft .meta{ flex-direction:column; gap:2px; margin-top:6px; }
+  .R .txt{ grid-column:2; grid-row:1; width:100%; min-width:0; }
+  .R .set{ grid-column:3; grid-row:1; justify-self:end; width:208px; position:sticky; top:120px; font-size:13px; }
+  .R .set .r{ display:grid; grid-template-columns:80px minmax(0,1fr); align-items:center; min-height:28px; }
+  .R .set .r + .r{ margin-top:2px; }
+  .R .set .k{ color:var(--faint); }
+  .R .set .o{ display:flex; gap:12px; }
+  .R .set .o button{ color:var(--faint); transition:color .2s var(--out); }
+  .R .set .o button:hover{ color:var(--mid); }
+  .R .set .o button.on{ color:var(--ink); }
+  .R .set .o .aa1{ font-family:'Geist',sans-serif; } .R .set .o .aa2{ font-family:'IM Fell DW Pica',serif; font-size:15px; } .R .set .o .aa3{ font-family:'Geist Mono',monospace; font-size:12px; }
+  .R .trk{ position:relative; width:112px; height:20px; cursor:pointer; touch-action:none; }
+  .R .trk::before{ content:''; position:absolute; left:0; right:0; top:50%; height:1px; background:var(--faint); }
+  .R .trk i{ position:absolute; top:50%; width:1px; height:7px; margin-top:-3px; background:var(--faint); }
+  .R .trk b{ position:absolute; top:50%; width:11px; height:11px; margin:-5.5px 0 0 -5.5px; border-radius:50%; background:var(--ink); transition:left .2s var(--move); }
+  .R .trk.drag b{ transition:none; }
+  .R .setbtn{ display:none; color:var(--faint); margin-top:16px; }
+
+  /* the text itself */
+  .R .prose{ font-size:var(--fs,14px); line-height:var(--lh,1.5); }
+  .R .prose h3{ margin:2.4em 0 .8em; }
+  .R.f-serif .prose{ font-family:'IM Fell DW Pica',Georgia,serif; letter-spacing:0; font-kerning:normal; text-align:justify; hyphens:auto; -webkit-hyphens:auto; }
+  .R.f-serif .prose h3{ font-weight:400; font-style:italic; }
+  .R.f-serif .prose .sc{ font-family:'IM Fell DW Pica SC',serif; letter-spacing:.03em; }
+  .R.f-mono .prose{ font-family:'Geist Mono',ui-monospace,monospace; letter-spacing:0; }
+  .R .prose{ --lhp:calc(var(--fs,14px) * var(--lh,1.5)); --dh:calc(2 * var(--lhp) + .685 * var(--fs,14px)); }
+  .R .drop{ float:left; display:none; width:var(--dh); height:var(--dh); font-family:'Goudy Initialen',serif; font-size:calc(var(--dh) * 1.25); line-height:var(--dh); letter-spacing:0;
+    margin:calc((var(--lhp) - 1.25 * var(--fs)) / 2 + .227 * var(--fs)) calc(var(--fs) * .4) 0 0; color:#000; -webkit-text-fill-color:currentColor; }
+  html.rd-dark .R .drop{ color:#fff; }
+  .R.f-serif .drop{ display:block; }
+  .vh{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+  /* focus: just the words */
+  html.rd-focus .bw-nav, html.rd-focus #bw-footer, html.rd-focus .bw-footer, html.rd-focus .chrome, html.rd-focus .R .lft{ opacity:0; pointer-events:none; }
+  html.rd-focus .R .set .r:not(.keep){ opacity:0; pointer-events:none; }
+  .bw-nav, .bw-footer, .chrome, .R .lft, .R .set .r{ transition:opacity .24s var(--out); }
+
+  @media (max-width:900px){
+    .R.g{ grid-template-columns:minmax(0,1fr); }
+    .R .set{ justify-self:stretch; width:auto; }
+    .R .lft, .R .set{ position:static; }
+    .R .set{ grid-row:2; margin:20px 0 32px; display:none; }
+    .R .set.open{ display:block; animation:in .22s var(--out) both; }
+    .R .setbtn{ display:inline-block; }
+    .R .txt{ grid-row:3; }
+    html.rd-focus .R .set{ display:block; margin:0 0 24px; }
+    html.rd-focus .R .lft{ display:none; }
+  }
+
+
+  /* ───── landing 11: like Raphael ───── */
+  .RL{ grid-template-columns:minmax(0,1fr) minmax(0,560px) minmax(0,1fr); }
+  .RL .rcol{ grid-column:2; }
+  .RL h1{ font:inherit; letter-spacing:inherit; color:#000; font-weight:500; }
+  .RL .rsub{ color:var(--mid); }
+  .RL .rsec{ margin-top:64px; }
+  .RL .rsec h2{ font:inherit; letter-spacing:inherit; color:#000; font-weight:500; margin-bottom:12px; }
+  .RL .rlist{ position:relative; margin:0 -12px; }
+  .RL .rpill{ position:absolute; left:0; right:0; top:0; border-radius:8px; background:#f2f2f2; opacity:0; pointer-events:none; transition:transform .24s var(--move), height .24s var(--move), opacity .18s var(--out); }
+  .RL .rrow{ position:relative; z-index:1; display:flex; flex-direction:column; width:100%; padding:10px 12px; text-align:left; border-radius:8px; }
+  .RL .rrow + .rrow{ margin-top:4px; }
+  .RL .rrow .t{ color:var(--ink); }
+  .RL .rrow .d{ color:var(--mid); }
+  .RL .rrow.wip{ opacity:1; cursor:default; }
+  .RL .rrow.wip .t, .RL .rrow.wip .d{ color:var(--faint); }
+  .RL .rrow:not(.wip):active{ scale:.98; transition:scale .18s var(--out); }
+  @media (hover:none){ .RL .rpill{ display:none; } }
+  @media (max-width:900px){ .RL{ grid-template-columns:minmax(0,1fr); } .RL .rcol{ grid-column:1; } }
+  /* ───── article 12: like the case studies ───── */
+  html.rd-case .bw-nav:not(.is-dock){ display:none!important; }
+  .cnav{ position:fixed; z-index:20; top:120px; left:var(--pad); width:204px; font-size:14px; line-height:1.4; letter-spacing:.02em; animation:in .26s var(--out) both; }
+  .cnav button{ display:block; text-align:left; color:var(--faint); transition:color .2s var(--out); }
+  .cnav button:hover, .cnav button.is-on{ color:var(--ink); }
+  .cnav .cback{ display:inline-flex; align-items:center; gap:8px; }
+  .cnav .cback svg{ display:block; }
+  .cnav ol{ list-style:none; margin:40px 0 0; padding:0 0 0 22px; position:relative; }
+  .cnav li + li{ margin-top:8px; }
+  .cnav .ind{ position:absolute; left:10px; top:0; width:2px; height:14px; border-radius:1px; background:var(--ink); opacity:0; transition:transform .45s cubic-bezier(.22,1,.36,1), opacity .2s; }
+  .C .chead{ grid-column:2; grid-row:1; margin-bottom:48px; }
+  /* formatted like Caleb's: date, then the title, headings set like the title, a blank line between paragraphs */
+  .C{ --body:rgba(42,38,34,.72); }
+  html.rd-dark .C{ --body:rgba(255,255,255,.7); }
+  .C .chead .cdate{ display:block; font-size:15px; color:var(--faint); }
+  .C .chead h1{ margin-top:10px; font-size:20px; font-weight:500; line-height:1.3; letter-spacing:-.005em; color:#000; }
+  .R.C .prose{ color:var(--body); }
+  .R.C .prose p + p{ margin-top:calc(var(--fs) * var(--lh)); }
+  .R.C .prose h3{ font-family:'Geist',-apple-system,sans-serif; font-style:normal; font-weight:500; font-size:max(20px, var(--fs)); line-height:1.3; letter-spacing:-.005em; color:#000; margin:calc(var(--fs) * var(--lh) * 4.5) 0 16px; }
+  .R.C .prose p.outro{ margin-top:calc(var(--fs) * var(--lh) * 4.5); }
+  html.rd-dark .C .chead h1, html.rd-dark .R.C .prose h3{ color:#fff; }
+  .C .chead .mback{ display:none; }
+  .C .txt{ grid-row:2; }
+  .C .set{ grid-row:1 / span 2; align-self:start; }
+  @media (max-width:900px){
+    .cnav{ display:none; }
+    .C .chead{ grid-row:1; margin-bottom:24px; }
+    .C .chead .mback{ display:inline-flex; margin-bottom:40px; }
+    .C .set{ grid-row:2; }
+    .C .txt{ grid-row:3; }
+    .C .setbtn{ display:inline-block; }
+  }
+  @media (max-width:640px){
+    .pg.A12{ padding-top:48px; }
+    .C .chead .mback{ display:none; }
+  }
+  /* lab chrome */
+  .chrome{ position:fixed; right:20px; bottom:20px; z-index:4000; display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+  .chrome .vers{ display:flex; padding:5px; border-radius:10px; background:rgba(241,241,241,.6); backdrop-filter:blur(50px); -webkit-backdrop-filter:blur(50px); font-size:13px; position:relative; }
+  .chrome .vers button{ position:relative; z-index:1; height:30px; min-width:32px; padding:0 7px; color:rgba(0,0,0,.3); transition:color .18s var(--out); }
+  .chrome .vers button.on{ color:#000; }
+  .chrome .vers i{ position:absolute; z-index:0; top:5px; left:0; height:30px; border-radius:8px; background:#fff; transition:transform .22s var(--move), width .22s var(--move); }
+  .chrome .note{ width:280px; padding:12px 14px; border-radius:10px; background:rgba(241,241,241,.6); backdrop-filter:blur(50px); -webkit-backdrop-filter:blur(50px); font-size:13px; color:var(--mid); }
+  .chrome .note b{ display:block; font-weight:400; color:var(--ink); margin-bottom:2px; }
+
+  @media (max-width:900px){
+    .g > *, .A2 .sec > *, .A6 .sec > *, .A8 .sec > * { grid-column:1 / -1 !important; }
+    .L4 .yr, .A3 .toc, .A6 .sec aside{ position:static; }
+    .A3 .toc{ margin-bottom:40px; }
+    .A6 .sec aside{ padding-top:16px; margin-bottom:24px; }
+    .A8 .sec .prose{ columns:1; }
+    .L2 .cards{ grid-template-columns:1fr 1fr; }
+    .L10 .pv{ display:none; }
+  }
+  @media (max-width:640px){
+    .pg{ padding:48px 20px 140px; }
+    body{ font-size:15px; }
+    .g{ grid-template-columns:minmax(0,1fr); }
+    .L1 .head{ display:none; }
+    .L1 .row{ grid-template-columns:minmax(0,1fr) auto; height:auto; padding:12px; }
+    .L1 .row span:nth-child(1), .L1 .row span:nth-child(3), .L1 .row span:nth-child(4){ display:none; }
+    .L2 .cards, .L6 .covers{ grid-template-columns:1fr; }
+    .L3 .feat .t24{ font-size:30px; }
+    .A2 .facts{ flex-direction:column; gap:14px; }
+    .A7 .paper{ padding:10px 12px; }
+    .A7 .in{ margin:40px 4px 56px; }
+    .chrome{ left:50%; right:auto; transform:translateX(-50%); top:8px; bottom:auto; align-items:center; }
+    .chrome .note{ display:none; }
+    .chrome .vers button{ min-width:24px; padding:0 4px; }
+    .vp9{ bottom:calc(84px + env(safe-area-inset-bottom)); }
+    .pg{ padding-top:96px; }
+  }
+  @media (prefers-reduced-motion:reduce){ *{ animation:none!important; transition:none!important; } }
+</style>
+</head>
+<body>
+<main class="pg" id="app"></main>
+<div class="chrome">
+  <div class="note" id="note"></div>
+  <div class="vers" id="mode"><i></i></div>
+  <div class="vers" id="vers"><i></i></div>
+</div>
+<footer id="bw-footer"></footer>
+
+<script>
+/* ───── the writing (from Figma 530:13264) ───── */
+const POSTS = [
+  { id:'tcs', code:'W-001', title:'Thank you TCS', date:'December 4, 2026', stamp:'20261204', topic:'Lessons', ready:true, desc:'What a year at TCS taught me about being a creative.',
+    intro:"As much as TCS taught me about being a designer, it taught me more about being a creative. You can be both, but being a creative goes past the work you make. It means protecting your bubble and putting yourself in positions to win.",
+    sections:[
+      { h:'Crafting your space', quote:"Putting it on tells my brain it's time to work.", p:[
+        "I didn't notice how much my space mattered until I started working part-time. When my desk got messy or my routine slipped, everything got harder. Days felt less productive, my energy dipped, and the dog in me that wants to push for excellence went quiet.",
+        "People talk about finding a third space, somewhere that isn't home or work. I think work needs its own version of that: a setup and a rhythm that feel like yours, even inside the place you're paid to be. For me it starts with music. I make a playlist for every project, and putting it on tells my brain it's time to work." ]},
+      { h:'Creatives need each other', quote:'Designing alone sucks.', p:[
+        "Designing alone sucks, and having people around was probably the thing I took for granted most. At TCS I got to work beside some of the most talented and driven people I've met, and around them, failing felt almost impossible. Between the full-timers and the alumni, though I may not have fully realized it in the moment, I was never really on my own. Whether it was a quick ask for feedback or a one-on-one deep dive, there was always something to learn from working with others. One coworking session could solve a problem I'd been stuck on for hours. Now that my internship is over, I'm hungry to build that kind of environment again." ]},
+      { h:'Keeping the flame lit', quote:"Everyone's spark burns differently.", p:[
+        "Burnout snuck up on me when a project ran longer than planned, or when I was juggling two at once. You get so locked in that you become obsessed, because that feels like what you're supposed to do. It can be great for the project, but it wasn't sustainable for me. Everyone's spark burns differently. Some people go months without burning out. Others give a project 110% and need a week to get their flame back.",
+        "What keeps me going is setting micro goals. When the only goal is finishing and handing off the project, it's hard to stay motivated through the weeks in the middle. Small wins give you something to celebrate, and hitting one makes you want to hit the next.",
+        "The other thing is learning how to recharge. For me that means still designing, just on something unrelated to the project I'm on. For others it means stepping away completely for a day or two. What I love about sidequesting is that I'll sometimes find something that sparks a whole new idea for the main project, without even looking for it. That's the beauty of being a creative: you see design in everything and can pull inspiration from anything, at any time." ]},
+      { h:'Knowing how to give, and how to ask', quote:'When people see their words were worth the breath, they get excited to work with you again.', p:[
+        "I learned the first half from being on the receiving end, and it's something I'm still working on. Being a good teammate is more than helping when someone asks. It's giving your opinion before they know they need it. It's asking how their day is going, or how their week went. It's offering to grab them something when you go on a snack run. Those small things are how trust gets built, and on a creative team, trust is what lets people share rough ideas and take honest feedback.",
+        "The other half is asking for help, and asking well. People can only help you as much as your ask lets them. Say what you're stuck on, show where you're at, and tell them what kind of feedback you need, whether that's a gut check on direction or a close look at the details. Make it easy for them to say yes by keeping it short and coming prepared, so they aren't the ones figuring out what the problem is.",
+        "And when someone does give you feedback, show them it landed. Take it, put your own spin on it, and come back with what changed. When people see their words were worth the breath, they get excited to work with you again." ]},
+    ],
+    outro:"Thank you again to everyone I collaborated with at TCS. Whatever kind of creative I turn out to be, I'm a product of all of you, and I owe you everything. That being said...",
+    sign:"Let's Fucking Build." },
+  { id:'hurricane', code:'W-002', title:'Hurricane', date:'In progress', stamp:'—', topic:'Process', ready:false, desc:'On iteration, through the many versions of one song.',
+    intro:"On iteration, through the many versions of Kanye's Hurricane.", sections:[], outro:'', sign:'' },
+];
+const words = p => [p.intro, ...p.sections.flatMap(s => s.p), p.outro, p.sign].join(' ').split(/\s+/).filter(Boolean).length;
+POSTS.forEach(p => { p.read = p.ready ? Math.max(1, Math.round(words(p) / 230)) + ' min read' : 'Coming soon'; });
+const TCS = POSTS[0];
+
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const proseHTML = (p, opt = {}) => {
+  let h = `<p>${esc(p.intro)}</p>`;
+  p.sections.forEach((s, i) => { h += `<h3 id="s${i}">${opt.num ? `<span class="faint">0${i+1}</span>&nbsp;&nbsp;` : ''}${esc(s.h)}.</h3>` + s.p.map(x => `<p>${esc(x)}</p>`).join(''); });
+  h += `<p style="margin-top:44px">${esc(p.outro)}</p><p class="sign">${esc(p.sign)}</p>`;
+  return h;
+};
+const secHTML = s => s.p.map(x => `<p>${esc(x)}</p>`).join('');
+const metaLine = p => `<div class="meta"><span>${p.code}</span><span>${p.date}</span><span>${p.read}</span></div>`;
+
+/* ───── state + chrome ───── */
+let mode = 'landing', v = 0;
+const app = document.getElementById('app');
+function open(id, sec) { const p = POSTS.find(x => x.id === id); if (!p || !p.ready) return; setMode('article', sec); }
+function wire(root) { root.querySelectorAll('[data-open]').forEach(el => { if (el.dataset.w) return; el.dataset.w = 1; if (!POSTS.find(x => x.id === el.dataset.open).ready) { el.classList.add('wip'); return; } el.classList.add('clickable'); el.addEventListener('click', () => open(el.dataset.open, el.dataset.sec)); }); }
+function seg(opts, cur, on) {
+  const s = document.createElement('div'); s.className = 'seg'; const ind = document.createElement('i'); s.append(ind);
+  const bs = opts.map(([k, l]) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = l; b.className = k === cur ? 'on' : ''; b.onclick = () => { cur = k; bs.forEach(([kk, x]) => x.classList.toggle('on', kk === k)); place(); on(k); }; s.append(b); return [k, b]; });
+  const place = (inst) => { const b = bs.find(([k]) => k === cur)[1]; if (inst) ind.style.transition = 'none'; ind.style.width = b.offsetWidth + 'px'; ind.style.transform = `translateX(${b.offsetLeft}px)`; if (inst) { void ind.offsetWidth; ind.style.transition = ''; } };
+  requestAnimationFrame(() => place(true)); if (document.fonts) document.fonts.ready.then(() => place(true));
+  return s;
+}
+const back = () => `<button class="back" type="button" data-back><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Writings</button>`;
+const head = (p, cls = '') => `<div class="art-head ${cls}">${back()}<h1 class="t18">${esc(p.title)}</h1>${metaLine(p)}</div>`;
+
+/* ───── 10 landing pages (minimal) ───── */
+const ready = POSTS.filter(p => p.ready);
+const T = (inner) => `<div class="g"><div class="wcol"><h1 class="ttl">Writings</h1>${inner}</div></div>`;
+const soon = p => p.ready ? '' : ' <span class="tag">In progress</span>';
+const LANDING = [
+  { name:'Titles', note:'Closest to the reference: a small heading and the titles in grey. A title goes dark when you point at it.', r(){
+    return T(`<div class="lst">${POSTS.map(p => `<div class="it" data-open="${p.id}"><span>${p.title}${soon(p)}</span></div>`).join('')}</div>`); } },
+  { name:'Titles + lines', note:'The same list with a hairline between each title, so it reads as an index.', r(){
+    return T(`<div class="lst lines">${POSTS.map(p => `<div class="it" data-open="${p.id}"><span>${p.title}${soon(p)}</span></div>`).join('')}</div>`); } },
+  { name:'Dates', note:'Titles in ink with the date on the right in your yyyymmdd format, like the dates on your Playground boxes.', r(){
+    return T(`<div class="lst ink">${POSTS.map(p => `<div class="it" data-open="${p.id}"><span>${p.title}</span><span class="r">${p.ready ? p.stamp : 'In progress'}</span></div>`).join('')}</div>`); } },
+  { name:'Codes', note:'Each piece gets a code (W-001) in the left margin, the same system as your case studies (CS-001) and posters (P-001).', r(){
+    return T(`<div class="lst">${POSTS.map(p => `<div class="it" data-open="${p.id}"><span class="c">${p.code}</span><span>${p.title}${soon(p)}</span></div>`).join('')}</div>`); } },
+  { name:'Rows', note:'Rows that pick up a soft grey on hover, like the Playground list, with read time on the right.', r(){
+    return T(`<div class="lst rows">${POSTS.map(p => `<div class="it" data-open="${p.id}"><span>${p.title}${soon(p)}</span><span class="r">${p.ready ? p.read : ''}</span></div>`).join('')}</div>`); } },
+  { name:'One line each', note:'Each title has its one-line description under it in grey, for when a title alone does not say enough.', r(){
+    return T(`<div class="lst lines">${POSTS.map(p => `<div class="it" data-open="${p.id}"><span class="stack"><span style="color:var(--ink)">${p.title}</span>${soon(p)}<span class="ex">${p.ready ? 'What TCS taught me about being a creative.' : esc(p.intro)}</span></span></div>`).join('')}</div>`); } },
+  { name:'By year', note:'The year sits in the left column, like the labels on your case studies, and the titles line up on the right.', r(){
+    return `<div class="g"><h1 class="ttl wcol">Writings</h1></div><div class="yrrow"><div class="y">2026</div><div class="lst">${POSTS.map(p => `<div class="it" data-open="${p.id}"><span>${p.title}${soon(p)}</span></div>`).join('')}</div></div>`; } },
+  { name:'Numbered', note:'A plain count down the side and a small arrow on each finished piece, always visible so it works on a phone too.', r(){
+    return T(`<div class="lst lines">${POSTS.map((p, i) => `<div class="it" data-open="${p.id}"><span class="c">${String(POSTS.length - i).padStart(2,'0')}</span><span>${p.title}${soon(p)}</span><span class="r">${p.ready ? '↗' : ''}</span></div>`).join('')}</div>`); } },
+  { name:'As a sentence', note:'The whole index as one line of text. The most minimal of the ten, and it suits a page with only a few pieces.', r(){
+    return T(`<p class="prosey">So far: ${POSTS.map(p => p.ready ? `<a data-open="${p.id}">${p.title}</a>` : `<span class="soon">${p.title} (in progress)</span>`).join(', ')}.</p>`); } },
+  { name:'Side label', note:'Laid out like your About page: a short label on the left, the list in the right half.', r(){
+    return `<div class="g"><div class="side2">Writings<p>${ready.length} published</p></div><div class="wcol"><div class="lst lines" style="margin-top:0">${POSTS.map(p => `<div class="it" data-open="${p.id}"><span>${p.title}${soon(p)}</span><span class="r">${p.ready ? p.stamp : ''}</span></div>`).join('')}</div></div></div>`; } },
+  { name:'Like Raphael', note:'Laid out like Raphael\'s: one centred column, a title and a short line for each piece, and a soft grey pill that slides to whatever you point at. Opens the article in the case study layout.', r(){
+    const wrap = document.createElement('div'); wrap.className = 'g RL';
+    wrap.innerHTML = `<div class="rcol"><h1>Writings</h1><p class="rsub">Notes on design and being a creative.</p>
+      <section class="rsec"><h2>${TCS.date.slice(-4)}</h2><div class="rlist"><span class="rpill" aria-hidden="true"></span>${POSTS.map(p => `<button type="button" class="rrow${p.ready ? '' : ' wip'}" data-id="${p.id}"><span class="t">${esc(p.title)}${p.ready ? '' : ' (in progress)'}</span><span class="d">${esc(p.desc || '')}</span></button>`).join('')}</div></section></div>`;
+    const list = wrap.querySelector('.rlist'), pill = list.querySelector('.rpill');
+    let shown = false;
+    const to = r => { if (!shown) { pill.style.transition = 'none'; } pill.style.transform = `translateY(${r.offsetTop}px)`; pill.style.height = r.offsetHeight + 'px'; if (!shown) { void pill.offsetWidth; pill.style.transition = ''; shown = true; } pill.style.opacity = 1; };
+    list.querySelectorAll('.rrow').forEach(r => {
+      if (r.classList.contains('wip')) { r.addEventListener('pointerenter', () => { pill.style.opacity = 0; shown = false; }); return; }
+      r.addEventListener('pointerenter', () => to(r));
+      r.addEventListener('focus', () => to(r));
+      r.onclick = () => { v = ARTICLE.length - 1; setMode('article'); };
+    });
+    list.addEventListener('pointerleave', () => { pill.style.opacity = 0; shown = false; });
+    return wrap; } },
+];
+
+/* ───── 10 articles (minimal) ───── */
+const crumb = () => `<div class="crumb"><button type="button" data-back>Writings</button><span>/</span><b>${TCS.title}</b></div>`;
+const mhead = (extra = '') => `<div class="mhead"><h1 class="ttl" style="font-weight:500">${TCS.title}</h1><div class="meta">${extra || `<span>${TCS.date}</span><span>${TCS.read}</span>`}</div></div>`;
+const endnav = () => `<div class="endnav"><button type="button" data-back>All writings</button><span>Next: Hurricane (in progress)</span></div>`;
+const A = (cls, inner) => { app.classList.add('M'); cls.split(' ').filter(Boolean).forEach(c => app.classList.add(c)); return `<div class="g"><div class="col">${inner}</div></div>`; };
+const ARTICLE = [
+  { name:'Your Figma', note:'Your frame as drawn: one narrow column left of centre, the title in Geist Medium, section names in medium.', r(){
+    return A('', `${back()}<div class="mhead"><h1 class="t18">${TCS.title}</h1></div><div class="prose">${proseHTML(TCS)}</div>`); } },
+  { name:'Date and read time', note:'The same, with the date and read time in grey under a 14px title, so nothing is bigger than the text.', r(){
+    return A('', `${back()}${mhead()}<div class="prose">${proseHTML(TCS)}</div>`); } },
+  { name:'Breadcrumb', note:'A quiet "Writings / Thank you TCS" trail at the top instead of a back arrow, so you always know where you are.', r(){
+    return A('', `${crumb()}${mhead()}<div class="prose">${proseHTML(TCS)}</div>`); } },
+  { name:'Grey headings', note:'Section names in grey instead of medium weight, so the page reads as one even block of text.', r(){
+    return A('faintH', `${back()}${mhead()}<div class="prose">${proseHTML(TCS)}</div>`); } },
+  { name:'Numbered sections', note:'A small grey 01, 02, 03 before each section name, echoing the lesson numbers on your TCS case study.', r(){
+    return A('numH', `${back()}${mhead()}<div class="prose">${proseHTML(TCS, { num:true })}</div>`); } },
+  { name:'End of page', note:'A thin line at the end with a way back to all writings and what is coming next, so readers have somewhere to go.', r(){
+    return A('', `${back()}${mhead()}<div class="prose">${proseHTML(TCS)}</div>${endnav()}`); } },
+  { name:'Small contents', note:'A tiny grey list of sections on the left that stays with you, with the one you are reading in ink. Tap one to jump.', r(){
+    app.classList.add('M');
+    const names = ['Intro', ...TCS.sections.map(s => s.h), 'Thank you'];
+    const wrap = document.createElement('div'); wrap.className = 'g';
+    wrap.innerHTML = `<aside class="mini"><ol>${names.map((n, i) => `<li><button type="button" data-go="${i}">${n}</button></li>`).join('')}</ol></aside>
+      <div class="col">${back()}${mhead()}<div class="prose"><p id="g0">${esc(TCS.intro)}</p>${TCS.sections.map((s, i) => `<h3 id="g${i+1}">${s.h}.</h3>${secHTML(s)}`).join('')}<p id="g${names.length-1}" style="margin-top:44px">${esc(TCS.outro)}</p><p class="sign">${esc(TCS.sign)}</p></div></div>`;
+    const btns = [...wrap.querySelectorAll('[data-go]')];
+    btns.forEach(b => b.onclick = () => { const t = wrap.querySelector('#g' + b.dataset.go); scrollTo({ top: t.getBoundingClientRect().top + scrollY - 120, behavior:'smooth' }); });
+    const spy = () => { let on = 0; btns.forEach((b, i) => { const t = wrap.querySelector('#g' + i); if (t && t.getBoundingClientRect().top < innerHeight * .4) on = i; }); btns.forEach((b, i) => b.classList.toggle('on', i === on)); };
+    addEventListener('scroll', spy, { passive:true }); cleanup = () => removeEventListener('scroll', spy); requestAnimationFrame(spy);
+    return wrap; } },
+  { name:'Side notes', note:'One line from each section repeated small and grey in the right margin, like a note to yourself.', r(){
+    app.classList.add('M');
+    return `<div class="g"><div class="col">${back()}${mhead()}<div class="prose"><p>${esc(TCS.intro)}</p></div></div>
+      ${TCS.sections.map(s => `<section class="msec"><div class="prose"><h3>${s.h}.</h3>${secHTML(s)}</div><aside>${esc(s.quote)}</aside></section>`).join('')}
+      <section class="msec"><div class="prose"><p style="margin-top:44px">${esc(TCS.outro)}</p><p class="sign">${esc(TCS.sign)}</p></div></section></div>`; } },
+  { name:'Wider and airier', note:'A slightly wider column with more space between lines. Easier on long reads, still nothing big.', r(){
+    return A('wide', `${back()}${mhead()}<div class="prose">${proseHTML(TCS)}</div>`); } },
+  { name:'Code in the corner', note:'The piece\'s code and date sit on the title line, like the meta on your boxes, and the page ends with the date stamp.', r(){
+    return A('', `${back()}<div class="mhead" style="display:flex;justify-content:space-between;align-items:baseline"><h1 class="ttl" style="font-weight:500">${TCS.title}</h1><span class="faint" style="font-size:12px">${TCS.code}</span></div><div class="prose">${proseHTML(TCS)}</div><p class="faint" style="margin-top:72px;font-size:12px">${TCS.stamp}</p>`); } },
+  { name:'Reading settings', note:'Controls like the reference: theme, font, size, width and a focus mode that hides everything but the words. The serif is IM Fell DW Pica, the same face as mythicalcreature, with your Goudy initial and small caps on the opening words.', r(){
+    const R = (() => { try { return JSON.parse(localStorage.getItem('bw-read') || '{}'); } catch (_) { return {}; } })();
+    const st = { theme: R.theme || 'light', font: R.font || 'serif', size: R.size || 'M', width: R.width ?? 2, focus: false };
+    const SIZES = { sans:{ S:[14,1.55], M:[16,1.55], L:[18,1.55] }, serif:{ S:[18,1.45], M:[20,1.45], L:[23,1.42] }, mono:{ S:[13,1.65], M:[14,1.65], L:[16,1.6] } };
+    const WIDTHS = [420, 480, 560, 640, 720];
+    const wrap = document.createElement('div'); wrap.className = 'g R';
+    const first = TCS.intro.charAt(0), rest = TCS.intro.slice(1);
+    const lead = rest.split(' ').slice(0, 4).join(' '), tail = rest.slice(lead.length);
+    wrap.innerHTML = `
+      <div class="lft">${back()}<h1 class="ttl" style="font-weight:500">${TCS.title}</h1><div class="meta"><span>${TCS.date}</span><span>${TCS.read}</span></div><button class="setbtn" type="button">Reading settings</button></div>
+      <div class="set">
+        <div class="r"><span class="k">Theme</span><span class="o" data-k="theme"><button data-v="light">Light</button><button data-v="dark">Dark</button></span></div>
+        <div class="r"><span class="k">Font</span><span class="o" data-k="font"><button class="aa1" data-v="sans">Aa</button><button class="aa2" data-v="serif">Aa</button><button class="aa3" data-v="mono">Aa</button></span></div>
+        <div class="r"><span class="k">Size</span><span class="o" data-k="size"><button data-v="S">S</button><button data-v="M">M</button><button data-v="L">L</button></span></div>
+        <div class="r"><span class="k">Width</span><span class="trk" role="slider" aria-label="Column width" aria-valuemin="1" aria-valuemax="5" tabindex="0">${WIDTHS.map((_, i) => `<i style="left:${i * 25}%"></i>`).join('')}<b></b></span></div>
+        <div class="r keep"><span class="k">Focus</span><span class="o" data-k="focus"><button data-v="off">Off</button><button data-v="on">On</button></span></div>
+      </div>
+      <div class="txt"><div class="prose"><p><span class="drop" aria-hidden="true">${first}</span><span class="sr">${first}</span><span class="sc">${esc(lead)}</span>${esc(tail)}</p>${TCS.sections.map(s => `<h3>${s.h}.</h3>${secHTML(s)}`).join('')}<p style="margin-top:2.4em">${esc(TCS.outro)}</p><p class="sign">${esc(TCS.sign)}</p></div></div>`;
+    const sr = wrap.querySelector('.sr'); // the plain first letter, shown when the initial isn't
+    const trk = wrap.querySelector('.trk'), knob = trk.querySelector('b'), set = wrap.querySelector('.set');
+    function apply() {
+      const H = document.documentElement;
+      H.classList.toggle('rd-dark', st.theme === 'dark'); H.classList.toggle('rd-focus', st.focus);
+      wrap.classList.remove('f-sans', 'f-serif', 'f-mono'); wrap.classList.add('f-' + st.font);
+      const [fs, lh] = SIZES[st.font][st.size]; wrap.style.setProperty('--fs', fs + 'px'); wrap.style.setProperty('--lh', lh);
+      wrap.style.setProperty('--rw', WIDTHS[st.width] + 'px');
+      sr.className = st.font === 'serif' ? 'sr vh' : 'sr';
+      knob.style.left = (st.width * 25) + '%'; trk.setAttribute('aria-valuenow', st.width + 1);
+      wrap.querySelectorAll('.o').forEach(o => { const k = o.dataset.k, cur = k === 'focus' ? (st.focus ? 'on' : 'off') : st[k]; o.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === cur)); });
+      try { localStorage.setItem('bw-read', JSON.stringify({ theme: st.theme, font: st.font, size: st.size, width: st.width })); } catch (_) {}
+    }
+    wrap.querySelectorAll('.o button').forEach(b => { b.type = 'button'; b.onclick = () => { const k = b.parentElement.dataset.k; if (k === 'focus') st.focus = b.dataset.v === 'on'; else st[k] = b.dataset.v; apply(); }; });
+    const toStop = x => { const r = trk.getBoundingClientRect(); return Math.max(0, Math.min(4, Math.round((x - r.left) / r.width * 4))); };
+    trk.addEventListener('pointerdown', e => { trk.setPointerCapture(e.pointerId); trk.classList.add('drag'); st.width = toStop(e.clientX); apply(); });
+    trk.addEventListener('pointermove', e => { if (!trk.classList.contains('drag')) return; const w = toStop(e.clientX); if (w !== st.width) { st.width = w; apply(); } });
+    trk.addEventListener('pointerup', () => trk.classList.remove('drag'));
+    trk.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { st.width = Math.min(4, st.width + 1); apply(); e.preventDefault(); } if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { st.width = Math.max(0, st.width - 1); apply(); e.preventDefault(); } });
+    wrap.querySelector('.setbtn').onclick = () => set.classList.toggle('open');
+    const esc_ = e => { if (e.key === 'Escape' && st.focus) { st.focus = false; apply(); } };
+    addEventListener('keydown', esc_);
+    cleanup = () => { removeEventListener('keydown', esc_); document.documentElement.classList.remove('rd-dark', 'rd-focus'); };
+    apply();
+    return wrap; } },
+  { name:'Like the case studies', note:'Same sidebar as the case studies: Back and the sections, with the bar following where you are. No top nav on desktop, the bottom nav on phones. Formatted like Caleb\'s: date above the title, headings set like the title, a blank line between paragraphs. Settings are just theme, font and size.', r(){
+    const R = (() => { try { return JSON.parse(localStorage.getItem('bw-read') || '{}'); } catch (_) { return {}; } })();
+    const st = { theme: R.theme || 'light', font: R.font || 'serif', size: R.size || 'M' };
+    const SIZES = { sans:{ S:[15,1.7], M:[16,1.7], L:[18,1.65] }, serif:{ S:[18,1.45], M:[20,1.45], L:[23,1.42] }, mono:{ S:[13,1.75], M:[14,1.75], L:[16,1.7] } };
+    const H = document.documentElement; H.classList.add('rd-case');
+    const wrap = document.createElement('div'); wrap.className = 'g R C'; wrap.style.setProperty('--rw', '560px');
+    const first = TCS.intro.charAt(0), rest = TCS.intro.slice(1);
+    const lead = rest.split(' ').slice(0, 4).join(' '), tail = rest.slice(lead.length);
+    const arrow = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M12 7H2.5M6.5 2.5 2 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    wrap.innerHTML = `
+      <div class="chead"><button class="mback back" type="button" data-back>${arrow}Back</button><span class="cdate">${TCS.date}</span><h1>${esc(TCS.title)}</h1><button class="setbtn" type="button">Reading settings</button></div>
+      <div class="set">
+        <div class="r"><span class="k">Theme</span><span class="o" data-k="theme"><button data-v="light">Light</button><button data-v="dark">Dark</button></span></div>
+        <div class="r"><span class="k">Font</span><span class="o" data-k="font"><button class="aa1" data-v="sans">Aa</button><button class="aa2" data-v="serif">Aa</button><button class="aa3" data-v="mono">Aa</button></span></div>
+        <div class="r"><span class="k">Size</span><span class="o" data-k="size"><button data-v="S">S</button><button data-v="M">M</button><button data-v="L">L</button></span></div>
+      </div>
+      <div class="txt"><div class="prose"><p><span class="drop" aria-hidden="true">${first}</span><span class="sr">${first}</span><span class="sc">${esc(lead)}</span>${esc(tail)}</p>${TCS.sections.map((s, i) => `<h3 id="c${i + 1}">${s.h}.</h3>${secHTML(s)}`).join('')}<p class="outro">${esc(TCS.outro)}</p><p class="sign">${esc(TCS.sign)}</p></div></div>`;
+    const sr = wrap.querySelector('.sr'), set = wrap.querySelector('.set');
+    // sidebar, same as the case studies
+    const names = ['Intro', ...TCS.sections.map(s => s.h)];
+    const nav = document.createElement('nav'); nav.className = 'cnav'; nav.setAttribute('aria-label', 'Sections');
+    nav.innerHTML = `<button class="cback" type="button">${arrow}Back</button><ol><span class="ind" aria-hidden="true"></span>${names.map((n, i) => `<li><button type="button" data-i="${i}">${esc(n)}</button></li>`).join('')}</ol>`;
+    document.body.append(nav);
+    nav.querySelector('.cback').onclick = () => setMode('landing');
+    const links = [...nav.querySelectorAll('ol button')], ind = nav.querySelector('.ind');
+    const target = i => i ? wrap.querySelector('#c' + i) : null;
+    links.forEach((b, i) => b.onclick = () => scrollTo({ top: i ? Math.max(0, target(i).getBoundingClientRect().top + scrollY - 120) : 0, behavior: 'smooth' }));
+    const mark = () => {
+      const mid = innerHeight * .35; let on = 0;
+      links.forEach((_, i) => { if (i && target(i).getBoundingClientRect().top < mid) on = i; });
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) on = links.length - 1;
+      links.forEach((b, i) => b.classList.toggle('is-on', i === on));
+      const a = links[on]; ind.style.transform = `translateY(${a.parentElement.offsetTop + (a.offsetHeight - 14) / 2}px)`; ind.style.opacity = 1;
+    };
+    const onScroll = () => requestAnimationFrame(mark);
+    addEventListener('scroll', onScroll, { passive:true }); addEventListener('resize', onScroll);
+    function apply() {
+      H.classList.toggle('rd-dark', st.theme === 'dark');
+      wrap.classList.remove('f-sans', 'f-serif', 'f-mono'); wrap.classList.add('f-' + st.font);
+      const [fs, lh] = SIZES[st.font][st.size]; wrap.style.setProperty('--fs', fs + 'px'); wrap.style.setProperty('--lh', lh);
+      sr.className = st.font === 'serif' ? 'sr vh' : 'sr';
+      wrap.querySelectorAll('.o').forEach(o => o.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === st[o.dataset.k])));
+      try { localStorage.setItem('bw-read', JSON.stringify({ ...R, theme: st.theme, font: st.font, size: st.size })); } catch (_) {}
+      requestAnimationFrame(mark);
+    }
+    wrap.querySelectorAll('.o button').forEach(b => { b.type = 'button'; b.onclick = () => { st[b.parentElement.dataset.k] = b.dataset.v; apply(); }; });
+    wrap.querySelector('.setbtn').onclick = () => set.classList.toggle('open');
+    cleanup = () => { nav.remove(); removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); H.classList.remove('rd-dark', 'rd-case'); };
+    apply();
+    if (document.fonts) document.fonts.ready.then(mark);
+    return wrap; } },
+];
+
+/* ───── render ───── */
+let cleanup = null;
+function wire2(root) {
+  root.querySelectorAll('[data-back]').forEach(b => b.onclick = () => setMode('landing'));
+  root.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { try { navigator.clipboard.writeText(location.href); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy link', 1400); } catch (_) {} });
+}
+function render(sec) {
+  if (cleanup) { cleanup(); cleanup = null; }
+  const set = mode === 'landing' ? LANDING : ARTICLE;
+  app.className = 'pg ' + (mode === 'landing' ? 'L' : 'A') + (v + 1);
+  app.innerHTML = '';
+  const out = set[v].r(app);
+  if (typeof out === 'string') app.innerHTML = out; else app.append(out);
+  wire(app); wire2(app);
+  document.getElementById('note').innerHTML = `<b>${mode === 'landing' ? 'Landing' : 'Article'} ${String(v + 1).padStart(2, '0')} · ${set[v].name}</b>${set[v].note}`;
+  history.replaceState(null, '', `#${mode === 'landing' ? 'L' : 'A'}${v + 1}`);
+  if (sec != null) { const t = app.querySelector('#s' + sec) || app.querySelector('#g' + (+sec + 1)); if (t) requestAnimationFrame(() => scrollTo({ top: t.getBoundingClientRect().top + scrollY - 120 })); }
+  else scrollTo(0, 0);
+}
+function pillRow(el, items, cur, on) {
+  el.querySelectorAll('button').forEach(b => b.remove());
+  const ind = el.querySelector('i');
+  const bs = items.map(([k, l]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.onclick = () => on(k); el.append(b); return [k, b]; });
+  const place = inst => { const b = (bs.find(([k]) => k === cur()) || bs[0])[1]; bs.forEach(([k, x]) => x.classList.toggle('on', x === b)); if (inst) ind.style.transition = 'none'; ind.style.width = b.offsetWidth + 'px'; ind.style.transform = `translateX(${b.offsetLeft}px)`; if (inst) { void ind.offsetWidth; ind.style.transition = ''; } };
+  return place;
+}
+const placeMode = pillRow(document.getElementById('mode'), [['landing', 'Landing'], ['article', 'Article']], () => mode, k => setMode(k));
+let placeVers;
+function buildVers() { const n = (mode === 'landing' ? LANDING : ARTICLE).length; placeVers = pillRow(document.getElementById('vers'), Array.from({ length: n }, (_, i) => [i, String(i + 1).padStart(2, '0')]), () => v, k => { v = k; render(); placeVers(); }); }
+function setMode(m, sec) { mode = m; v = Math.min(v, (mode === 'landing' ? LANDING : ARTICLE).length - 1); buildVers(); render(sec); placeMode(); placeVers(true); }
+addEventListener('keydown', e => { const n = (mode === 'landing' ? LANDING : ARTICLE).length; if (e.key === ']') { v = (v + 1) % n; render(); placeVers(); } if (e.key === '[') { v = (v + n - 1) % n; render(); placeVers(); } });
+addEventListener('resize', () => { placeMode(true); placeVers(true); });
+{ const m = location.hash.match(/^#([LA])(\d+)/); if (m) { mode = m[1] === 'A' ? 'article' : 'landing'; v = Math.max(0, +m[2] - 1); } }
+v = Math.min(v, (mode === 'landing' ? LANDING : ARTICLE).length - 1); buildVers();
+render(); placeMode(true); placeVers(true);
+if (document.fonts) document.fonts.ready.then(() => { placeMode(true); placeVers(true); });
+</script>
+<script src="../bw-nav.js" defer></script>
+<script src="../bw-footer.js" defer></script>
+</body>
+</html>

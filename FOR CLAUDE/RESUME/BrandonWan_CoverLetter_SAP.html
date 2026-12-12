@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Brandon Wan — Cover Letter, SAP</title>
+  <style>
+    @page {
+      size: letter;
+      margin: 0.4in;
+    }
+    @media print {
+      html, body { background: #fff !important; }
+      .letter { box-shadow: none !important; padding: 0 !important; max-width: 100% !important; }
+    }
+
+    @font-face {
+      font-family: 'Geist';
+      src: local('Geist Regular'), local('Geist-Regular'),
+           url('../../fonts/Geist-Regular.woff2') format('woff2');
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Geist';
+      src: local('Geist Medium'), local('Geist-Medium'),
+           url('../../fonts/Geist-Medium.woff2') format('woff2');
+      font-weight: 500;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Geist';
+      src: local('Geist SemiBold'), local('Geist-SemiBold'),
+           url('../../fonts/Geist-SemiBold.woff2') format('woff2');
+      font-weight: 600;
+      font-display: swap;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --ink: #1a1a1a;
+      --muted: #848484;
+      --soft: #c0c0c0;
+      --hair: #ebebeb;
+      --blue: #0000FF;
+    }
+
+    html, body {
+      background: #f0f0f0;
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      color: var(--ink);
+      letter-spacing: -0.005em;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .letter {
+      width: 100%;
+      max-width: 8.5in;
+      min-height: 11in;
+      margin: 24px auto;
+      background: #fff;
+      padding: 0.5in 0.55in;
+      font-size: 11px;
+      line-height: 1.55;
+      box-shadow: 0 4px 32px rgba(0,0,0,0.08);
+    }
+
+    /* ── Header (matches resume) ── */
+    .header {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 28px;
+      align-items: start;
+      margin-bottom: 28px;
+    }
+    .header-left { display: flex; flex-direction: column; gap: 2px; }
+    .header-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+    .header-pfp {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      display: block;
+    }
+    .header-tagline {
+      font-size: 11.5px;
+      font-weight: 400;
+      color: var(--soft);
+      letter-spacing: -0.01em;
+    }
+    .header-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 10px;
+      line-height: 1.4;
+    }
+    .header-col a {
+      color: var(--blue);
+      text-decoration: underline;
+    }
+    .header-col span { color: var(--ink); }
+
+    /* ── Letter meta (date + addressee) ── */
+    .meta {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 22px;
+      line-height: 1.55;
+    }
+    .meta strong { color: var(--ink); font-weight: 500; }
+
+    /* ── Subject line ── */
+    .subject {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--blue);
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    /* ── Opener ── */
+    .opener {
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      margin-bottom: 18px;
+      max-width: 6.5in;
+    }
+
+    /* ── Body paragraphs ── */
+    .body p {
+      font-size: 11px;
+      line-height: 1.6;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+    .body p strong { font-weight: 600; }
+
+    /* ── Three proof blocks ── */
+    .proofs {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: 22px 0 24px;
+    }
+    .proof {
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .proof-num {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--blue);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .proof-body { padding-top: 2px; }
+    .proof-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      margin-bottom: 4px;
+    }
+    .proof-text {
+      font-size: 10.5px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .proof-text strong { color: var(--ink); font-weight: 600; }
+    .proof-text em {
+      display: block;
+      font-style: normal;
+      color: var(--soft);
+      font-size: 9.5px;
+      margin-top: 4px;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── Closer ── */
+    .closer {
+      font-size: 11px;
+      line-height: 1.6;
+      color: var(--ink);
+      margin-bottom: 18px;
+    }
+    .closer strong { font-weight: 600; }
+
+    .signoff {
+      margin-top: 24px;
+      font-size: 11px;
+      color: var(--ink);
+    }
+    .signoff .name {
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: -0.01em;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="letter">
+
+  <!-- ══ Header ══ -->
+  <header class="header">
+    <div class="header-left">
+      <div class="header-name">
+        <img class="header-pfp" src="../../pfp.png" alt="Brandon Wan">
+        Brandon Wan
+      </div>
+      <div class="header-tagline">A Product Designer Based in YVR</div>
+    </div>
+    <div class="header-col">
+      <a href="https://brandonwan.ca">brandonwan.ca</a>
+      <a href="https://linkedin.com/in/brandontywan">linkedin.com/in/brandontywan</a>
+    </div>
+    <div class="header-col">
+      <span>hello@brandonwan.ca</span>
+      <span>778-834-6505</span>
+    </div>
+  </header>
+
+  <!-- ══ Letter meta ══ -->
+  <div class="meta">
+    <strong>SAP iXp — User Experience Designer</strong><br>
+    SAP Business Data Cloud · Vancouver, BC · 8-month term, May 2026
+  </div>
+
+  <div class="subject">Cover Letter</div>
+
+  <!-- ══ Opener ══ -->
+  <p class="opener">
+    Designing for SAP Business Data Cloud means turning dense, technical workflows into something a real person can move through quickly. That is the kind of problem I look for.
+  </p>
+
+  <!-- ══ Body intro ══ -->
+  <div class="body">
+    <p>
+      I'm a fourth-year <strong>Interactive Arts &amp; Technology</strong> student at Simon Fraser University, and a product designer who has spent the last three years shipping work built on <strong>research, clarity, and collaboration with the people building the product</strong>. SAP's UX team is looking for someone who can do all three on the SAP Business Data Cloud. Here is proof I have already done it.
+    </p>
+  </div>
+
+  <!-- ══ Three proof blocks ══ -->
+  <div class="proofs">
+
+    <div class="proof">
+      <div class="proof-num">01</div>
+      <div class="proof-body">
+        <div class="proof-title">User-centered design driven by research with real customers</div>
+        <div class="proof-text">
+          For the <strong>MEC Events App</strong>, I led a four-method research stack: field observation, customer and stakeholder interviews, secondary research, and a co-design workshop. The work surfaced one statistic that reframed the entire project. <strong>97% of customers we interviewed didn't know MEC hosted events.</strong> That insight turned a "feature request" into a strategic case for an entirely new product.
+        </div>
+      </div>
+    </div>
+
+    <div class="proof">
+      <div class="proof-num">02</div>
+      <div class="proof-body">
+        <div class="proof-title">Turning complex problems into elegantly simple experiences</div>
+        <div class="proof-text">
+          For <strong>Food Stash</strong>, a Vancouver food-rescue non-profit, I audited a fragmented site and identified <strong>three core friction points</strong> across navigation, booking, and content engagement. I then rebuilt the information architecture from scratch and replaced a back-and-forth email rental system with an <strong>interactive map and self-serve booking flow</strong> in Figma. The redesign placed <strong>3rd of 32 teams at the FLUI Hackathon 2026</strong>.
+        </div>
+      </div>
+    </div>
+
+    <div class="proof">
+      <div class="proof-num">03</div>
+      <div class="proof-body">
+        <div class="proof-title">Designing alongside developers, PMs, and stakeholders, not in a silo</div>
+        <div class="proof-text">
+          On every project I've shipped, I've worked directly with cross-functional partners. A 4-person design team and stakeholder panel at MEC. A 4-person team plus a panel of judges at FLUI. A PM at Nourish Candy, where the deliverables contributed to a <strong>2nd-place finish and $2,500 won at the SFU Charles Chang Idea Prize</strong>. I've presented design decisions to non-designers and adjusted based on feedback in real time.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ Closer ══ -->
+  <p class="closer">
+    The reason SAP is at the top of my list is the scope. Designing for an enterprise SaaS product used by businesses governing real data is the kind of work that actually rewards craft — every decision compounds across thousands of users with different roles. <strong>That's the kind of problem I want to spend eight months getting better at.</strong>
+  </p>
+
+  <p class="closer">
+    I'd love the chance to walk you through the MEC and Food Stash work in person, and to show you how I'd approach a Business Data Cloud problem.
+  </p>
+
+  <div class="signoff">
+    Best,
+    <div class="name">Brandon Wan</div>
+  </div>
+
+</div>
+
+</body>
+</html>

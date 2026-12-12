@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="gate.js"></script>
+  <script src="bw-speed.js"></script>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>About · Brandon Wan</title>
+  <link rel="icon" type="image/png" href="pfp.png">
+  <style>
+    @font-face { font-family:'Geist'; src:url('FONT/Geist-Regular.woff2') format('woff2'); font-weight:400; }
+    @font-face { font-family:'Geist'; src:url('FONT/Geist-Medium.woff2') format('woff2'); font-weight:500; }
+    *{ box-sizing:border-box; margin:0; padding:0; }
+    body{ background:#fefefe; min-height:100vh; display:flex; flex-direction:column; -webkit-font-smoothing:antialiased; }
+    a{ color:inherit; }
+    button{ appearance:none; border:0; background:none; font:inherit; letter-spacing:inherit; color:inherit; cursor:pointer; text-align:left; }
+
+    /* Same grid as the case studies: 12 columns, 24px gutters, one 14px size.
+       Pictures live in columns 3-5, text starts at column 7 (Figma "About — new (Dec 2)"). */
+    .echo{
+      --ink:rgba(42,38,34,.88); --faint:rgba(42,38,34,.36); --ease:cubic-bezier(.22,1,.36,1);
+      --pad:clamp(20px,3.333vw,48px);
+      flex:1; display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; align-content:start;
+      padding:298px var(--pad) 200px; color:var(--ink);
+      font-family:'Geist',-apple-system,sans-serif; font-size:14px; line-height:1.4; letter-spacing:.02em;
+    }
+    .row{ grid-column:1 / -1; display:grid; grid-template-columns:subgrid; align-items:start; }
+    .row + .row{ margin-top:220px; }
+    .echo p{ margin:0; }
+
+    .pic{ grid-column:3 / span 3; }
+    .txt{ grid-column:7 / span 4; max-width:400px; padding-top:8px; }
+    .echo .txt > * + *{ margin-top:14px; }
+    .txt ul{ list-style:none; margin-top:0 !important; }
+    .txt li{ position:relative; padding-left:19px; }
+    .txt li::before{ content:'•'; position:absolute; left:7px; }
+    .txt a{ text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:2px; transition:color .2s var(--ease); }
+    .txt a:hover{ color:#000; }
+
+    /* two photos side by side, filling columns 3-5 edge to edge */
+    .photos{ display:grid; grid-template-columns:129fr 115fr; gap:14px; align-items:start; }
+    .photos img{ display:block; width:100%; height:auto; background:#f2f2f2; }
+
+    /* the MPC: its body (not the iframe) is sized to the exact same edges as the photos.
+       Measured from the 3D scene: at an 800x600 viewport the machine sits in x 137-663, y 128-489. */
+    .mpc{ position:relative; width:100%; aspect-ratio:526/361; }
+    .mpc iframe{ position:absolute; border:0; background:transparent;
+      left:-26.046%; top:-35.457%; width:152.091%; height:166.205%; }
+
+    /* row 2 text: the flip list and recommendations */
+    .txt2{ padding-top:0; }
+    .echo .txt2 > * + *{ margin-top:31px; }
+    .ab-eyebrow{ color:rgba(42,38,34,.44); }                              /* grey lead-in, like the case study eyebrows */
+    .echo .txt > .ab-eyebrow + p{ margin-top:10px; }
+    .txt .ab-eyebrow + ul{ margin-top:10px !important; }
+    .songs li{ padding:0; } .songs li::before{ content:none; }
+    .txt .songs{ margin-top:31px !important; }   /* the general list rule zeroes this; the songs need the same gap as the rest of the column */
+    .songs li + li{ margin-top:2px; }
+    .songs button{ color:var(--faint); transition:color .2s var(--ease); display:inline-flex; align-items:center; gap:8px; }
+    .songs button:hover, .songs button.on{ color:var(--ink); }
+    .songs .eq{ display:inline-flex; gap:2px; align-items:flex-end; height:10px; width:12px; opacity:0; transition:opacity .2s; }
+    .songs.playing button.on .eq{ opacity:1; }
+    .eq i{ display:block; width:2px; height:3px; background:currentColor; border-radius:1px; }
+    .playing .eq i{ animation:eq .9s var(--ease) infinite alternate; }
+    .playing .eq i:nth-child(2){ animation-delay:-.3s; } .playing .eq i:nth-child(3){ animation-delay:-.6s; }
+    @keyframes eq{ from{ height:2px } to{ height:10px } }
+    .note{ color:var(--faint); }
+
+    /* Reset Rotation: a quiet pill under the machine, in the footer's pill style. It only appears once the machine has been turned */
+    .mpc-wrap{ display:flex; flex-direction:column; align-items:center; }
+    .reset{ margin-top:52px; height:32px; padding:0 12px; border-radius:10px; background:rgba(242,242,242,.7); color:var(--ink); font-size:13px; letter-spacing:.01em;
+      opacity:0; transform:translateY(4px); pointer-events:none;
+      transition:opacity .2s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1), background-color .2s var(--ease), scale .15s var(--ease); }
+    .reset.show{ opacity:1; transform:none; pointer-events:auto; }
+    .reset:hover{ background:#f2f2f2; }
+    .reset:active{ scale:.98; }
+
+
+
+    /* Song suggestions (count lab, version 2): a count row with covers, a search that only takes real songs
+       (Apple's catalogue), and a list that opens under the search: 5 rows, then a 10-row window that scrolls */
+    .sugg{ --out:cubic-bezier(.23,1,.32,1); --mid:rgba(42,38,34,.55); }
+    .sugg .head{ display:flex; align-items:center; gap:12px; margin-bottom:16px; cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent; transition:scale .15s var(--out); }
+    .sugg .head[hidden]{ display:none; }
+    .sugg .head:active{ scale:.99; }
+    .sugg .stack{ display:flex; }
+    .sugg .stack img{ width:22px; height:22px; border-radius:5px; object-fit:cover; background:#eee; border:2px solid #fefefe; margin-left:-6px; }
+    .sugg .stack img:first-child{ margin-left:0; }
+    .sugg .tog{ color:var(--faint); transition:color .2s var(--out); }
+    .sugg .head:hover .tog{ color:var(--ink); }
+    .sugg .when-open{ display:none; } .sugg .open .when-open{ display:inline; } .sugg .open .when-closed{ display:none; }
+    .sugg li{ padding-left:0; } .sugg li::before{ content:none; }
+    .sugg .search{ position:relative; }
+    .sugg .field{ display:flex; align-items:center; gap:9px; height:40px; padding:0 12px; border-radius:12px; background:rgba(242,242,242,.7); cursor:text; transition:background-color .2s var(--out); }
+    .sugg .field:hover{ background:#f2f2f2; }
+    .sugg .field:focus-within{ background:#efefef; }
+    .sugg .field svg{ width:15px; height:15px; color:rgba(42,38,34,.45); flex:none; }
+    .sugg .field input, .sugg .who input{ appearance:none; border:0; background:none; font:inherit; letter-spacing:inherit; color:var(--ink); outline:none; flex:1; min-width:0; height:100%; padding:0; }
+    .sugg input::placeholder{ color:var(--faint); }
+    .sugg .results{ position:absolute; left:0; right:0; top:calc(100% + 8px); z-index:5; list-style:none; padding:6px; border-radius:14px; background:#fff;
+      max-height:252px; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;   /* 5 rows of 48px, then it scrolls */
+      box-shadow:0 0 0 .5px rgba(0,0,0,.08), 0 10px 30px rgba(0,0,0,.08); opacity:0; transform:translateY(-4px); pointer-events:none; transition:opacity .18s var(--out), transform .18s var(--out); }
+    .sugg .results.show{ opacity:1; transform:none; pointer-events:auto; }
+    .sugg .results li{ display:flex; align-items:center; gap:12px; padding:6px 8px; border-radius:9px; cursor:pointer; }
+    .sugg .results li.on{ background:rgba(242,242,242,.9); }
+    .sugg .results img, .sugg .pick img{ width:36px; height:36px; border-radius:5px; flex:none; object-fit:cover; background:#eee; }
+    .sugg .results .t, .sugg .pick .t{ min-width:0; }
+    .sugg .results .t p, .sugg .pick .t p{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .sugg .results .t p:first-child{ color:var(--mid); }
+    .sugg .results .t p:first-child b{ font-weight:400; color:var(--ink); }
+    .sugg .results .t p + p, .sugg .pick .t p + p{ color:var(--faint); font-size:13px; }
+    .sugg .results .none{ cursor:default; color:var(--faint); padding:10px 8px; }
+    .sugg .pick{ display:flex; align-items:center; gap:12px; animation:sugg-in .26s var(--out) both; }
+    .sugg .pick .t{ flex:1; }
+    .sugg .pick .x{ color:var(--faint); font-size:13px; transition:color .2s var(--out); }
+    .sugg .pick .x:hover{ color:var(--ink); }
+    .sugg .who{ display:flex; align-items:center; gap:8px; margin-top:12px; animation:sugg-in .26s var(--out) .04s both; }
+    .sugg .who input{ height:40px; padding:0 12px; border-radius:12px; background:rgba(242,242,242,.7); transition:background-color .2s var(--out); }
+    .sugg .who input:focus{ background:#efefef; }
+    .sugg .send{ height:40px; padding:0 14px; border-radius:12px; background:#f2f2f2; white-space:nowrap; transition:background-color .2s var(--out), scale .15s var(--out); }
+    .sugg .send:hover{ background:#eaeaea; }
+    .sugg .send:active{ scale:.98; }
+    .sugg .note{ min-height:20px; margin-top:8px; color:var(--faint); transition:opacity .3s var(--out); }
+    .sugg .note button{ color:var(--ink); }
+    .sugg .drawer{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .3s var(--out); }
+    .sugg .drawer.open{ grid-template-rows:1fr; }
+    .sugg .drawer > div{ overflow:hidden; }
+    /* rows are 36px; the list starts 8px down, so 5 rows = 188px and 10 rows = 368px */
+    .sugg .win{ max-height:188px; overflow:hidden; transition:max-height .3s var(--out); scrollbar-width:none; overscroll-behavior:contain; }
+    .sugg .win::-webkit-scrollbar{ display:none; }
+    .sugg .win.big{ max-height:368px; overflow-y:auto;
+      -webkit-mask:linear-gradient(transparent, #000 14px, #000 calc(100% - 32px), transparent); mask:linear-gradient(transparent, #000 14px, #000 calc(100% - 32px), transparent); }
+    .sugg .win.big .list{ padding-bottom:24px; }
+    .sugg .list{ list-style:none; padding-top:8px; }
+    .sugg .list li{ display:flex; align-items:center; gap:10px; height:36px; }
+    .sugg .list .art{ width:28px; height:28px; border-radius:4px; flex:none; object-fit:cover; background:#eee; }
+    .sugg .list .t{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .sugg .list .t span{ color:var(--faint); }
+    .sugg .list .m{ color:var(--mid); white-space:nowrap; }
+    .sugg .list .m span{ color:var(--faint); }
+    .sugg .more{ margin-top:8px; color:var(--faint); transition:color .2s var(--out); }
+    .sugg .more:hover{ color:var(--ink); }
+    .sugg .enter{ animation:sugg-in .26s var(--out) both; }
+    @keyframes sugg-in{ from{ opacity:0; transform:translateY(6px); } }
+    .sugg .search{ scroll-margin-top:16px; }
+    @media (max-width:760px){ .sugg .field input, .sugg .who input{ font-size:16px; } }
+    @media (prefers-reduced-motion:reduce){ .sugg .enter, .sugg .pick, .sugg .who{ animation:none; } .sugg .drawer, .sugg .win, .sugg .results{ transition:none; } }
+
+    .reveal{ opacity:0; transform:translateY(6px); filter:blur(2px); transition:opacity .7s var(--ease), transform .7s var(--ease), filter .7s var(--ease); }
+    .reveal.in{ opacity:1; transform:none; filter:none; }
+
+    @media (max-width:1100px){
+      .pic{ grid-column:2 / span 4; } .txt{ grid-column:7 / span 5; }
+    }
+    @media (max-width:760px){
+      .echo{ grid-template-columns:minmax(0,1fr); padding:104px 20px 140px; font-size:15px; overflow-x:clip; }
+      .row{ grid-template-columns:minmax(0,1fr); }
+      .pic, .txt{ grid-column:1; }
+      .pic{ width:100%; }   /* photos run margin to margin, and the MPC sits centred */
+      .txt{ padding-top:32px; }
+      .row + .row{ margin-top:120px; }
+    }
+  </style>
+  <style>/* Phones: the nav lives at the bottom now, so the page starts higher (48px) */@media (max-width:640px){.echo{padding-top:48px!important}}</style>
+  <script src="bw-nav.js" defer blocking="render"></script>
+</head>
+<body>
+  <main class="echo">
+    <section class="row">
+      <div class="pic photos reveal">
+        <img src="ABOUT/about-stage.jpg" width="516" height="774" alt="Brandon speaking on stage">
+        <img src="ABOUT/about-phone-v2.jpg" width="460" height="643" alt="Brandon's phone with wired earphones and a DAC">
+      </div>
+      <div class="txt">
+        <p class="reveal">I'm Brandon, an Interactive Arts and Technology student at Simon Fraser University.</p>
+        <p class="reveal">My dream is for people to experience my work the way they experience music. The warm hug of a Sinatra Christmas song on a frosty winter night. The almost arrogant confidence of a Yeezus-era Kanye track, the kind that makes you feel like you can do anything.</p>
+        <p class="reveal">You might forget the lyrics or even the melody of a song, but you will always remember how it made you feel. That's what I design for.</p>
+        <div class="reveal">
+          <p class="ab-eyebrow">Outside of design I'm:</p>
+          <ul>
+            <li>Getting rolled in 500 elo chess</li>
+            <li>Eating a fish fillet</li>
+            <li>Watching the Canucks tank for Dupont</li>
+          </ul>
+        </div>
+        <p class="reveal ab-eyebrow">Want to work together or just say hi?</p>
+        <p class="reveal">Find me on <a href="https://linkedin.com/in/brandontywan" target="_blank" rel="noopener">LinkedIn</a>, <a href="https://x.com/br4ndonwan" target="_blank" rel="noopener">Twitter</a>, or by <a href="mailto:hello@brandonwan.ca">email</a>.</p>
+      </div>
+    </section>
+
+    <section class="row">
+      <div class="pic reveal">
+        <div class="mpc-wrap">
+          <div class="mpc"><iframe data-src="pad-embed.html?bank=B" title="A 3D sampler you can turn and tap" allowtransparency="true"></iframe></div>
+          <button type="button" class="reset">Reset Rotation</button>
+        </div>
+      </div>
+      <div class="txt txt2">
+        <p class="reveal ab-eyebrow">Everybody has a little gimmick on their portfolio, right?</p>
+        <p class="reveal">Play around with this MPC I built. Hit the pads and experience music in a different way. I'll be adding more tracks to chop or load, so send me suggestions!</p>
+        <ul class="songs reveal">
+          <li><button type="button" data-song="runaway" class="on">Runaway<span class="eq"><i></i><i></i><i></i></span></button></li>
+          <li><button type="button" data-song="preacher">To You With Love<span class="eq"><i></i><i></i><i></i></span></button></li>
+          <li><button type="button" data-song="memes">Meme Board<span class="eq"><i></i><i></i><i></i></span></button></li>
+        </ul>
+        <div class="sugg reveal" id="sugg"></div>
+      </div>
+    </section>
+  </main>
+  <footer id="bw-footer"></footer>
+
+  <script>
+    const els=[...document.querySelectorAll('.reveal')];
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
+    els.forEach((el,i)=>{el.style.transitionDelay=Math.min(i,4)*80+'ms';io.observe(el)});
+
+    const frame=document.querySelector('.mpc iframe');
+    const mixer=()=>frame.src&&frame.contentWindow&&frame.contentWindow.mixer;
+    /* The 3D MPC is heavy (three.js plus the samples), and it shares this page's main thread.
+       Start it only once the page has arrived and the nav has finished sliding, and on phones only
+       when it's about to scroll into view, so changing pages stays smooth. */
+    let pendingBank=null;
+    function bootMPC(){ if(frame.src) return; let src=frame.dataset.src; if(pendingBank) src=src.replace(/bank=\w/,'bank='+pendingBank); frame.src=src; }
+    const near=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ near.disconnect(); bootMPC(); } },{rootMargin:'400px 0px'});
+    const startWatching=()=>setTimeout(()=>near.observe(frame),320);
+    if(document.readyState==='complete') startWatching(); else addEventListener('load',startWatching,{once:true});
+
+    /* each song is a pad bank on the MPC: A = To You With Love (the Preacher Man sample), B = Runaway */
+    const SONGS={
+      preacher:{ name:'To You With Love', bank:'A' },
+      runaway:{ name:'Runaway', bank:'B' },
+      memes:{ name:'Meme Board', bank:'C' },
+    };
+    const btns=[...document.querySelectorAll('.songs button')];
+    btns.forEach(b=>b.addEventListener('click',async()=>{
+      if(b.classList.contains('on'))return;
+      const s=SONGS[b.dataset.song];
+      btns.forEach(x=>x.classList.toggle('on',x===b));
+      if(mixer()) mixer().setBank(s.bank); else { pendingBank=s.bank; if(frame.src){ const w=setInterval(()=>{ if(mixer()){ clearInterval(w); mixer().setBank(pendingBank); } },100); } else bootMPC(); }
+    }));
+
+    const reset=document.querySelector('.reset');
+    reset.onclick=()=>mixer()&&mixer().resetView();
+    // the little bars move while a pad is sounding
+    // and Reset view only shows once the machine has been turned
+    setInterval(()=>{const m=mixer();const on=!!(m&&Object.keys(m.voices).length);document.querySelector('.songs').classList.toggle('playing',on);
+      reset.classList.toggle('show',!!(m&&m.viewMoved&&m.viewMoved()))},120);
+
+
+    /* ---------- song suggestions: stored by /api/suggestions, songs come from Apple's catalogue ---------- */
+    (function(){
+      const root=document.getElementById('sugg'); if(!root) return;
+      const KEYNAME='bw-sugg-name';
+      let songs=[], open=false, big=false, fresh=null, picked=null, noteTimer;
+      let myName=''; try{ myName=localStorage.getItem(KEYNAME)||''; }catch(_){}
+      const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+      const nameOf=s=>s.names&&s.names[0]?s.names[0]:'Anonymous';
+      const who=s=>esc(nameOf(s))+(s.n>1?' <span>+'+(s.n-1)+'</span>':'');
+      const ICON='<svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.4"/><path d="m11 11 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+
+      async function load(){ try{ const r=await fetch('/api/suggestions'); if(r.ok){ songs=(await r.json()).songs||[]; } }catch(_){} draw(); }
+
+      /* Song search: our own /api/search asks Apple from the server (works on iPhone Safari).
+         Opened locally there is no /api, so it falls back to asking Apple straight from the page. */
+      const BAD=/karaoke|originally performed|tribute|in the style of|backing track|made famous|cover version|8-bit|lullaby/i, cache=new Map();
+      async function search(term){
+        const k=term.toLowerCase(); if(cache.has(k)) return cache.get(k);
+        try{ const r=await fetch('/api/search?term='+encodeURIComponent(term)); if(r.ok&&/json/.test(r.headers.get('content-type')||'')){ const l=(await r.json()).songs||[]; cache.set(k,l); return l; } }catch(_){}
+        return jsonp(term,k);
+      }
+      function jsonp(term,k){
+        return new Promise(res=>{
+          const cb='it'+Math.random().toString(36).slice(2), sc=document.createElement('script');
+          const done=l=>{ delete window[cb]; sc.remove(); cache.set(k,l); res(l); };
+          window[cb]=j=>{ const seen=new Set(), out=[];
+            for(const x of j.results||[]){ if(BAD.test(x.trackName+' '+x.artistName+' '+(x.collectionName||''))) continue;
+              const sig=(x.trackName+'|'+x.artistName).toLowerCase(); if(seen.has(sig)) continue; seen.add(sig);
+              out.push({id:x.trackId,title:x.trackName,artist:x.artistName,year:(x.releaseDate||'').slice(0,4),art:x.artworkUrl100}); if(out.length===20) break; }
+            done(out); };
+          sc.onerror=()=>done([]); setTimeout(()=>window[cb]&&done([]),8000);
+          sc.src='https://itunes.apple.com/search?media=music&entity=song&limit=20&term='+encodeURIComponent(term)+'&callback='+cb;
+          document.head.appendChild(sc);
+        });
+      }
+      const mark=(t,q)=>{ const i=t.toLowerCase().indexOf(q.toLowerCase()); return i<0?esc(t):esc(t.slice(0,i))+'<b>'+esc(t.slice(i,i+q.length))+'</b>'+esc(t.slice(i+q.length)); };
+
+      function draw(){
+        const n=songs.length;
+        root.innerHTML=`<div class="head ${open?'open':''}" role="button" tabindex="0" aria-expanded="${open}" ${n?'':'hidden'}>
+            <span class="stack">${songs.slice(0,4).map(s=>`<img src="${esc(s.art)}" alt="">`).join('')}</span>
+            <span>${n} ${n===1?'song':'songs'} suggested</span><span class="tog"><span class="when-closed">View list</span><span class="when-open">Hide list</span></span></div>
+          <div class="search">${picked?`<div class="pick"><img src="${esc(picked.art)}" alt=""><span class="t"><p>${esc(picked.title)}</p><p>${esc(picked.artist)} · ${esc(picked.year)}</p></span><button class="x" type="button">Change</button></div>
+            <form class="who" autocomplete="off"><input name="who" placeholder="Your name (optional)" maxlength="24" aria-label="Your name" value="${esc(myName)}"><button class="send" type="submit">Add</button></form>`
+            :`<label class="field">${ICON}<input placeholder="Suggest a song" aria-label="Search for a song" autocomplete="off" spellcheck="false"></label><ul class="results" role="listbox"></ul>`}</div>
+          <p class="note"></p>
+          <div class="drawer ${open?'open':''}"><div><div class="win ${big?'big':''}"><ul class="list">${songs.map(s=>`<li class="${s.id===fresh?'enter':''}"><img class="art" src="${esc(s.art)}" alt="" loading="lazy"><span class="t">${esc(s.title)} <span>${esc(s.artist)}</span></span><span class="m">${who(s)}</span></li>`).join('')}</ul></div>
+            ${n>5?`<button class="more" type="button">${big?'Show less':'Show more'}</button>`:''}</div></div>`;
+        const head=root.querySelector('.head'), drawer=root.querySelector('.drawer'), win=root.querySelector('.win'), more=root.querySelector('.more');
+        const flip=()=>{ open=!open; head.classList.toggle('open',open); head.setAttribute('aria-expanded',open); drawer.classList.toggle('open',open);
+          if(!open&&big){ big=false; win.classList.remove('big'); win.scrollTop=0; if(more) more.textContent='Show more'; } };
+        head.onclick=flip; head.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); flip(); } };
+        if(more) more.onclick=()=>{ big=!big; if(!big) win.scrollTo({top:0,behavior:'smooth'}); win.classList.toggle('big',big); more.textContent=big?'Show less':'Show more'; };
+        picked?wirePick():wireSearch();
+      }
+      function note(html){ const el=root.querySelector('.note'); el.innerHTML=html; el.style.opacity=1; clearTimeout(noteTimer); noteTimer=setTimeout(()=>el.style.opacity=0,4500); }
+      async function add(song,name){
+        let j;
+        try{ const r=await fetch('/api/suggestions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:song.id,name})}); j=await r.json(); if(!r.ok) throw new Error(j.error||''); }
+        catch(e){ draw(); note(esc(e.message&&e.message.length<80?e.message:'That didn’t save. Try again in a moment.')); return; }
+        songs=[j.song,...songs.filter(s=>s.id!==j.song.id)]; fresh=j.song.id; open=true; draw();
+        const thanks=name?'Thanks '+esc(name)+'. ':'';
+        note(j.existed?`${thanks}${j.song.n} people want ${esc(j.song.title)} now. <button type="button" data-undo>Undo</button>`:`${thanks}${esc(j.song.title)} is on the list. <button type="button" data-undo>Undo</button>`);
+        root.querySelector('[data-undo]').onclick=async()=>{
+          try{ await fetch('/api/suggestions',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({undo:j.undo})}); }catch(_){}
+          fresh=null; await load(); note('Removed.');
+        };
+      }
+      function wirePick(){
+        const f=root.querySelector('.who'), input=f.who;
+        root.querySelector('.pick .x').onclick=()=>{ picked=null; draw(); root.querySelector('.field input').focus(); };
+        f.onsubmit=e=>{ e.preventDefault(); const name=input.value.replace(/[<>]/g,'').trim().slice(0,24); myName=name; try{ localStorage.setItem(KEYNAME,name); }catch(_){} const song=picked; picked=null; add(song,name); };
+        input.onkeydown=e=>{ if(e.key==='Escape'){ picked=null; draw(); } };
+        requestAnimationFrame(()=>{ input.focus(); input.select(); });
+      }
+      function wireSearch(){
+        const box=root.querySelector('.search'), input=box.querySelector('input'), out=box.querySelector('.results');
+        let items=[], on=-1, timer, seq=0;
+        const close=()=>{ out.classList.remove('show'); on=-1; };
+        const paint=q=>{
+          out.innerHTML=items.length?items.map((s,i)=>`<li role="option" class="${i===on?'on':''}" data-i="${i}"><img src="${esc(s.art)}" alt=""><span class="t"><p>${mark(s.title,q)}</p><p>${esc(s.artist)} · ${esc(s.year)}</p></span></li>`).join(''):'<li class="none">No songs found</li>';
+          out.classList.add('show');
+          const act=out.querySelector('li.on'); if(act) act.scrollIntoView({block:'nearest'});
+          out.querySelectorAll('li[data-i]').forEach(li=>{ li.onmousedown=e=>e.preventDefault(); li.onclick=()=>pick(+li.dataset.i); li.onmousemove=()=>{ const i=+li.dataset.i; if(on!==i){ on=i; out.querySelectorAll('li[data-i]').forEach(x=>x.classList.toggle('on',+x.dataset.i===i)); } }; });
+        };
+        const pick=i=>{ const s=items[i]; if(!s) return; close(); picked=s; draw(); };
+        input.oninput=()=>{ const q=input.value.trim(); clearTimeout(timer); if(q.length<2){ close(); return; }
+          timer=setTimeout(async()=>{ const my=++seq; const r=await search(q); if(my!==seq||input.value.trim()!==q) return; items=r; on=r.length?0:-1; paint(q); },220); };
+        input.onkeydown=e=>{ if(!out.classList.contains('show')) return;
+          if(e.key==='ArrowDown'){ e.preventDefault(); on=Math.min(items.length-1,on+1); paint(input.value.trim()); }
+          else if(e.key==='ArrowUp'){ e.preventDefault(); on=Math.max(0,on-1); paint(input.value.trim()); }
+          else if(e.key==='Enter'){ e.preventDefault(); pick(on); }
+          else if(e.key==='Escape') close(); };
+        // stay open while scrolling the list or the page (phones blur the field when you scroll); close on a tap outside
+        const outside=e=>{ if(!root.contains(e.target)||!box.contains(e.target)) close(); };
+        document.removeEventListener('pointerdown',root._outside||(()=>{})); root._outside=outside; document.addEventListener('pointerdown',outside);
+        if(matchMedia('(pointer:coarse)').matches) input.addEventListener('focus',()=>setTimeout(()=>box.scrollIntoView({block:'start',behavior:'smooth'}),250));
+        input.onfocus=()=>{ if(input.value.trim().length>=2&&items.length) paint(input.value.trim()); };
+      }
+      draw(); load();
+    })();
+  </script>
+  <script src="bw-footer.js" defer></script>
+</body>
+</html>

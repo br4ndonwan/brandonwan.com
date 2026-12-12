@@ -8,11 +8,14 @@
     "start": "next start"
   },
   "dependencies": {
+    "dialkit": "^2.3.0",
+    "motion": "^15.0.2",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "agentation": "^3.1.2",
     "sharp": "^0.34.5"
   }
 }

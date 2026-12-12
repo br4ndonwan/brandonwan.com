@@ -6,6 +6,12 @@
       "runtimeExecutable": "python3",
       "runtimeArgs": ["-m", "http.server", "3000", "--directory", "/Users/brandonwan/Desktop/Portfolio"],
       "port": 3000
+    },
+    {
+      "name": "maestro",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "4173", "--directory", "/Users/brandonwan/Desktop/TCS/Maestro"],
+      "port": 4173
     }
   ]
 }

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Case study island lab</title>
+<style>
+  @font-face { font-family:'Geist'; src:url('../FONT/Geist-Regular.woff2') format('woff2'); font-weight:400; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ min-height:100%; background:#f4f4f4; font:400 14px/1.4 'Geist',-apple-system,sans-serif; letter-spacing:.02em; color:rgba(42,38,34,.88); -webkit-font-smoothing:antialiased; }
+  button{ appearance:none; border:0; background:none; font:inherit; letter-spacing:inherit; color:inherit; cursor:pointer; }
+  button:active{ scale:.98; }
+  .stage{ display:flex; gap:32px; align-items:flex-start; justify-content:center; padding:32px 32px 110px; }
+  .desk{ flex:1; min-width:0; max-width:1100px; }
+  .desk .win{ position:relative; width:100%; border-radius:12px; overflow:hidden; background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,.06), 0 30px 60px -30px rgba(0,0,0,.25); }
+  .desk iframe{ position:absolute; left:0; top:0; width:1440px; height:900px; border:0; transform-origin:0 0; }
+  .phone{ flex:none; width:390px; height:780px; border-radius:44px; overflow:hidden; background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,.06), 0 30px 60px -30px rgba(0,0,0,.25); }
+  .phone iframe{ width:100%; height:100%; border:0; display:block; }
+  .cap{ margin-top:12px; color:rgba(42,38,34,.36); font-size:13px; }
+  .notes{ position:fixed; left:32px; bottom:20px; max-width:520px; }
+  .notes b{ font-weight:400; }
+  .notes p{ color:rgba(42,38,34,.55); margin-top:4px; }
+  .pages{ display:flex; gap:12px; margin-top:8px; color:rgba(42,38,34,.36); }
+  .pages button.on, .pages button:hover{ color:rgba(42,38,34,.88); }
+  .vers{ position:fixed; right:32px; bottom:20px; z-index:10; display:flex; padding:5px; border-radius:10px; background:rgba(241,241,241,.5); backdrop-filter:blur(50px); -webkit-backdrop-filter:blur(50px); font-size:13px; }
+  .vers button{ position:relative; z-index:1; height:30px; min-width:34px; padding:0 8px; color:rgba(0,0,0,.3); transition:color .18s cubic-bezier(.23,1,.32,1); }
+  .vers button.on{ color:#000; }
+  .vers i{ position:absolute; z-index:0; top:5px; left:0; height:30px; border-radius:8px; background:#fff; transition:transform .22s cubic-bezier(.77,0,.175,1), width .22s cubic-bezier(.77,0,.175,1); }
+  @media (max-width:900px){ .desk{ display:none; } .notes{ position:static; padding:0 20px 100px; } .stage{ padding:20px 0 0; } .phone{ width:100%; max-width:390px; height:75vh; border-radius:28px; } }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="desk"><div class="win" id="win"><iframe id="fd" title="Case study on desktop"></iframe></div><p class="cap">Desktop</p></div>
+  <div><div class="phone"><iframe id="fm" title="Case study on a phone"></iframe></div><p class="cap">Phone</p></div>
+</div>
+<div class="notes"><b id="t"></b><p id="d"></p><div class="pages" id="pages"></div></div>
+<div class="vers" id="vers"><i></i></div>
+<script>
+const V = [
+  { name: 'Hero', d: 'At the top, the island is the hero: title, facts and the cover. Scroll and it shrinks into Back plus the section arrows. Back at the top, it grows again.' },
+  { name: 'Hero + next', d: 'Same as 01, and near the end it grows into the next case study, so you can keep going without going home.' },
+  { name: 'Quiet', d: 'The page stays as it is. The island stays bar sized and just changes what it says: the title at the top, sections while you read, the next case study at the end.' },
+];
+const PAGES = [['MEC', 'mec.html'], ['Refinery', 'refinery.html'], ['TCS', 'tcs.html']];
+let v = 0, pg = 0;
+const fd = document.getElementById('fd'), fm = document.getElementById('fm'), win = document.getElementById('win');
+const vers = document.getElementById('vers'), ind = vers.querySelector('i');
+const btns = V.map((x, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = String(k + 1).padStart(2, '0'); b.onclick = () => go(k); vers.appendChild(b); return b; });
+const pbs = PAGES.map(([n], k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => { pg = k; load(); }; document.getElementById('pages').appendChild(b); return b; });
+function fit() { const s = win.clientWidth / 1440; fd.style.transform = `scale(${s})`; win.style.height = 900 * s + 'px'; }
+function load() {
+  pbs.forEach((b, i) => b.classList.toggle('on', i === pg));
+  const u = '../' + PAGES[pg][1] + '?island=' + (v + 1); fd.src = u; fm.src = u;
+}
+function place(instant) { const b = btns[v]; if (instant) ind.style.transition = 'none'; ind.style.width = b.offsetWidth + 'px'; ind.style.transform = `translateX(${b.offsetLeft}px)`; if (instant) { void ind.offsetWidth; ind.style.transition = ''; } }
+function go(k) {
+  v = (k + V.length) % V.length;
+  btns.forEach((b, i) => b.classList.toggle('on', i === v)); place();
+  document.getElementById('t').textContent = String(v + 1).padStart(2, '0') + '  ' + V[v].name;
+  document.getElementById('d').textContent = V[v].d;
+  history.replaceState(null, '', '#' + (v + 1)); load();
+}
+addEventListener('resize', () => { fit(); place(true); });
+addEventListener('keydown', e => { if (e.key === ']') go(v + 1); if (e.key === '[') go(v - 1); });
+fit(); go(Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1)); place(true);
+if (document.fonts) document.fonts.ready.then(() => place(true));
+</script>
+</body>
+</html>

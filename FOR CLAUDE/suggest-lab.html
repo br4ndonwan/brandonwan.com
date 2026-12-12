@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Song suggestion lab</title>
+<style>
+  @font-face { font-family:'Geist'; src:url('../FONT/Geist-Regular.woff2') format('woff2'); font-weight:400; }
+  @font-face { font-family:'Geist'; src:url('../FONT/Geist-Medium.woff2') format('woff2'); font-weight:500; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ background:#fefefe; overflow-x:clip; }
+  body{ -webkit-font-smoothing:antialiased; }
+  button,input{ appearance:none; border:0; background:none; font:inherit; letter-spacing:inherit; color:inherit; }
+  button{ cursor:pointer; text-align:left; }
+  a{ color:inherit; }
+
+  /* same grid, type and colours as the About page */
+  .echo{ --ink:rgba(42,38,34,.88); --faint:rgba(42,38,34,.36); --line:rgba(42,38,34,.1);
+    --out:cubic-bezier(.23,1,.32,1); --move:cubic-bezier(.77,0,.175,1);
+    --pad:clamp(20px,3.333vw,48px);
+    display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; align-content:start;
+    padding:160px var(--pad) 220px; color:var(--ink);
+    font-family:'Geist',-apple-system,sans-serif; font-size:14px; line-height:1.4; letter-spacing:.02em; }
+  .pic{ grid-column:3 / span 3; }
+  .txt{ grid-column:7 / span 4; max-width:400px; }
+  .txt > * + *{ margin-top:31px; }
+  .mpc-wrap{ display:flex; flex-direction:column; align-items:center; }
+  .mpc{ position:relative; width:100%; aspect-ratio:526/361; }
+  .mpc iframe{ position:absolute; border:0; background:transparent; left:-26.046%; top:-35.457%; width:152.091%; height:166.205%; }
+  .pill{ height:32px; padding:0 12px; border-radius:10px; background:rgba(242,242,242,.7); font-size:13px; letter-spacing:.01em;
+    display:inline-flex; align-items:center; gap:8px; transition:background-color .2s var(--out), color .2s var(--out), scale .15s var(--out); }
+  .pill:hover{ background:#f2f2f2; }
+  .pill:active, .press:active{ scale:.98; }
+  .reset{ margin-top:28px; color:var(--faint); }
+  .songs{ list-style:none; }
+  .songs li + li{ margin-top:2px; }
+  .songs button{ color:var(--faint); transition:color .2s var(--out); }
+  .songs button.on, .songs button:hover{ color:var(--ink); }
+  .faint{ color:var(--faint); }
+
+  /* shared bits for the wall versions */
+  .field{ display:flex; align-items:center; gap:8px; }
+  .field input{ flex:1; min-width:0; padding:6px 0; border-bottom:1px solid rgba(42,38,34,.14); border-radius:0; outline:none; transition:border-color .2s var(--out); }
+  .field input::placeholder{ color:var(--faint); }
+  .field input:focus{ border-color:rgba(42,38,34,.5); }
+  .send{ height:30px; padding:0 12px; border-radius:10px; background:#f2f2f2; white-space:nowrap; transition:background-color .2s var(--out), scale .15s var(--out); }
+  .send:hover{ background:#eaeaea; }
+  .send:active{ scale:.98; }
+  .enter{ animation:enter .26s var(--out) both; }
+  @keyframes enter{ from{ opacity:0; transform:translateY(6px); } }
+  .ul{ text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:2px; }
+  .head{ display:flex; justify-content:space-between; align-items:baseline; }
+  .rows{ list-style:none; }
+
+  /* 01 quiet list */
+  .v1 .rows{ margin-top:14px; }
+  .v1 .rows li{ display:flex; justify-content:space-between; gap:16px; padding:3px 0; }
+  .v1 .rows li span:last-child{ color:var(--faint); white-space:nowrap; }
+
+  /* 02 spotify first */
+  .v2 iframe{ display:block; width:100%; height:152px; border:0; border-radius:12px; margin-top:12px; background:#f2f2f2; }
+  .v2 .wait li{ display:flex; gap:10px; padding:3px 0; }
+  .v2 .wait li i{ font-style:normal; color:var(--faint); margin-left:auto; }
+
+  /* 03 tracklist */
+  .v3 table{ width:100%; border-collapse:collapse; margin-top:10px; }
+  .v3 td{ padding:7px 0; border-top:1px solid var(--line); vertical-align:top; }
+  .v3 td.n{ width:30px; color:var(--faint); font-variant-numeric:tabular-nums; }
+  .v3 td.by{ text-align:right; color:var(--faint); white-space:nowrap; padding-left:12px; }
+  .v3 .art{ display:block; color:var(--faint); }
+
+  /* 04 upvotes */
+  .v4 .rows li{ display:flex; align-items:center; gap:12px; padding:5px 0; }
+  .v4 .vote{ width:44px; height:26px; border-radius:8px; background:rgba(242,242,242,.7); display:inline-flex; align-items:center; justify-content:center; gap:4px;
+    font-size:12px; color:var(--faint); font-variant-numeric:tabular-nums; transition:background-color .2s var(--out), color .2s var(--out), scale .15s var(--out); }
+  .v4 .vote:hover{ background:#f2f2f2; }
+  .v4 .vote.on{ color:var(--ink); background:#ececec; }
+  .v4 .vote:active{ scale:.98; }
+  .v4 .vote svg{ width:8px; height:8px; }
+  .v4 .rows .t{ flex:1; min-width:0; }
+  .v4 .rows .t span{ color:var(--faint); }
+  .v4 .rows li:first-child .t::after{ content:'Next on the MPC'; margin-left:8px; font-size:11px; color:var(--faint); }
+
+  /* 05 LCD ticker */
+  .lcd{ border-radius:8px; background:linear-gradient(#aebd96,#9cad84); color:#1f261c; font:600 13px/1 'Courier New',monospace; letter-spacing:.04em;
+    height:34px; overflow:hidden; position:relative; box-shadow:inset 0 0 0 1px rgba(0,0,0,.08), inset 0 1px 3px rgba(0,0,0,.12); }
+  .lcd .run{ position:absolute; top:11px; white-space:nowrap; animation:run 26s linear infinite; }
+  @keyframes run{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+  .v5 .field input{ font:600 13px 'Courier New',monospace; letter-spacing:.04em; text-transform:uppercase; }
+
+  /* 06 crate */
+  .crate{ display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-top:14px; }
+  .crate button{ aspect-ratio:1; border-radius:6px; position:relative; overflow:hidden; color:rgba(255,255,255,.92); font-size:11px; font-weight:500;
+    display:flex; align-items:flex-end; padding:5px; transition:scale .15s var(--out); }
+  .crate button:active{ scale:.98; }
+  .crate-cap{ min-height:20px; margin-top:10px; color:var(--faint); transition:color .2s var(--out); }
+  .crate-cap b{ font-weight:400; color:var(--ink); }
+
+  /* 07 receipt */
+  .receipt{ font:13px/1.55 'Courier New',monospace; letter-spacing:.02em; background:#f7f7f5; border-radius:4px; padding:16px 18px 18px;
+    -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 6px) no-repeat, radial-gradient(circle 4px at 6px 100%, transparent 98%, #000) bottom left/12px 6px repeat-x;
+            mask:linear-gradient(#000 0 0) top/100% calc(100% - 6px) no-repeat, radial-gradient(circle 4px at 6px 100%, transparent 98%, #000) bottom left/12px 6px repeat-x; }
+  .receipt .r{ display:flex; gap:12px; }
+  .receipt .r span:first-child{ color:var(--faint); }
+  .receipt .r span:nth-child(2){ flex:1; min-width:0; text-transform:uppercase; }
+  .receipt hr{ border:0; border-top:1px dashed rgba(42,38,34,.25); margin:10px 0; }
+
+  /* 08 count + drawer */
+  .v8 .count{ display:flex; align-items:center; gap:12px; }
+  .faces{ display:flex; }
+  .faces i{ width:22px; height:22px; border-radius:50%; margin-left:-6px; border:2px solid #fefefe; font:500 10px/18px 'Geist',sans-serif; text-align:center; font-style:normal; color:#fff; }
+  .faces i:first-child{ margin-left:0; }
+  .drawer{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .3s var(--out); margin-top:0 !important; }
+  .drawer.open{ grid-template-rows:1fr; }
+  .drawer > div{ overflow:hidden; }
+  .drawer .rows{ padding-top:12px; }
+  .drawer .rows li{ display:flex; justify-content:space-between; padding:3px 0; }
+  .drawer .rows li span:last-child{ color:var(--faint); }
+
+  /* 09 one line at a time */
+  .line{ height:20px; position:relative; overflow:hidden; }
+  .line p{ position:absolute; inset:0; transition:opacity .26s var(--out), transform .26s var(--out); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .line p.out{ opacity:0; transform:translateY(-6px); }
+  .line p.in{ opacity:0; transform:translateY(6px); }
+
+  /* 10 playlist card */
+  .card{ display:flex; gap:14px; padding:12px; border-radius:12px; background:rgba(242,242,242,.6); align-items:center; }
+  .mosaic{ width:64px; height:64px; border-radius:6px; overflow:hidden; display:grid; grid-template-columns:1fr 1fr; flex:none; }
+  .card .meta{ flex:1; min-width:0; }
+  .card .meta p + p{ color:var(--faint); }
+  .card .open{ height:28px; padding:0 10px; border-radius:8px; background:#fff; font-size:13px; white-space:nowrap; transition:scale .15s var(--out), background-color .2s var(--out); }
+  .card .open:hover{ background:#fafafa; }
+  .card .open:active{ scale:.98; }
+  .v10 .rows li{ display:flex; justify-content:space-between; padding:3px 0; }
+  .v10 .rows li span:last-child{ color:var(--faint); }
+
+  /* version switcher: the site's pill nav */
+  .vers{ position:fixed; left:50%; bottom:20px; transform:translateX(-50%); z-index:10; display:flex; padding:5px; border-radius:10px;
+    background:rgba(242,242,242,.8); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); font:400 13px/1 'Geist',sans-serif; letter-spacing:.02em; }
+  .vers button{ position:relative; z-index:1; height:30px; min-width:34px; padding:0 8px; display:flex; align-items:center; justify-content:center; color:rgba(0,0,0,.3); transition:color .18s var(--out); }
+  .vers button.on{ color:#000; }
+  .vers i{ position:absolute; z-index:0; top:5px; left:0; height:30px; border-radius:8px; background:#fff; transition:transform .22s cubic-bezier(.77,0,.175,1), width .22s cubic-bezier(.77,0,.175,1); }
+  .label{ position:fixed; left:50%; bottom:66px; transform:translateX(-50%); font:13px 'Geist',sans-serif; color:rgba(42,38,34,.5); letter-spacing:.02em; white-space:nowrap; }
+  .clear{ position:fixed; right:20px; bottom:26px; font:13px 'Geist',sans-serif; color:rgba(42,38,34,.4); }
+  .clear:hover{ color:rgba(42,38,34,.8); }
+
+  @media (max-width:760px){
+    .echo{ grid-template-columns:minmax(0,1fr); padding:48px 20px 180px; font-size:15px; }
+    .pic,.txt{ grid-column:1; }
+    .pic{ width:min(100%,340px); }
+    .txt{ padding-top:40px; }
+    .vers button{ min-width:28px; padding:0 5px; }
+    .clear{ display:none; }
+  }
+  @media (prefers-reduced-motion:reduce){ .enter, .lcd .run{ animation:none; } .line p{ transition:none; } }
+</style>
+</head>
+<body>
+<main class="echo">
+  <div class="pic">
+    <div class="mpc-wrap">
+      <div class="mpc"><iframe src="../pad-embed.html" title="MPC" allowtransparency="true"></iframe></div>
+      <button type="button" class="pill reset">Reset Rotation</button>
+    </div>
+  </div>
+  <div class="txt">
+    <p>Everybody has a little gimmick on their portfolio, right?<br>Have fun with this MPC I built. I'll be slowly adding more tracks to chop up, so feel free to leave suggestions.</p>
+    <ul class="songs">
+      <li><button type="button">Runaway</button></li>
+      <li><button type="button" class="on">To You With Love</button></li>
+    </ul>
+    <div id="wall"></div>
+  </div>
+</main>
+<p class="label" id="label"></p>
+<nav class="vers" id="vers"><i></i></nav>
+<button class="clear" id="clear" type="button">Reset the wall</button>
+
+<script>
+const PLAYLIST = 'https://open.spotify.com/playlist/4RjaE0oz6abTsUFH3Y0FLE';
+const EMBED = 'https://open.spotify.com/embed/playlist/4RjaE0oz6abTsUFH3Y0FLE?utm_source=generator';
+const H = 3600e3, D = 24*H, now = Date.now();
+/* pretend suggestions so the wall isn't empty; what you type is kept in this browser only */
+const SEED = [
+  ['Nights','Frank Ocean','Maya',2*H,14], ['Ultralight Beam','Kanye West','',5*H,11], ['Redbone','Childish Gambino','Jordan',9*H,9],
+  ['Japanese Denim','Daniel Caesar','',D,8], ['Doo Wop (That Thing)','Lauryn Hill','Priya',D+4*H,7], ['Come Down','Anderson .Paak','Sam',2*D,6],
+  ['Ivy','Frank Ocean','',2*D+3*H,6], ['Flashing Lights','Kanye West','Chris',3*D,5], ['Pink + White','Frank Ocean','',4*D,4],
+  ['Gyalchester','Drake','Leo',5*D,3], ['Sweet Life','Frank Ocean','',6*D,3], ['Feel No Ways','Drake','Ana',7*D,2],
+  ['Bound 2','Kanye West','',8*D,2], ['Snooze','SZA','Kai',9*D,1],
+].map(([title,artist,name,ago,votes],i) => ({id:'s'+i, title, artist, name, t:now-ago, votes}));
+const KEY = 'bw-suggest-lab';
+let mine = []; try { mine = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(_) {}
+let voted = new Set(); try { voted = new Set(JSON.parse(localStorage.getItem(KEY + '-v') || '[]')); } catch(_) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mine)); localStorage.setItem(KEY + '-v', JSON.stringify([...voted])); } catch(_) {} };
+const all = () => [...mine, ...SEED].sort((a,b) => b.t - a.t);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ago = t => { const m = (Date.now() - t)/60000; return m < 1 ? 'just now' : m < 60 ? Math.round(m) + 'm' : m < 1440 ? Math.round(m/60) + 'h' : Math.round(m/1440) + 'd'; };
+const who = s => s.name ? s.name : 'Anonymous';
+/* a quiet colour per song, for the covers */
+const hue = s => { let h = 0; for (const c of s.title + s.artist) h = (h*31 + c.charCodeAt(0)) % 360; return h; };
+const cover = s => `linear-gradient(135deg, hsl(${hue(s)} 22% 46%), hsl(${(hue(s)+40)%360} 18% 30%))`;
+
+/* "Song by Artist", "Song - Artist", or a pasted Spotify link */
+async function parse(raw) {
+  raw = raw.trim(); if (!raw) return null;
+  if (/open\.spotify\.com\/track\//.test(raw)) {
+    try {
+      const r = await fetch('https://open.spotify.com/oembed?url=' + encodeURIComponent(raw.split('?')[0]));
+      const j = await r.json(); return {title:j.title || 'A Spotify track', artist:'', link:raw};
+    } catch(_) { return {title:'A Spotify track', artist:'', link:raw}; }
+  }
+  const m = raw.split(/\s+(?:by|-|–|—)\s+/i);
+  return {title:m[0], artist:m.slice(1).join(' ')};
+}
+async function add(raw, name) {
+  const p = await parse(raw); if (!p) return null;
+  const s = {id:'m' + Date.now(), ...p, name:(name || '').trim().slice(0,24), t:Date.now(), votes:1};
+  mine.unshift(s); voted.add(s.id); save(); return s;
+}
+function form(ph = 'Song and artist', btn = 'Suggest', withName = false) {
+  return `<form class="field" autocomplete="off">
+    <input name="song" placeholder="${ph}" required maxlength="120" aria-label="Song and artist">
+    ${withName ? '<input name="who" placeholder="Name (optional)" maxlength="24" style="flex:.55" aria-label="Your name">' : ''}
+    <button class="send" type="submit">${btn}</button></form>`;
+}
+function wire(root, after) {
+  const f = root.querySelector('form'); if (!f) return;
+  f.onsubmit = async e => { e.preventDefault(); const s = await add(f.song.value, f.who && f.who.value); if (!s) return; f.reset(); after(s); };
+}
+const line = s => `${esc(s.title)}${s.artist ? ' <span class="faint">' + esc(s.artist) + '</span>' : ''}`;
+
+const V = [];
+/* 01 — the quiet list: type it in, see the latest five, nothing more */
+V.push({name:'Quiet list', render(el) {
+  const draw = (fresh) => {
+    const list = all(), n = list.length;
+    el.innerHTML = `<div class="v1"><p>Know a song I should flip?</p><div style="margin-top:12px">${form()}</div>
+      <p class="head" style="margin-top:28px"><span class="faint">Recently suggested</span><span class="faint">${n} songs</span></p>
+      <ul class="rows">${list.slice(0,5).map(s => `<li class="${s.id === fresh ? 'enter' : ''}"><span>${line(s)}</span><span>${ago(s.t)}</span></li>`).join('')}</ul></div>`;
+    wire(el, s => draw(s.id));
+  }; draw();
+}});
+/* 02 — Spotify first: the playlist is the public wall; typed ones wait to be added */
+V.push({name:'Spotify first', render(el) {
+  const draw = (fresh) => {
+    const waiting = all().filter(s => s.t > now - 3*D || mine.includes(s)).slice(0,4);
+    el.innerHTML = `<div class="v2"><p class="head"><span>Songs people want flipped</span><a class="ul faint" href="${PLAYLIST}" target="_blank" rel="noopener">Open in Spotify</a></p>
+      <iframe src="${EMBED}" loading="lazy" allow="encrypted-media" title="Spotify playlist"></iframe>
+      <p style="margin-top:24px">Not on there yet?</p><div style="margin-top:8px">${form('Song and artist, or a Spotify link', 'Add')}</div>
+      <ul class="rows wait" style="margin-top:14px">${waiting.map(s => `<li class="${s.id === fresh ? 'enter' : ''}"><span>${line(s)}</span><i>${s.t > now - 2*D ? 'Up next' : 'Added'}</i></li>`).join('')}</ul></div>`;
+    wire(el, s => draw(s.id));
+  }; draw();
+}});
+/* 03 — a tracklist: numbered like an album back cover, with who suggested it */
+V.push({name:'Tracklist', render(el) {
+  const draw = (fresh) => {
+    const list = all().slice(0,8);
+    el.innerHTML = `<div class="v3"><div>${form('Add a song', 'Add', true)}</div>
+      <table>${list.map((s,i) => `<tr class="${s.id === fresh ? 'enter' : ''}"><td class="n">${String(i+1).padStart(2,'0')}</td>
+        <td>${esc(s.title)}<span class="art">${esc(s.artist || '')}</span></td><td class="by">${esc(who(s))}</td></tr>`).join('')}</table>
+      <p style="margin-top:12px"><a class="ul faint" href="${PLAYLIST}" target="_blank" rel="noopener">The full playlist on Spotify</a></p></div>`;
+    wire(el, s => draw(s.id));
+  }; draw();
+}});
+/* 04 — upvotes: the most wanted rises to the top and gets flipped next */
+V.push({name:'Most wanted', render(el) {
+  const arrow = '<svg viewBox="0 0 8 8"><path d="M4 1.5 7 6H1z" fill="currentColor"/></svg>';
+  const draw = (fresh) => {
+    let list = all().map(s => ({...s, n:s.votes + (voted.has(s.id) && !s.id.startsWith('m') ? 1 : 0)})).sort((a,b) => b.n - a.n);
+    const top = list.slice(0,6); if (fresh && !top.some(s => s.id === fresh)) top.push(list.find(s => s.id === fresh)); list = top;
+    el.innerHTML = `<div class="v4"><div>${form('Suggest a song', 'Suggest')}</div>
+      <ul class="rows" style="margin-top:16px">${list.map(s => `<li class="${s.id === fresh ? 'enter' : ''}">
+        <button class="vote ${voted.has(s.id) ? 'on' : ''}" data-id="${s.id}" aria-label="Vote for ${esc(s.title)}">${arrow}${s.n}</button>
+        <span class="t">${esc(s.title)} <span>${esc(s.artist || '')}</span></span></li>`).join('')}</ul></div>`;
+    el.querySelectorAll('.vote').forEach(b => b.onclick = () => { const id = b.dataset.id; voted.has(id) ? voted.delete(id) : voted.add(id); save(); draw(); });
+    wire(el, s => draw(s.id));
+  }; draw();
+}});
+/* 05 — on the MPC's screen: the latest suggestions scroll by like a radio display */
+V.push({name:'LCD ticker', render(el) {
+  const draw = () => {
+    const txt = all().slice(0,10).map(s => `${s.title}${s.artist ? ' / ' + s.artist : ''}`.toUpperCase()).join('   ·   ') + '   ·   ';
+    el.innerHTML = `<div class="v5"><div class="lcd"><span class="run">${esc(txt)}${esc(txt)}</span></div>
+      <div style="margin-top:14px">${form('Type a song', 'Send')}</div>
+      <p class="faint" style="margin-top:10px">${all().length} suggested so far · <a class="ul" href="${PLAYLIST}" target="_blank" rel="noopener">playlist</a></p></div>`;
+    wire(el, () => draw());
+  }; draw();
+}});
+/* 06 — a crate: every suggestion is a little record you can flick through */
+V.push({name:'Crate', render(el) {
+  const draw = (fresh) => {
+    const list = all().slice(0,18);
+    el.innerHTML = `<div class="v6"><div>${form('Add a record to the crate', 'Add', false)}</div>
+      <div class="crate">${list.map(s => `<button class="${s.id === fresh ? 'enter' : ''}" style="background:${cover(s)}" data-t="${esc(s.title)}" data-a="${esc(s.artist || '')}" data-w="${esc(who(s))}" aria-label="${esc(s.title)}">${esc(s.title.split(' ').map(w => w[0]).join('').slice(0,3))}</button>`).join('')}</div>
+      <p class="crate-cap">Hover a record to see it</p></div>`;
+    const cap = el.querySelector('.crate-cap');
+    el.querySelectorAll('.crate button').forEach(b => { const show = () => cap.innerHTML = `<b>${b.dataset.t}</b> ${b.dataset.a} · from ${b.dataset.w}`; b.onmouseenter = show; b.onfocus = show; b.onclick = show; });
+    wire(el, s => draw(s.id));
+  }; draw();
+}});
+/* 07 — a receipt: suggestions print out as numbered lines */
+V.push({name:'Receipt', render(el) {
+  const draw = (fresh) => {
+    const list = all(), n = list.length;
+    el.innerHTML = `<div class="v7"><div class="receipt"><div class="r"><span>REQUESTS</span><span></span><span>${new Date().toLocaleDateString('en-CA',{month:'short',day:'numeric'}).toUpperCase()}</span></div><hr>
+      ${list.slice(0,7).map((s,i) => `<div class="r ${s.id === fresh ? 'enter' : ''}"><span>${String(n-i).padStart(3,'0')}</span><span>${esc(s.title)}${s.artist ? ' / ' + esc(s.artist) : ''}</span><span>${ago(s.t)}</span></div>`).join('')}
+      <hr><div class="r"><span>TOTAL</span><span></span><span>${n}</span></div></div>
+      <div style="margin-top:16px">${form('Song and artist', 'Print')}</div></div>`;
+    wire(el, s => draw(s.id));
+  }; draw();
+}});
+/* 08 — just a count and faces; open it to see the list */
+V.push({name:'Count', render(el) {
+  let open = false;
+  const draw = (fresh) => {
+    const list = all(), faces = list.slice(0,4);
+    el.innerHTML = `<div class="v8"><button class="count press" type="button" aria-expanded="${open}"><span class="faces">${faces.map(s => `<i style="background:${cover(s)}">${esc(who(s)[0])}</i>`).join('')}</span>
+      <span>${list.length} songs suggested</span><span class="faint">${open ? 'Hide' : 'See them'}</span></button>
+      <div class="drawer ${open ? 'open' : ''}"><div><ul class="rows">${list.slice(0,10).map(s => `<li class="${s.id === fresh ? 'enter' : ''}"><span>${line(s)}</span><span>${esc(who(s))}</span></li>`).join('')}</ul></div></div>
+      <div style="margin-top:18px">${form('Add yours', 'Add', true)}</div></div>`;
+    el.querySelector('.count').onclick = () => { open = !open; draw(); };
+    wire(el, s => { open = true; draw(s.id); });
+  }; draw();
+}});
+/* 09 — one line at a time: the latest suggestions take turns, like a status line */
+let lineTimer;
+V.push({name:'One line', render(el) {
+  clearInterval(lineTimer);
+  el.innerHTML = `<div class="v9"><div class="line"><p></p></div><div style="margin-top:14px">${form('Suggest a song', 'Suggest')}</div>
+    <p style="margin-top:10px"><a class="ul faint" href="${PLAYLIST}" target="_blank" rel="noopener">Everything so far, on Spotify</a></p></div>`;
+  const box = el.querySelector('.line'); let i = 0;
+  const say = s => `<span class="faint">${esc(who(s))} suggested</span> ${esc(s.title)}${s.artist ? ' <span class="faint">by ' + esc(s.artist) + '</span>' : ''}`;
+  const show = (html) => {
+    const old = box.querySelector('p:not(.out)'), p = document.createElement('p'); p.className = 'in'; p.innerHTML = html; box.appendChild(p);
+    requestAnimationFrame(() => requestAnimationFrame(() => { p.className = ''; if (old) { old.className = 'out'; setTimeout(() => old.remove(), 300); } }));
+  };
+  box.querySelector('p').innerHTML = say(all()[0]);
+  lineTimer = setInterval(() => { const l = all(); i = (i + 1) % Math.min(l.length, 8); show(say(l[i])); }, 2800);
+  wire(el, s => { i = 0; show(say(s)); });
+}});
+/* 10 — a playlist card: the Spotify playlist as the headline, with the newest three under it */
+V.push({name:'Playlist card', render(el) {
+  const draw = (fresh) => {
+    const list = all();
+    el.innerHTML = `<div class="v10"><div class="card"><span class="mosaic">${list.slice(0,4).map(s => `<i style="background:${cover(s)}"></i>`).join('')}</span>
+      <span class="meta"><p>Songs to flip</p><p>${list.length} songs · from visitors</p></span>
+      <a class="open" href="${PLAYLIST}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Open in Spotify</a></div>
+      <div style="margin-top:16px">${form('Song and artist, or a Spotify link', 'Add')}</div>
+      <ul class="rows" style="margin-top:14px">${list.slice(0,3).map(s => `<li class="${s.id === fresh ? 'enter' : ''}"><span>${line(s)}</span><span>${ago(s.t)}</span></li>`).join('')}</ul></div>`;
+    wire(el, s => draw(s.id));
+  }; draw();
+}});
+
+/* switcher */
+const wall = document.getElementById('wall'), vers = document.getElementById('vers'), ind = vers.querySelector('i'), label = document.getElementById('label');
+const btns = V.map((v, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = String(k+1).padStart(2,'0'); b.title = v.name; b.onclick = () => go(k); vers.appendChild(b); return b; });
+let cur = 0;
+function place(instant) { const b = btns[cur]; if (instant) ind.style.transition = 'none'; ind.style.width = b.offsetWidth + 'px'; ind.style.transform = `translateX(${b.offsetLeft}px)`; if (instant) { void ind.offsetWidth; ind.style.transition = ''; } }
+function go(k) {
+  cur = (k + V.length) % V.length; clearInterval(lineTimer);
+  btns.forEach((b, i) => b.classList.toggle('on', i === cur)); place();
+  label.textContent = String(cur+1).padStart(2,'0') + '  ' + V[cur].name;
+  V[cur].render(wall); history.replaceState(null, '', '#' + (cur+1));
+}
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
+addEventListener('resize', () => place(true));
+document.getElementById('clear').onclick = () => { mine = []; voted = new Set(); save(); go(cur); };
+document.querySelector('.songs').onclick = e => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('.songs button').forEach(x => x.classList.toggle('on', x === b)); };
+go(Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1)); place(true);
+if (document.fonts) document.fonts.ready.then(() => place(true));
+</script>
+</body>
+</html>

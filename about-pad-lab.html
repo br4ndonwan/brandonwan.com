@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brandon Wan — About + pad lab</title>
+<link rel="icon" type="image/png" href="pfp.png">
+<script src="gate.js"></script>
+<style>
+  @font-face { font-family: 'Geist RF'; src: url('FONT/Geist-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Geist RF'; src: url('FONT/Geist-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+  @font-face { font-family: 'Homemade Apple'; src: url('FONT/HomemadeApple-Regular.ttf') format('truetype'); font-display: swap; }
+  :root { --ease: cubic-bezier(.22,1,.36,1); --faint: rgba(0,0,0,.4); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: 'Geist', 'Geist RF', -apple-system, BlinkMacSystemFont, sans-serif; background: #fff; color: #000; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+
+  /* ── About column (matches about.html) ── */
+  .landing { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 60px 24px 120px; }
+  .inner { width: 100%; max-width: 380px; display: flex; flex-direction: column; }
+  .photo { width: 100%; aspect-ratio: 295/287; overflow: hidden; border-radius: 4px; background: #ddd; margin-bottom: 17px; position: relative; }
+  .photo > img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+  .sig { font-family: 'Homemade Apple', cursive; font-size: 24px; color: blue; letter-spacing: -.02em; line-height: 1.3; margin-bottom: 18px; }
+  .body { display: flex; flex-direction: column; gap: 18px; font-size: 14px; font-weight: 500; letter-spacing: -.02em; line-height: 1.5; }
+  .body p { margin: 0; }
+  .body ul { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }
+  .lnk { color: blue; text-decoration: underline; cursor: pointer; }
+  .box { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 10px; border-radius: 6px; background: #f2f2f2; color: #0a0a0a;
+    font: 400 12px/1 'Geist', 'Geist RF', sans-serif; letter-spacing: .01em; transition: background-color .15s, scale .15s; white-space: nowrap; }
+  .box:hover { background: #e8e8e8; } .box:active { scale: .97; }
+  .box svg { flex: none; }
+  .cap { display: flex; justify-content: space-between; gap: 16px; margin-top: 10px; font: 400 12px/1.4 'Geist', 'Geist RF', sans-serif; letter-spacing: .01em; color: var(--faint); }
+  .eb { font: 400 12px/1.4 'Geist', 'Geist RF', sans-serif; color: var(--faint); letter-spacing: .01em; margin-bottom: 10px; }
+
+  /* ── Pad stand-in (the real 3D pad drops in here) ── */
+  .mpc { container-type: inline-size; width: 100%; user-select: none; -webkit-user-select: none; }
+  .mpc .dev { position: relative; aspect-ratio: 1.22; background: linear-gradient(#cfccc6, #c4c1bb); border-radius: 4.5cqw; padding: 6cqw;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 0 rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.06), 0 6cqw 10cqw -6cqw rgba(0,0,0,.28);
+    display: grid; grid-template-columns: 1fr 1.32fr; gap: 6cqw; }
+  .mpc .l { display: flex; flex-direction: column; gap: 4.5cqw; }
+  .mpc .scr { aspect-ratio: 1.55; border-radius: 1.6cqw; background: #2b2c2e; box-shadow: inset 0 0 0 .6cqw #1c1d1f; padding: 2.6cqw 3cqw; display: flex; flex-direction: column; justify-content: space-between;
+    font: 500 2.6cqw/1.2 ui-monospace, 'SF Mono', Menlo, monospace; color: #9ef0b4; letter-spacing: .04em; overflow: hidden; }
+  .mpc .scr b { font-weight: 500; font-size: 5.2cqw; color: #d8ffe3; letter-spacing: 0; }
+  .mpc .scr i { font-style: normal; opacity: .55; }
+  .mpc .knobs { display: flex; gap: 3.2cqw; align-items: center; }
+  .mpc .kn { width: 7.6cqw; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #4a4b4f, #2f3033); box-shadow: 0 .5cqw .8cqw rgba(0,0,0,.25); position: relative; }
+  .mpc .kn::after { content: ''; position: absolute; left: 50%; top: 14%; width: .9cqw; height: 32%; margin-left: -.45cqw; border-radius: 1cqw; background: var(--c, #e2ded8); transform-origin: 50% 112%; transform: rotate(var(--r, -30deg)); }
+  .mpc .btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.2cqw; margin-top: auto; }
+  .mpc .bt { height: 3.6cqw; border-radius: .9cqw; background: #dcd6cf; box-shadow: 0 .4cqw 0 rgba(0,0,0,.12); }
+  .mpc .bt.b { background: #25344f; } .mpc .bt.r { background: #7d3531; } .mpc .bt.o { background: #df8f63; }
+  .mpc .led { width: 1.4cqw; aspect-ratio: 1; border-radius: 50%; background: #2ee86a; box-shadow: 0 0 1.6cqw #22ff66; opacity: .35; transition: opacity .08s; }
+  .mpc.hit .led { opacity: 1; }
+  .mpc .pads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2cqw; align-content: center; }
+  .mpc .pd { all: unset; cursor: pointer; aspect-ratio: 1; border-radius: 1.4cqw; background: linear-gradient(#5d5854, #534e4a);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 .7cqw 0 #3e3a37, 0 1cqw 1.6cqw rgba(0,0,0,.22); transition: transform .06s, box-shadow .06s, background .06s; position: relative; }
+  .mpc .pd.on { transform: translateY(.6cqw); background: #45413e; box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 .1cqw 0 #3e3a37, 0 .3cqw .6cqw rgba(0,0,0,.2); }
+  .mpc .pd span { position: absolute; left: 1.2cqw; bottom: .8cqw; font: 500 1.9cqw/1 'Geist', 'Geist RF', sans-serif; color: rgba(255,255,255,.28); }
+  .mpc.nokeys .pd span { display: none; }
+
+  /* ══ 01 Inline reveal ══ */
+  .V1 .play { margin-top: 10px; }
+  .V1 .rv { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s var(--ease), margin .6s var(--ease); }
+  .V1 .rv > div { overflow: hidden; }
+  .V1 .rv .in { padding: 14px 0 4px; opacity: 0; transform: translateY(-6px); transition: opacity .4s, transform .6s var(--ease); }
+  .V1 .rv.open { grid-template-rows: 1fr; }
+  .V1 .rv.open .in { opacity: 1; transform: none; transition-delay: .12s; }
+
+  /* ══ 02 Photo / Pad toggle ══ */
+  .V2 .photo { background: #f7f7f7; }
+  .V2 .photo > * { position: absolute; inset: 0; transition: opacity .45s var(--ease), transform .6s var(--ease); }
+  .V2 .photo .padwrap { display: grid; place-items: center; padding: 11%; opacity: 0; transform: scale(.97); pointer-events: none; }
+  .V2 .photo.pad > img { opacity: 0; transform: scale(1.02); }
+  .V2 .photo.pad .padwrap { opacity: 1; transform: none; pointer-events: auto; }
+  .V2 .seg { display: inline-flex; gap: 4px; padding: 3px; border-radius: 8px; background: #f2f2f2; margin: -6px 0 16px; align-self: flex-start; }
+  .V2 .seg button { all: unset; cursor: pointer; height: 24px; padding: 0 10px; border-radius: 5px; font: 400 12px/24px 'Geist', 'Geist RF', sans-serif; color: rgba(0,0,0,.45); }
+  .V2 .seg button.on { background: #fff; color: #000; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+
+  /* ══ 03 After the bio ══ */
+  .V3 .made { margin-top: 56px; }
+  .V3 .panel { background: #f7f7f7; border-radius: 4px; padding: 13% 11%; }
+
+  /* ══ 04 In the margin ══ */
+  .V4 .side { position: fixed; right: max(40px, calc(50% - 600px)); top: 50%; transform: translateY(-50%); width: 230px; }
+  .V4 .side .cap { justify-content: flex-start; }
+  @media (max-width: 1000px) { .V4 .side { position: static; transform: none; width: 100%; margin-top: 48px; } }
+
+  /* ══ 05 Now playing sheet ══ */
+  .V5 .np { margin: -6px 0 18px; align-self: flex-start; }
+  .V5 .np .eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 10px; }
+  .V5 .np .eq i { width: 2px; background: #0a0a0a; border-radius: 1px; animation: eq 1s ease-in-out infinite; }
+  .V5 .np .eq i:nth-child(2) { animation-delay: -.35s; } .V5 .np .eq i:nth-child(3) { animation-delay: -.7s; }
+  @keyframes eq { 0%,100% { height: 3px; } 50% { height: 10px; } }
+  .V5 .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.18); opacity: 0; pointer-events: none; transition: opacity .35s; z-index: 7000; }
+  .V5 .sheet { position: fixed; left: 50%; bottom: 0; width: min(520px, 100vw); transform: translate(-50%, 104%); background: #fff; border-radius: 14px 14px 0 0; padding: 18px 28px 40px; z-index: 7001;
+    transition: transform .55s var(--ease); box-shadow: 0 -10px 40px rgba(0,0,0,.08); }
+  .V5.open .scrim { opacity: 1; pointer-events: auto; }
+  .V5.open .sheet { transform: translate(-50%, 0); }
+  .V5 .sheet .hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; font: 400 12px/1 'Geist', 'Geist RF', sans-serif; }
+  .V5 .sheet .hd span { color: var(--faint); }
+
+  /* ══ 06 Full-width band ══ */
+  .V6 .landing { min-height: 0; padding-bottom: 72px; }
+  .V6 .band { background: #f7f7f7; padding: 72px 24px 28px; }
+  .V6 .band .mpc { width: min(440px, 86vw); margin: 0 auto; }
+  .V6 .band .cap { max-width: 1100px; margin: 64px auto 0; }
+  .V6 .after { display: flex; justify-content: center; padding: 72px 24px 140px; }
+
+  /* ══ 07 Split ══ */
+  .V7 .landing { gap: 9vw; align-items: center; }
+  .V7 .right { width: 420px; flex: none; }
+  @media (max-width: 1000px) { .V7 .landing { flex-direction: column; } .V7 .right { width: 100%; max-width: 380px; } }
+
+  /* ══ 08 Pad as photo ══ */
+  .V8 .photo { background: #f7f7f7; display: grid; place-items: center; padding: 11%; }
+
+  /* ══ 09 Footnote ══ */
+  .V9 sup a { color: blue; text-decoration: none; font-size: 10px; margin-left: 1px; }
+  .V9 .fn { margin-top: 40px; padding-top: 14px; border-top: 1px solid rgba(0,0,0,.08); font: 400 12px/1.5 'Geist', 'Geist RF', sans-serif; color: var(--faint); letter-spacing: .01em; }
+  .V9 .fn p { margin: 0 0 14px; }
+  .V9 .fn sup { color: blue; }
+  .V9 .fn .mpc { width: 62%; }
+
+  /* ══ 10 Flip card ══ */
+  .V10 .photo { overflow: visible; background: none; perspective: 1400px; }
+  .V10 .card3d { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .9s var(--ease); }
+  .V10 .photo.flip .card3d { transform: rotateY(180deg); }
+  .V10 .face { position: absolute; inset: 0; border-radius: 4px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #ddd; }
+  .V10 .face img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+  .V10 .back { transform: rotateY(180deg); background: #f7f7f7; display: grid; place-items: center; padding: 11%; }
+  .V10 .fl { align-self: flex-start; margin: -6px 0 16px; }
+
+  /* ── Lab bar ── */
+  .lab { position: fixed; bottom: 33px; right: 14px; z-index: 9500; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 12px; background: rgba(222,222,222,.55); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+  .lab button { all: unset; cursor: pointer; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: rgba(0,0,0,.5); }
+  .lab button:hover { background: #fff; color: #000; }
+  .lab span { min-width: 200px; text-align: center; font: 500 11px/1 'Geist RF', sans-serif; letter-spacing: .02em; text-transform: uppercase; color: #000; }
+  .lab span i { font-style: normal; color: rgba(0,0,0,.35); margin-right: 8px; }
+  @media (max-width: 600px) { .lab { top: 8px; bottom: auto; right: auto; left: 50%; transform: translateX(-50%); } .lab span { min-width: 150px; font-size: 10px; } }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="lab"><button data-d="-1" aria-label="Previous"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M8.5 3.5 5 7l3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="labName"></span><button data-d="1" aria-label="Next"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5.5 3.5 9 7l-3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+
+<script>
+(function () {
+  /* ── Sound: a soft synth stand-in, tuned to the Runaway piano notes ── */
+  var ac, out;
+  function ctx() {
+    if (!ac) { var C = window.AudioContext || window.webkitAudioContext; ac = new C(); out = ac.createGain(); out.gain.value = .5; out.connect(ac.destination); }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function piano(m) {
+    var a = ctx(), t = a.currentTime, g = a.createGain(), f = a.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.value = 3200; g.connect(f); f.connect(out);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.32, t + .006); g.gain.exponentialRampToValueAtTime(.001, t + 2.2);
+    [[1, 1, 'sine'], [2, .28, 'sine'], [3, .08, 'triangle']].forEach(function (h) {
+      var o = a.createOscillator(), og = a.createGain(); o.type = h[2]; o.frequency.value = hz(m) * h[0]; og.gain.value = h[1];
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + 2.3);
+    });
+  }
+  function drum(kind) {
+    var a = ctx(), t = a.currentTime, g = a.createGain(); g.connect(out);
+    if (kind === 'kick') {
+      var o = a.createOscillator(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + .18);
+      g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .35); o.connect(g); o.start(t); o.stop(t + .4); return;
+    }
+    var n = a.createBuffer(1, a.sampleRate * .3, a.sampleRate), d = n.getChannelData(0);
+    for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    var s = a.createBufferSource(), f = a.createBiquadFilter(); s.buffer = n;
+    f.type = kind === 'hat' ? 'highpass' : 'bandpass'; f.frequency.value = kind === 'hat' ? 7000 : 1800;
+    var dur = kind === 'hat' ? .06 : .18;
+    g.gain.setValueAtTime(kind === 'hat' ? .25 : .5, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    s.connect(f); f.connect(g); s.start(t); s.stop(t + dur + .02);
+  }
+  /* 16 pads: top two rows are the eight Runaway piano notes, then bass, then drums */
+  var PADS = [
+    { k: '1', n: 'E6', m: 88 }, { k: '2', n: 'D#6', m: 87 }, { k: '3', n: 'C#6', m: 85 }, { k: '4', n: 'A5', m: 81 },
+    { k: 'Q', n: 'E5', m: 76 }, { k: 'W', n: 'D#5', m: 75 }, { k: 'E', n: 'C#5', m: 73 }, { k: 'R', n: 'G#5', m: 80 },
+    { k: 'A', n: 'E3', m: 52 }, { k: 'S', n: 'C#3', m: 49 }, { k: 'D', n: 'A2', m: 45 }, { k: 'F', n: 'B2', m: 47 },
+    { k: 'Z', n: 'KICK', d: 'kick' }, { k: 'X', n: 'SNARE', d: 'snare' }, { k: 'C', n: 'HAT', d: 'hat' }, { k: 'V', n: 'CLAP', d: 'snare' }
+  ];
+  function padHTML(opts) {
+    opts = opts || {};
+    return '<div class="mpc' + (opts.nokeys ? ' nokeys' : '') + '"><div class="dev"><div class="l"><div class="scr"><i>PGM 01</i><b>Runaway</b><i class="nt">PRESS A PAD</i></div>' +
+      '<div class="knobs"><span class="kn" style="--c:#b9504c;--r:-40deg"></span><span class="kn" style="--c:#e2ded8;--r:25deg"></span><span class="led"></span></div>' +
+      '<div class="btns"><span class="bt b"></span><span class="bt"></span><span class="bt r"></span><span class="bt"></span><span class="bt o"></span><span class="bt"></span></div></div>' +
+      '<div class="pads">' + PADS.map(function (p, i) { return '<button class="pd" data-i="' + i + '" aria-label="' + p.n + '"><span>' + p.k + '</span></button>'; }).join('') + '</div></div></div>';
+  }
+  function hit(i) {
+    var p = PADS[i]; if (!p) return;
+    p.d ? drum(p.d) : piano(p.m);
+    document.querySelectorAll('.mpc').forEach(function (mp) {
+      var b = mp.querySelectorAll('.pd')[i]; if (!b) return;
+      b.classList.add('on'); mp.classList.add('hit'); var nt = mp.querySelector('.nt'); if (nt) nt.textContent = 'PAD ' + (i + 1) + '  ' + p.n;
+      clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove('on'); mp.classList.remove('hit'); }, 120);
+    });
+  }
+  document.addEventListener('pointerdown', function (e) { var b = e.target.closest && e.target.closest('.pd'); if (b) { e.preventDefault(); hit(+b.dataset.i); } });
+  addEventListener('keydown', function (e) {
+    if (e.repeat || e.metaKey || e.ctrlKey) return;
+    if (!document.querySelector('.mpc')) return;
+    var k = e.key.toUpperCase(), i = PADS.findIndex(function (p) { return p.k === k; });
+    if (i >= 0) { hit(i); e.stopPropagation(); }
+  }, true);
+
+  /* ── About content ── */
+  var PHOTO = '<img src="ABOUT/ME.png" alt="Brandon Wan">';
+  function list(ye) {
+    return '<div><p>Outside of design I’m:</p><ul><li>Exploring AI tools that can fit into my rotation</li><li>Watching the Canucks tank for McKenna</li><li>Listening to ' + (ye || 'Ye') + ', Nine Vicious, and Jim Legxacy</li><li>Chasing the best bowl of Pho in Vancouver</li></ul></div>';
+  }
+  function bodyHTML(o) {
+    o = o || {};
+    return '<div class="body"><p>I’m a 4th year Interactive Arts and Technology student at Simon Fraser University.</p><p>Good design isn’t just how something works, it’s how it feels. I specialize in making technical products clear, fast, and intentional.</p>' +
+      list(o.ye) + (o.afterList || '') +
+      '<div><p>Want to work together or just say hi?</p><p>Find me on <a class="lnk" href="https://linkedin.com/in/brandontywan" target="_blank">LinkedIn</a>, <a class="lnk" href="https://x.com/br4ndonwan" target="_blank">Twitter</a>, or shoot me an <a class="lnk" href="mailto:hello@brandonwan.ca">email</a></p></div><p>I’d love to connect.</p>' + (o.end || '') + '</div>';
+  }
+  var PLAY = '<svg width="8" height="9" viewBox="0 0 8 9"><path d="M0 0l8 4.5L0 9z" fill="currentColor"/></svg>';
+  var KEYS = 'Keys 1–4, Q–R';
+  function col(o) {
+    o = o || {};
+    return '<div class="inner">' + (o.photo != null ? o.photo : '<div class="photo">' + PHOTO + '</div>') + (o.preSig || '') + '<div class="sig">Brandon W</div>' + (o.postSig || '') + bodyHTML(o) + '</div>';
+  }
+
+  var V = [
+    { name: 'Inline reveal', html: function () {
+      return '<div class="landing">' + col({ afterList: '<div style="margin-top:-8px"><button class="box play">' + PLAY + 'Play Runaway</button><div class="rv"><div><div class="in">' + padHTML() + '<div class="cap"><span>A playable MPC I built for Runaway</span><span>' + KEYS + '</span></div></div></div></div></div>' }) + '</div>';
+    }, init: function (r) {
+      var b = r.querySelector('.play'), rv = r.querySelector('.rv');
+      b.addEventListener('click', function () { var o = rv.classList.toggle('open'); b.innerHTML = o ? 'Hide' : PLAY + 'Play Runaway'; });
+    } },
+
+    { name: 'Photo / Pad toggle', html: function () {
+      return '<div class="landing">' + col({ photo: '<div class="photo">' + PHOTO + '<div class="padwrap">' + padHTML() + '</div></div><div class="seg"><button class="on" data-v="p">Photo</button><button data-v="m">Pad</button></div>' }) + '</div>';
+    }, init: function (r) {
+      var ph = r.querySelector('.photo'), bs = r.querySelectorAll('.seg button');
+      bs.forEach(function (b) { b.addEventListener('click', function () { bs.forEach(function (x) { x.classList.toggle('on', x === b); }); ph.classList.toggle('pad', b.dataset.v === 'm'); }); });
+    } },
+
+    { name: 'After the bio', html: function () {
+      return '<div class="landing">' + col({ end: '<div class="made"><p class="eb">Something I made</p><div class="panel">' + padHTML() + '</div><div class="cap"><span>A playable MPC for Runaway</span><span>' + KEYS + '</span></div></div>' }) + '</div>';
+    } },
+
+    { name: 'In the margin', html: function () {
+      return '<div class="landing">' + col() + '</div><div class="side">' + padHTML({ nokeys: true }) + '<div class="cap"><span>Play me. ' + KEYS + '</span></div></div>';
+    } },
+
+    { name: 'Now playing', html: function () {
+      return '<div class="landing">' + col({ postSig: '<button class="box np"><span class="eq"><i></i><i></i><i></i></span>Runaway, Kanye West</button>' }) + '</div>' +
+        '<div class="scrim"></div><div class="sheet"><div class="hd"><b style="font-weight:400">Runaway</b><span>' + KEYS + '</span></div>' + padHTML() + '</div>';
+    }, init: function (r) {
+      r.querySelector('.np').addEventListener('click', function () { r.classList.add('open'); });
+      r.querySelector('.scrim').addEventListener('click', function () { r.classList.remove('open'); });
+    } },
+
+    { name: 'Full-width band', html: function () {
+      var c = col(); c = c.replace(/<div><p>Want to work together[\s\S]*<\/div><\/div>$/, '</div></div>');
+      return '<div class="landing">' + c + '</div><div class="band">' + padHTML() + '<div class="cap"><span>Side project: a playable MPC for Runaway</span><span>' + KEYS + '</span></div></div>' +
+        '<div class="after"><div class="inner"><div class="body"><div><p>Want to work together or just say hi?</p><p>Find me on <a class="lnk" href="https://linkedin.com/in/brandontywan" target="_blank">LinkedIn</a>, <a class="lnk" href="https://x.com/br4ndonwan" target="_blank">Twitter</a>, or shoot me an <a class="lnk" href="mailto:hello@brandonwan.ca">email</a></p></div><p>I’d love to connect.</p></div></div></div>';
+    } },
+
+    { name: 'Split', html: function () {
+      return '<div class="landing">' + col() + '<div class="right">' + padHTML() + '<div class="cap"><span>A playable MPC for Runaway</span><span>' + KEYS + '</span></div></div></div>';
+    } },
+
+    { name: 'Pad as photo', html: function () {
+      return '<div class="landing">' + col({ photo: '<div class="photo">' + padHTML({ nokeys: true }) + '</div>' }) + '</div>';
+    } },
+
+    { name: 'Footnote', html: function () {
+      return '<div class="landing">' + col({ ye: 'Ye<sup><a href="#fn1">1</a></sup>', end: '<div class="fn" id="fn1"><p><sup>1</sup> I built a playable MPC so I could play Runaway. ' + KEYS + '.</p>' + padHTML() + '</div>' }) + '</div>';
+    } },
+
+    { name: 'Flip card', html: function () {
+      return '<div class="landing">' + col({ photo: '<div class="photo"><div class="card3d"><div class="face">' + PHOTO + '</div><div class="face back">' + padHTML({ nokeys: true }) + '</div></div></div><button class="box fl">Flip</button>' }) + '</div>';
+    }, init: function (r) {
+      var ph = r.querySelector('.photo'), b = r.querySelector('.fl');
+      b.addEventListener('click', function () { var f = ph.classList.toggle('flip'); b.textContent = f ? 'Flip back' : 'Flip'; });
+    } }
+  ];
+
+  var stage = document.getElementById('stage'), label = document.getElementById('labName'), cur = 0;
+  function show(i) {
+    cur = (i + V.length) % V.length;
+    stage.className = 'V' + (cur + 1);
+    stage.innerHTML = V[cur].html();
+    label.innerHTML = '<i>' + ('0' + (cur + 1)).slice(-2) + ' / ' + V.length + '</i>' + V[cur].name;
+    history.replaceState(null, '', '#' + (cur + 1));
+    scrollTo(0, 0);
+    if (V[cur].init) V[cur].init(stage);
+  }
+  document.querySelectorAll('.lab button').forEach(function (b) { b.addEventListener('click', function () { show(cur + +b.dataset.d); }); });
+  addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') show(cur + 1); if (e.key === 'ArrowLeft') show(cur - 1); });
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+})();
+</script>
+<script src="bw-nav.js" defer></script>
+</body>
+</html>
