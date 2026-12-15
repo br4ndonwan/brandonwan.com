@@ -43,10 +43,8 @@
     .txt ul{ list-style:none; margin-top:0 !important; }
     .txt li{ position:relative; padding-left:19px; }
     .txt li::before{ content:'•'; position:absolute; left:7px; }
-    .txt a{ text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:2px; transition:color .2s var(--ease); }
+    .txt a{ text-decoration:none; transition:color .2s var(--ease); }   /* no underlines: links just turn blue on hover (globals.css) */
     .txt a:hover{ color:#000; }
-    .txt a.plain{ text-decoration:none; }   /* no underline until hover */
-    .txt a.plain:hover span{ text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:2px; }
     .txt .logo{ display:inline-block; width:16px; height:16px; border-radius:4px; vertical-align:-3px; margin-right:5px; }   /* small mark before a link, like the album covers */
 
     /* two photos side by side, filling columns 3-5 edge to edge */
@@ -197,11 +195,11 @@
             <li>Getting rolled in 500 elo chess</li>
             <li>Eating a bowl of pho or a fish fillet</li>
             <li>Watching the Canucks tank for Dupont</li>
-            <li>Building <a class="plain" href="https://thisiswhywedesign.com/" target="_blank" rel="noopener"><img class="logo" src="ABOUT/thisiswhywedesign.png" alt="" width="16" height="16"><span>thisiswhywedesign</span></a></li>
+            <li>Building <a href="https://thisiswhywedesign.com/" target="_blank" rel="noopener"><img class="logo" src="ABOUT/thisiswhywedesign.png" alt="" width="16" height="16"><span>thisiswhywedesign</span></a></li>
           </ul>
         </div>
         <p class="reveal ab-eyebrow">Want to work together or just say hi?</p>
-        <p class="reveal">Find me on <a href="https://linkedin.com/in/brandontywan" target="_blank" rel="noopener">LinkedIn</a>, <a href="https://x.com/br4ndonwan" target="_blank" rel="noopener">Twitter</a>, or by <a href="mailto:hello@brandonwan.ca">email</a>.</p>
+        <p class="reveal">Find me on <a href="https://linkedin.com/in/brandontywan" target="_blank" rel="noopener">LinkedIn</a>, <a href="https://x.com/br4ndonwan" target="_blank" rel="noopener">Twitter</a>, or by <a href="mailto:hello@brandonwan.ca">Email</a>.</p>
       </div>
     </section>
 
